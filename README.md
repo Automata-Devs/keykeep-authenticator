@@ -20,7 +20,7 @@
 - **Categories** — group accounts into folders, collapse them, and create, rename, delete or reorder them in the category manager.
 - **Favorites**, search, A–Z sorting and a smooth countdown bar with a preview of the next code.
 - **Easy setup** — scan a QR code, paste an `otpauth://` link, or type the setup key.
-- **Import from other apps** — pick the app you use now and follow a short guide: Google Authenticator (transfer QR), Aegis, 2FAS, Bitwarden Authenticator, Ente Auth and andOTP (export files). Microsoft Authenticator and Authy have no export, so Keykeep shows how to re-add those accounts.
+- **Import from other apps** — Google Authenticator transfer QR codes (including multi-part transfers), and export files from Aegis, 2FAS, Bitwarden Authenticator, Ente Auth and andOTP.
 - **Export** — a full Keykeep backup, or links that other authenticator apps can import.
 - **Security**
   - Secret keys are encrypted on the device with an AES key held in the Android Keystore.

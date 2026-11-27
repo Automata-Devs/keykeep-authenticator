@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Remove the "Import from an app" guides. Android doesn't let one app read another app's codes, so the feature couldn't import codes directly. Importing by QR code, file or pasted links is unchanged, including 2FAS, Bitwarden and andOTP export files.
+
 ## 1.3.0
 
 - 12 illustrated app icons in Settings → Appearance → App icon, each with a glossy 3D shield: the classic Keykeep icon; seasonal scenes for Spring (blossoms), Summer (sun rays), Autumn (falling leaves) and Winter (snowflakes); and Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold.

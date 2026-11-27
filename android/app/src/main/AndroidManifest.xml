@@ -187,18 +187,4 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- Lets Keykeep open the authenticator app you are importing from -->
-    <queries>
-        <package android:name="com.google.android.apps.authenticator2" />
-        <package android:name="com.azure.authenticator" />
-        <package android:name="com.beemdevelopment.aegis" />
-        <package android:name="com.twofasapp" />
-        <package android:name="com.x8bit.bitwarden" />
-        <package android:name="com.bitwarden.authenticator" />
-        <package android:name="org.shadowice.flocke.andotp" />
-        <package android:name="io.ente.auth" />
-        <package android:name="proton.android.authenticator" />
-        <package android:name="com.authy.authy" />
-    </queries>
 </manifest>
