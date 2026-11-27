@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.5
+
+- Fix the fingerprint prompt showing its message twice.
+- Fix a console error when a deleted account's card animates out.
+- Reorganise the project: the app now lives in src/ as small JavaScript modules (core, ui, pages, features) and component stylesheets; build scripts are in tools/ and source artwork in design/. See "Project structure" in the README.
+
 ## 1.4.4
 
 - Make the shield on the default Keykeep app icon as big as on the seasonal and other app icons.

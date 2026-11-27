@@ -1,0 +1,90 @@
+// Entry point: wires up events and starts the app.
+import { $, drawer, haptic, page, sheet } from "./core/dom.js";
+import { icon } from "./core/icons.js";
+import { P, isNative } from "./core/platform.js";
+import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from "./core/state.js";
+import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
+import { applyScreenshotProtection, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
+import { initTransfer } from "./features/transfer.js";
+import { loadAppIcons } from "./pages/app-icons.js";
+import { closePage, initPages } from "./pages/router.js";
+import { FONTS, applyAppearance } from "./ui/appearance.js";
+import { closeDrawer, closeSheet, initDialogs } from "./ui/dialogs.js";
+import { openDrawer } from "./ui/drawer.js";
+import { animateBars, copy, render, tick } from "./ui/list.js";
+
+/* ---------- events ---------- */
+
+export async function init() {
+  Object.assign(S, DEFAULTS, await loadState());
+  if (!FONTS[S.font]) S.font = "system";
+  applyAppearance();
+  loadAppIcons();
+  if (S.biometric && P.BiometricAuthNative) showLock();
+  render(true);
+  applyScreenshotProtection();
+  setInterval(tick, 1000);
+  requestAnimationFrame(animateBars);
+  document.body.classList.add("ready");
+  if (secure() && localStorage.getItem(STORE)) save(); // move old unencrypted data into encrypted storage
+  if (ui.locked) unlock();
+}
+
+export function initEvents() {
+  $("#list").addEventListener("click", e => {
+    const head = e.target.closest(".folder-head");
+    if (head) {
+      // Toggle in place (no re-render) so the fold animates smoothly.
+      const folder = head.parentElement, id = folder.dataset.folder;
+      const open = folder.classList.toggle("open");
+      head.setAttribute("aria-expanded", open);
+      S.collapsed = open ? S.collapsed.filter(x => x !== id) : [...S.collapsed, id];
+      save(); haptic();
+      return;
+    }
+    const li = e.target.closest(".card");
+    if (!li) return;
+    const a = byId(li.dataset.id);
+    if (e.target.closest("[data-more]")) return actionSheet(a);
+    if (ui.awayMasked && !S.hidden) { ui.awayMasked = false; tick(); return; } // codes were hidden because you left the app
+    if (S.hidden && !revealed.has(a.id)) { revealed.add(a.id); tick(); setTimeout(() => { revealed.delete(a.id); tick(); }, 15000); return; }
+    copy(a);
+  });
+  $("#list").addEventListener("contextmenu", e => {
+    const li = e.target.closest(".card");
+    if (li) { e.preventDefault(); actionSheet(byId(li.dataset.id)); }
+  });
+  $("#chips").addEventListener("click", e => {
+    if (e.target.closest("#newGroup")) return groupSheet();
+    const chip = e.target.closest("[data-filter]");
+    if (!chip) return;
+    ui.filter = chip.dataset.filter; haptic(); render(true);
+  });
+  $("#search").addEventListener("input", e => { ui.query = e.target.value; render(); });
+  $("#fab").addEventListener("click", () => accountSheet());
+  $("#menuBtn").addEventListener("click", openDrawer);
+  $("#searchBar").addEventListener("click", e => { if (!e.target.closest("button")) $("#search").focus(); });
+  document.addEventListener("visibilitychange", () => document.hidden ? onLeave() : onReturn());
+
+  // Android back button: close dialog → page → search/filter → leave app.
+  P.App?.addListener("backButton", () => {
+    if (ui.locked) return P.App.minimizeApp();
+    if (sheet.open) return closeSheet();
+    if (drawer.open) return closeDrawer();
+    if (ui.currentPage) return closePage();
+    if (ui.query) { ui.query = $("#search").value = ""; return render(true); }
+    if (ui.filter !== "all") { ui.filter = "all"; return render(true); }
+    P.App.minimizeApp();
+  });
+}
+
+// ---------- start ----------
+document.querySelectorAll("[data-icon]").forEach(el => (el.outerHTML = icon(el.dataset.icon)));
+initDialogs();
+initPages();
+initSecurity();
+initTransfer();
+initEvents();
+init();
+
+if (!isNative && "serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

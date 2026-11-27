@@ -1,0 +1,115 @@
+// Bottom sheet, side drawer, swipe-to-close, confirm dialog and custom dropdowns.
+import { $, drawer, esc, sheet, sheetBody } from "../core/dom.js";
+import { icon } from "../core/icons.js";
+import { reduceMotion } from "../core/platform.js";
+import { stopScan } from "../features/scan.js";
+
+/* ---------- dialogs: bottom sheet + side drawer ---------- */
+export const CLOSE_MS = 300;
+export function openSheet(html, bind) {
+  const swapping = sheet.open && !sheet.classList.contains("closing");
+  sheet.classList.remove("closing");
+  sheetBody.innerHTML = html;
+  bind?.(sheetBody);
+  if (swapping) { sheetBody.classList.remove("swap"); void sheetBody.offsetWidth; sheetBody.classList.add("swap"); }
+  if (!sheet.open) { resetDrag(sheet); sheet.showModal(); sheet.scrollTop = 0; }
+}
+export function closeDialog(d) {
+  if (!d.open || d.classList.contains("closing")) return;
+  if (reduceMotion.matches) { d.close(); resetDrag(d); return; }
+  // Sheet and blurred backdrop animate out together (see .closing in CSS).
+  d.classList.add("closing");
+  setTimeout(() => { if (d.classList.contains("closing")) { d.classList.remove("closing"); d.close(); resetDrag(d); } }, CLOSE_MS);
+}
+export function closeSheet() { stopScan(); closeDialog(sheet); }
+export function closeDrawer() { closeDialog(drawer); }
+export function resetDrag(d) { d.classList.remove("dragging"); d.style.removeProperty("--drag"); d.style.removeProperty("--bd"); }
+
+// Swipe a sheet down (or the drawer right) to dismiss it.
+export function enableSwipe(d, axis, onClose) {
+  let start = null;
+  const size = () => axis === "y" ? d.offsetHeight : d.offsetWidth;
+  d.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || e.target.closest("input, textarea, video, .select.open")) return;
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY, time: Date.now(), delta: 0, active: false, scrollTop: d.scrollTop };
+  }, { passive: true });
+  d.addEventListener("touchmove", e => {
+    if (!start) return;
+    const t = e.touches[0];
+    const main = axis === "y" ? t.clientY - start.y : t.clientX - start.x;
+    const cross = axis === "y" ? t.clientX - start.x : t.clientY - start.y;
+    if (!start.active) {
+      // Only start dragging for a clear move in the closing direction, from the top of the content.
+      if (main < 8 || Math.abs(cross) > main || (axis === "y" && start.scrollTop > 0)) {
+        if (Math.abs(main) > 8 || Math.abs(cross) > 8) start = null;
+        return;
+      }
+      start.active = true;
+      d.classList.add("dragging");
+    }
+    e.preventDefault();
+    start.delta = Math.max(0, main);
+    d.style.setProperty("--drag", `${start.delta}px`);
+    d.style.setProperty("--bd", String(Math.max(0, 1 - start.delta / size())));
+  }, { passive: false });
+  const end = () => {
+    if (!start?.active) { start = null; return; }
+    const speed = start.delta / Math.max(1, Date.now() - start.time);
+    const shouldClose = start.delta > size() * .3 || speed > .6;
+    d.classList.remove("dragging");
+    start = null;
+    if (shouldClose) onClose();
+    else { d.style.setProperty("--drag", "0px"); d.style.setProperty("--bd", "1"); }
+  };
+  d.addEventListener("touchend", end);
+  d.addEventListener("touchcancel", end);
+}
+
+/* ---------- custom dropdown ---------- */
+export function selectField(name, options, value) {
+  const current = options.find(o => o.value === value) || options[0];
+  return `<div class="select" data-select>
+    <input type="hidden" name="${esc(name)}" value="${esc(current.value)}" />
+    <button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false"><span>${esc(current.label)}</span>${icon("chevron")}</button>
+    <ul class="select-list" role="listbox">${options.map(o =>
+      `<li><button type="button" role="option" data-value="${esc(o.value)}" aria-selected="${o.value === current.value}">
+        <span>${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${icon("check")}</button></li>`).join("")}</ul>
+  </div>`;
+}
+export function enhanceSelects(root, onChange) {
+  root.querySelectorAll("[data-select]").forEach(box => {
+    const input = box.querySelector("input"), btn = box.querySelector(".select-btn");
+    const setOpen = open => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+    btn.addEventListener("click", () => setOpen(!box.classList.contains("open")));
+    box.querySelectorAll("[data-value]").forEach(opt => opt.addEventListener("click", () => {
+      input.value = opt.dataset.value;
+      btn.querySelector("span").textContent = opt.querySelector("span").firstChild.textContent;
+      box.querySelectorAll("[data-value]").forEach(o => o.setAttribute("aria-selected", o === opt));
+      setOpen(false);
+      onChange?.(input.name, input.value);
+    }));
+  });
+}
+
+export function confirmSheet(title, text, onYes, yesLabel = "Delete") {
+  openSheet(`<h2>${esc(title)}</h2><p class="sub" style="margin-top:-8px">${esc(text)}</p>
+    <div class="btns"><button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>${esc(yesLabel)}</button></div>`, root => {
+    root.querySelector("[data-no]").onclick = closeSheet;
+    root.querySelector("[data-yes]").onclick = () => { onYes(); closeSheet(); };
+  });
+}
+
+export function initDialogs() {
+  for (const d of [sheet, drawer]) {
+    // Escape / Android back / tapping the dimmed area all animate out.
+    d.addEventListener("cancel", e => { e.preventDefault(); d === sheet ? closeSheet() : closeDrawer(); });
+    d.addEventListener("click", e => { if (e.target === d) d === sheet ? closeSheet() : closeDrawer(); });
+  }
+  sheet.addEventListener("close", stopScan);
+  enableSwipe(sheet, "y", closeSheet);
+  enableSwipe(drawer, "x", closeDrawer);
+  document.addEventListener("click", e => {
+    document.querySelectorAll(".select.open").forEach(box => { if (!box.contains(e.target)) box.classList.remove("open"); });
+  });
+}

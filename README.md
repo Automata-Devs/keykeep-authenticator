@@ -51,17 +51,42 @@ npm ci
 npm run apk
 ```
 
-Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK is written to `build/keykeep-<version>.apk`. Bump `version` in `package.json` and `versionCode` / `versionName` in `android/app/build.gradle` for every new build.
-
-Other scripts:
+Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK is written to `build/keykeep-<version>.apk`. For every new build, bump `version` in `package.json`, `versionCode` / `versionName` in `android/app/build.gradle` and `APP_VERSION` in `src/js/core/state.js`.
 
 | Command | What it does |
 | --- | --- |
-| `npm run web` | Copies the web app into `www/` |
-| `npm run sync` | `web` + syncs it into the Android project |
-| `npm run icons` | Regenerates the launcher icons and splash screens from `assets/keykeep-mark.svg` |
+| `npm run preview` | Serves the app from `src/` at http://localhost:5173 for testing in a browser |
+| `npm run web` | Builds `www/` (the folder Capacitor packages) from `src/` |
+| `npm run sync` | `web` + copies it into the Android project |
+| `npm run apk` | `sync` + builds the APK into `build/` |
+| `npm run fonts` | Regenerates `src/assets/fonts/fonts.css` from the font folders |
+| `npm run icons` | Regenerates the launcher icons, splash screens and icon previews from `design/` |
 
-The app is plain HTML, CSS and JavaScript (`index.html`, `styles.css`, `app.js`) wrapped with [Capacitor](https://capacitorjs.com/). You can preview it in a browser by serving the folder, e.g. `npx http-server`.
+## Project structure
+
+```
+src/                    The app (plain HTML, CSS and JavaScript modules — no bundler)
+  index.html
+  manifest.webmanifest
+  sw.js                 Offline cache for the browser version
+  js/
+    main.js             Entry point: wires up events and starts the app
+    core/               state & storage, TOTP, icons, DOM helpers, platform (Capacitor plugins)
+    ui/                 account list, dialogs & dropdowns, side menu, appearance
+    pages/              full-screen pages: settings, categories, app icons, privacy
+    features/           accounts, QR scanning, import/export, import formats, security
+  css/
+    main.css            Imports the component stylesheets in order
+    base.css · header.css · list.css · overlays.css · pages.css · lock.css
+  assets/               logo, app-icon previews, fonts (one folder per family)
+  data/app-icons.json   App icons, incl. the seasonal schedule ("months")
+design/                 Source artwork for the launcher icons and splash screens
+tools/                  Build scripts (web, fonts, icons, APK packaging)
+android/                Native Android project (Capacitor), incl. the icon & screenshot plugins
+docs/                   Images for this README
+```
+
+The app is wrapped with [Capacitor](https://capacitorjs.com/). Generated folders — `www/`, `build/` and `node_modules/` — are not committed.
 
 ## Privacy
 

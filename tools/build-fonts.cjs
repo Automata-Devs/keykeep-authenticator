@@ -1,4 +1,4 @@
-// Builds fonts/fonts.css from the per-family folders in fonts/.
+// Builds src/assets/fonts/fonts.css from the per-family folders in src/assets/fonts/.
 //
 // Layout: fonts/<folder>/<file-prefix>-latin-<weight>-normal.woff2 (+ the font's licence).
 // For each family it writes the @font-face rules and a :root[data-font="<id>"] rule that the
@@ -7,7 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const root = path.resolve(__dirname, "..", "fonts");
+const root = path.resolve(__dirname, "..", "src", "assets", "fonts");
 
 // id (used by the app) -> font-family name, file prefix, folder, and the font used for codes.
 const FAMILIES = {

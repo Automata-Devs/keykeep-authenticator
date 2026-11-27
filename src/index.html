@@ -10,10 +10,10 @@
     <meta name="apple-mobile-web-app-title" content="Keykeep" />
     <title>Keykeep</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="icon.svg" />
-    <link rel="stylesheet" href="fonts/fonts.css" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="css/main.css" />
   </head>
   <body>
     <header class="top">
@@ -47,12 +47,12 @@
     </section>
 
     <div class="lock" id="lock" hidden>
-      <img class="lock-logo" src="icon.svg" alt="" />
+      <img class="lock-logo" src="assets/icon.svg" alt="" />
       <p>Keykeep is locked</p>
       <button class="btn primary" type="button" id="unlockBtn"><span data-icon="fingerprint"></span>Unlock</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" hidden />
 
-    <script src="app.js"></script>
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>

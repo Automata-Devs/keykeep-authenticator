@@ -1,18 +1,18 @@
-// Generates Keykeep's alternative launcher icons (see app-icons.json).
+// Generates Keykeep's alternative launcher icons (see src/data/app-icons.json).
 //
-// Every icon = an illustrated background + the Keykeep shield (assets/keykeep-mark.svg)
+// Every icon = an illustrated background + the Keykeep shield (design/keykeep-mark.svg)
 // rendered in a style (glossy white, liquid chrome, rose gold, ...).
 //
 // Outputs
 //  - Android 8+: adaptive icons — mipmap-*/ic_kk_<id>_bg.png + ic_kk_<id>_fg.png
 //  - Android 7:  mipmap-*/ic_kk_<id>.png and _round.png
-//  - App picker: icons/<id>.png (what the launcher shows)
+//  - App picker: src/assets/app-icons/<id>.png (what the launcher shows)
 //  - README:     docs/app-icons.png
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 
-const icons = JSON.parse(fs.readFileSync("app-icons.json", "utf8"));
+const icons = JSON.parse(fs.readFileSync("src/data/app-icons.json", "utf8"));
 const RES = "android/app/src/main/res";
 const S = 1024;                       // artwork canvas (= the full 108dp adaptive layer)
 const VIS = Math.round(S * 72 / 108); // the part a launcher actually shows (72dp of 108dp)
@@ -160,7 +160,7 @@ const MARK_FILLS = {
   frost: [lin("f", [[0, "#ffffff"], [1, "#e7f4ff"]], 0, 1)]
 };
 async function shield(style, shadowColor = "#000", shadowOpacity = .28) {
-  const markPng = await sharp("assets/keykeep-mark.svg", { density: 300 }).resize(MARK, MARK).png().toBuffer();
+  const markPng = await sharp("design/keykeep-mark.svg", { density: 300 }).resize(MARK, MARK).png().toBuffer();
   const cut = async svgText => sharp(Buffer.from(svgText)).composite([{ input: markPng, blend: "dest-in" }]).png().toBuffer();
   const box = body => `<svg xmlns="http://www.w3.org/2000/svg" width="${MARK}" height="${MARK}">${body}</svg>`;
   // Fill: gradient image cut to the shield shape.
@@ -182,7 +182,7 @@ async function shield(style, shadowColor = "#000", shadowOpacity = .28) {
     ]).png().toBuffer();
 }
 async function flatShield() {
-  const markPng = await sharp("assets/keykeep-mark.svg", { density: 300 }).resize(MARK, MARK).png().toBuffer();
+  const markPng = await sharp("design/keykeep-mark.svg", { density: 300 }).resize(MARK, MARK).png().toBuffer();
   const off = Math.round((S - MARK) / 2);
   return sharp({ create: { width: S, height: S, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: markPng, left: off, top: off }]).png().toBuffer();
@@ -195,8 +195,7 @@ const STYLE = {
 };
 
 /* ---------- build ---------- */
-fs.copyFileSync("assets/keykeep-mark.svg", "mark.svg");
-fs.mkdirSync("icons", { recursive: true });
+fs.mkdirSync("src/assets/app-icons", { recursive: true });
 const previews = {};
 const roundMask = size => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}"/></svg>`);
 const squircleMask = size => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size * .23}"/></svg>`);
@@ -239,7 +238,7 @@ for (const icon of icons) {
   // Picker preview = what a launcher shows (centre 72dp), in a squircle.
   const crop = await sharp(full).extract({ left: (S - VIS) / 2 | 0, top: (S - VIS) / 2 | 0, width: VIS, height: VIS }).png().toBuffer();
   previews[icon.id] = await sharp(crop).resize(256, 256).composite([{ input: squircleMask(256), blend: "dest-in" }]).png().toBuffer();
-  await sharp(previews[icon.id]).toFile(`icons/${icon.id}.png`);
+  await sharp(previews[icon.id]).toFile(`src/assets/app-icons/${icon.id}.png`);
 }
 
 // README preview sheet.

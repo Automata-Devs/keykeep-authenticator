@@ -14,15 +14,15 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 ## Geist fonts
 
-Geist Sans and Geist Mono are Copyright (c) 2023 Vercel, made in collaboration with basement.studio; Geist Mono also carries Copyright (c) 2024 The Geist Project Authors. The Geist Project fonts are licensed under the SIL Open Font License, Version 1.1. A copy of the OFL is included at `fonts/OFL.txt` and must accompany redistributed font files.
+Geist Sans and Geist Mono are Copyright (c) 2023 Vercel, made in collaboration with basement.studio; Geist Mono also carries Copyright (c) 2024 The Geist Project Authors. The Geist Project fonts are licensed under the SIL Open Font License, Version 1.1. A copy of the OFL is included at `src/assets/fonts/geist/OFL.txt` and must accompany redistributed font files.
 
 ## Inter font
 
-Inter is Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), licensed under the SIL Open Font License, Version 1.1. A copy is included at `fonts/OFL-Inter.txt`.
+Inter is Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), licensed under the SIL Open Font License, Version 1.1. A copy is included at `src/assets/fonts/inter/OFL.txt`.
 
 ## Additional fonts
 
-Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans are each licensed under the SIL Open Font License, Version 1.1 by their respective authors. Each font's licence is included in its folder as `fonts/<font>/OFL.txt`.
+Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans are each licensed under the SIL Open Font License, Version 1.1 by their respective authors. Each font's licence is included in its folder as `src/assets/fonts/<font>/OFL.txt`.
 
 ## Capacitor and plugins
 
