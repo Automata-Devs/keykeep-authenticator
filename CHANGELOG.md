@@ -2,7 +2,7 @@
 
 ## 1.3.0
 
-- 12 app icons to choose from in Settings → Appearance → App icon: the classic Keykeep icon, one for every season (Spring, Summer, Autumn, Winter) and Midnight, Ocean, Lavender, Mint, Rose, Sunset and Graphite.
+- 12 illustrated app icons in Settings → Appearance → App icon, each with a glossy 3D shield: the classic Keykeep icon; seasonal scenes for Spring (blossoms), Summer (sun rays), Autumn (falling leaves) and Winter (snowflakes); and Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold.
 - New "Import from an app" flow with step-by-step guides for Google Authenticator, Aegis, 2FAS, Bitwarden Authenticator, Ente Auth, andOTP, Microsoft Authenticator and Authy. Keykeep can open the source app for you, then scan or pick its export in one tap.
 - Import 2FAS (.2fas), Bitwarden Authenticator and andOTP exports.
 - The menu button now sits inside the search bar.

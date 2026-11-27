@@ -1,16 +1,16 @@
 [
   { "id": "default", "name": "Keykeep", "group": "Classic", "colors": ["#ff5a36", "#ff5a36"] },
 
-  { "id": "spring", "name": "Spring", "group": "Seasons", "colors": ["#9be08a", "#2fa36b"] },
-  { "id": "summer", "name": "Summer", "group": "Seasons", "colors": ["#ffd04d", "#ff7a2f"] },
-  { "id": "autumn", "name": "Autumn", "group": "Seasons", "colors": ["#e08a3c", "#8a3a1a"] },
-  { "id": "winter", "name": "Winter", "group": "Seasons", "colors": ["#a9dcf7", "#3f73c4"] },
+  { "id": "spring", "name": "Spring", "group": "Seasons", "colors": ["#c9f2b8", "#6cc78f"] },
+  { "id": "summer", "name": "Summer", "group": "Seasons", "colors": ["#ffe36e", "#ff8a2b"] },
+  { "id": "autumn", "name": "Autumn", "group": "Seasons", "colors": ["#ffc23a", "#ff7424"] },
+  { "id": "winter", "name": "Winter", "group": "Seasons", "colors": ["#cdeaff", "#4f84dc"] },
 
-  { "id": "midnight", "name": "Midnight", "group": "More", "colors": ["#2a2d38", "#0b0c10"] },
-  { "id": "ocean", "name": "Ocean", "group": "More", "colors": ["#2ec4c9", "#1b55a6"] },
-  { "id": "lavender", "name": "Lavender", "group": "More", "colors": ["#c3a8ff", "#6a4fd6"] },
-  { "id": "mint", "name": "Mint", "group": "More", "colors": ["#5be6bd", "#109a82"] },
-  { "id": "rose", "name": "Rose", "group": "More", "colors": ["#ff8fa0", "#d8325a"] },
-  { "id": "sunset", "name": "Sunset", "group": "More", "colors": ["#ff9a5a", "#b8336e"] },
-  { "id": "graphite", "name": "Graphite", "group": "More", "colors": ["#7b8190", "#30343d"] }
+  { "id": "lavender", "name": "Holo", "group": "More", "colors": ["#ffd1ec", "#a9e9ff"] },
+  { "id": "graphite", "name": "Chrome", "group": "More", "colors": ["#1a1626", "#050507"] },
+  { "id": "mint", "name": "Aurora", "group": "More", "colors": ["#0c2a3a", "#06101c"] },
+  { "id": "midnight", "name": "Midnight", "group": "More", "colors": ["#202652", "#07080f"] },
+  { "id": "ocean", "name": "Ocean", "group": "More", "colors": ["#3fd0d4", "#1546a0"] },
+  { "id": "sunset", "name": "Sunset", "group": "More", "colors": ["#ffb067", "#7a2f8a"] },
+  { "id": "rose", "name": "Rose Gold", "group": "More", "colors": ["#5a3634", "#150c0d"] }
 ]

@@ -28,7 +28,7 @@
   - Screenshot and app-switcher blocking.
   - Hide codes until tapped, and automatically when you leave the app.
 - **No account, no cloud, no ads, no tracking.** Everything stays on your phone.
-- Light and dark mode, a choice of fonts, and **12 app icons** — one for every season and more.
+- Light and dark mode, a choice of fonts, and **12 illustrated app icons** — seasonal scenes, Holo, Chrome, Aurora and more.
 
 <p align="center"><img src="docs/app-icons.png" width="720" alt="Keykeep app icons" /></p>
 

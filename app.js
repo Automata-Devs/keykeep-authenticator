@@ -816,7 +816,7 @@ async function loadAppIcons() {
 }
 
 const iconTile = (ic, size = 64) =>
-  `<span class="icon-tile" style="--a:${ic.colors[0]};--b:${ic.colors[1]};--s:${size}px"><img src="mark.svg" alt="" /></span>`;
+  `<img class="icon-tile" src="icons/${ic.id}.png" alt="" style="--s:${size}px" />`;
 
 function iconsPage(root) {
   const groups = [...new Set(APP_ICONS.map(i => i.group))];
