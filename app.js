@@ -1,6 +1,6 @@
 /* Keykeep — local-first TOTP authenticator */
 const STORE = "keykeep-v3";
-const APP_VERSION = "1.4.3";
+const APP_VERSION = "1.4.4";
 
 // Lucide-style stroke icons (https://lucide.dev, ISC licence)
 const ICONS = {

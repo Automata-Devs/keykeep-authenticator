@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.4
+
+- Make the shield on the default Keykeep app icon as big as on the seasonal and other app icons.
+
 ## 1.4.3
 
 - The Keykeep icon now changes with the seasons automatically: Winter (December–February), Spring (March–May) and Autumn (September–November); the classic icon the rest of the year.

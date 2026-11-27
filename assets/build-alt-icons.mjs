@@ -181,6 +181,13 @@ async function shield(style, shadowColor = "#000", shadowOpacity = .28) {
       { input: glossCut, left: off, top: off }
     ]).png().toBuffer();
 }
+async function flatShield() {
+  const markPng = await sharp("assets/keykeep-mark.svg", { density: 300 }).resize(MARK, MARK).png().toBuffer();
+  const off = Math.round((S - MARK) / 2);
+  return sharp({ create: { width: S, height: S, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: markPng, left: off, top: off }]).png().toBuffer();
+}
+
 const STYLE = {
   spring: ["glossy", "#2f7a4a"], summer: ["glossy", "#b4500f"], autumn: ["glossy", "#7a2c0c", .35], winter: ["frost", "#1f4f9a"],
   lavender: ["glossy", "#6a3fd0", .5], graphite: ["chrome", "#000", .6], mint: ["glossy", "#00140f", .55], midnight: ["glossy", "#000", .55],
@@ -196,14 +203,17 @@ const squircleMask = size => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg
 
 for (const icon of icons) {
   let full; // full 1024 composite (background + shield)
-  if (icon.id === "default") {
-    full = await sharp("icon.svg", { density: 300 }).resize(S, S).png().toBuffer();
-  } else {
-    const bg = await sharp(BACKGROUNDS[icon.id]()).png().toBuffer();
-    const [style, sc, so] = STYLE[icon.id];
-    const fg = await shield(style, sc, so);
+  {
+    // The default icon uses the same layout as the themed ones (same shield size), but stays flat:
+    // a plain white shield on Keykeep orange, without gloss or shadow.
+    const isDefault = icon.id === "default";
+    const bg = isDefault
+      ? await sharp({ create: { width: S, height: S, channels: 4, background: "#ff5a36" } }).png().toBuffer()
+      : await sharp(BACKGROUNDS[icon.id]()).png().toBuffer();
+    const fg = isDefault ? await flatShield() : await shield(...STYLE[icon.id]);
     full = await sharp(bg).composite([{ input: fg }]).png().toBuffer();
-    const base = `ic_kk_${icon.id}`;
+    // The default icon replaces the standard ic_launcher resources used by the IconDefault launcher entry.
+    const base = isDefault ? "ic_launcher" : `ic_kk_${icon.id}`;
     // Adaptive layers + legacy icons at every density.
     for (const [density, scale] of Object.entries(DPI)) {
       const dir = path.join(RES, `mipmap-${density}`); fs.mkdirSync(dir, { recursive: true });
@@ -227,7 +237,7 @@ for (const icon of icons) {
     }
   }
   // Picker preview = what a launcher shows (centre 72dp), in a squircle.
-  const crop = icon.id === "default" ? full : await sharp(full).extract({ left: (S - VIS) / 2 | 0, top: (S - VIS) / 2 | 0, width: VIS, height: VIS }).png().toBuffer();
+  const crop = await sharp(full).extract({ left: (S - VIS) / 2 | 0, top: (S - VIS) / 2 | 0, width: VIS, height: VIS }).png().toBuffer();
   previews[icon.id] = await sharp(crop).resize(256, 256).composite([{ input: squircleMask(256), blend: "dest-in" }]).png().toBuffer();
   await sharp(previews[icon.id]).toFile(`icons/${icon.id}.png`);
 }
