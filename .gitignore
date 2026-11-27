@@ -28,3 +28,6 @@ android/.settings/
 android/.project
 android/.classpath
 *.log
+
+# Other
+docs/

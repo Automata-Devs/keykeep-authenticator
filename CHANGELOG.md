@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- 12 app icons to choose from in Settings → Appearance → App icon: the classic Keykeep icon, one for every season (Spring, Summer, Autumn, Winter) and Midnight, Ocean, Lavender, Mint, Rose, Sunset and Graphite.
+- New "Import from an app" flow with step-by-step guides for Google Authenticator, Aegis, 2FAS, Bitwarden Authenticator, Ente Auth, andOTP, Microsoft Authenticator and Authy. Keykeep can open the source app for you, then scan or pick its export in one tap.
+- Import 2FAS (.2fas), Bitwarden Authenticator and andOTP exports.
+- The menu button now sits inside the search bar.
+
 ## 1.2.0
 
 - Encrypt all account data on Android with an AES key kept in the Android Keystore; migrate existing unencrypted data automatically.
