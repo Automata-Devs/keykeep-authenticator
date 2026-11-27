@@ -1,16 +1,14 @@
 [
-  { "id": "default", "name": "Keykeep", "group": "Classic", "colors": ["#ff5a36", "#ff5a36"] },
-
-  { "id": "spring", "name": "Spring", "group": "Seasons", "colors": ["#c9f2b8", "#6cc78f"] },
-  { "id": "summer", "name": "Summer", "group": "Seasons", "colors": ["#ffe36e", "#ff8a2b"] },
-  { "id": "autumn", "name": "Autumn", "group": "Seasons", "colors": ["#ffc23a", "#ff7424"] },
-  { "id": "winter", "name": "Winter", "group": "Seasons", "colors": ["#cdeaff", "#4f84dc"] },
-
-  { "id": "lavender", "name": "Holo", "group": "More", "colors": ["#ffd1ec", "#a9e9ff"] },
-  { "id": "graphite", "name": "Chrome", "group": "More", "colors": ["#1a1626", "#050507"] },
-  { "id": "mint", "name": "Aurora", "group": "More", "colors": ["#0c2a3a", "#06101c"] },
-  { "id": "midnight", "name": "Midnight", "group": "More", "colors": ["#202652", "#07080f"] },
-  { "id": "ocean", "name": "Ocean", "group": "More", "colors": ["#3fd0d4", "#1546a0"] },
-  { "id": "sunset", "name": "Sunset", "group": "More", "colors": ["#ffb067", "#7a2f8a"] },
-  { "id": "rose", "name": "Rose Gold", "group": "More", "colors": ["#5a3634", "#150c0d"] }
+  {"id": "default", "name": "Keykeep", "group": "Classic", "colors": ["#ff5a36", "#ff5a36"]},
+  {"id": "spring", "name": "Spring", "group": "Seasons", "colors": ["#c9f2b8", "#6cc78f"], "months": [3,4,5]},
+  {"id": "summer", "name": "Summer", "group": "Seasons", "colors": ["#ffe36e", "#ff8a2b"], "months": []},
+  {"id": "autumn", "name": "Autumn", "group": "Seasons", "colors": ["#ffc23a", "#ff7424"], "months": [9,10,11]},
+  {"id": "winter", "name": "Winter", "group": "Seasons", "colors": ["#cdeaff", "#4f84dc"], "months": [12,1,2]},
+  {"id": "lavender", "name": "Holo", "group": "More", "colors": ["#ffd1ec", "#a9e9ff"]},
+  {"id": "graphite", "name": "Chrome", "group": "More", "colors": ["#1a1626", "#050507"]},
+  {"id": "mint", "name": "Aurora", "group": "More", "colors": ["#0c2a3a", "#06101c"]},
+  {"id": "midnight", "name": "Midnight", "group": "More", "colors": ["#202652", "#07080f"]},
+  {"id": "ocean", "name": "Ocean", "group": "More", "colors": ["#3fd0d4", "#1546a0"]},
+  {"id": "sunset", "name": "Sunset", "group": "More", "colors": ["#ffb067", "#7a2f8a"]},
+  {"id": "rose", "name": "Rose Gold", "group": "More", "colors": ["#5a3634", "#150c0d"]}
 ]

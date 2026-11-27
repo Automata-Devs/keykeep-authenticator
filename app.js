@@ -1,6 +1,6 @@
 /* Keykeep — local-first TOTP authenticator */
 const STORE = "keykeep-v3";
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.3";
 
 // Lucide-style stroke icons (https://lucide.dev, ISC licence)
 const ICONS = {
@@ -823,35 +823,68 @@ function aboutPage(root) {
 }
 
 /* ---------- alternative app icons ---------- */
+// Seasonal icons are not user-selectable. Icons with a "months" list in app-icons.json (edited only by
+// the developer) are shown automatically during those months while the user has the classic icon chosen.
 let APP_ICONS = [{ id: "default", name: "Keykeep", group: "Classic", colors: ["#ff5a36", "#ff5a36"] }];
-let currentIcon = "default";
+let currentIcon = "default"; // the user's choice: "default" (seasonal/classic) or one of the extra icons
+const isSeasonal = ic => Array.isArray(ic?.months);
+const selectableIcons = () => APP_ICONS.filter(ic => !isSeasonal(ic));
+
+function seasonalIconFor(date = new Date()) {
+  const month = date.getMonth() + 1;
+  return APP_ICONS.find(ic => isSeasonal(ic) && ic.months.includes(month))?.id || "default";
+}
+
 async function loadAppIcons() {
   try { APP_ICONS = await (await fetch("app-icons.json")).json(); } catch (error) { console.warn("Could not load app icons.", error); }
-  if (P.AppIcon) { try { currentIcon = (await P.AppIcon.getIcon()).id; } catch {} }
-  else currentIcon = S.appIcon || "default";
+  // Older versions let people pick a seasonal icon by hand; that now means "classic, follow the seasons".
+  const chosen = APP_ICONS.find(ic => ic.id === S.appIcon);
+  currentIcon = chosen && !isSeasonal(chosen) ? chosen.id : "default";
+  if (!S.appIcon && P.AppIcon) {
+    // First run after updating from a version that didn't store the choice: read it from Android.
+    try {
+      const nativeId = (await P.AppIcon.getIcon()).id;
+      const nativeIcon = APP_ICONS.find(ic => ic.id === nativeId);
+      if (nativeIcon && !isSeasonal(nativeIcon)) currentIcon = nativeId;
+    } catch {}
+  }
+  if (S.appIcon !== currentIcon) { S.appIcon = currentIcon; save(); }
+  await applySeasonalIcon();
+}
+
+// Puts the right launcher icon in place: the user's extra icon, or the icon for the current season.
+async function applySeasonalIcon() {
+  if (!P.AppIcon) return;
+  const target = currentIcon === "default" ? seasonalIconFor() : currentIcon;
+  try {
+    if ((await P.AppIcon.getIcon()).id !== target) await P.AppIcon.setIcon({ id: target });
+  } catch (error) { console.error("Could not update the app icon.", error); }
 }
 
 const iconTile = (ic, size = 64) =>
   `<img class="icon-tile" src="icons/${ic.id}.png" alt="" style="--s:${size}px" />`;
 
 function iconsPage(root) {
-  const groups = [...new Set(APP_ICONS.map(i => i.group))];
+  const icons = selectableIcons();
+  const groups = [...new Set(icons.map(i => i.group))];
+  // The hero shows what's on the home screen right now (the seasonal icon while "Keykeep" is chosen).
+  const shownId = currentIcon === "default" ? seasonalIconFor() : currentIcon;
+  const shown = APP_ICONS.find(i => i.id === shownId) || APP_ICONS[0];
   root.innerHTML = `
-    <div class="icon-hero">${iconTile(APP_ICONS.find(i => i.id === currentIcon) || APP_ICONS[0], 96)}
-      <strong>${esc((APP_ICONS.find(i => i.id === currentIcon) || APP_ICONS[0]).name)}</strong></div>
+    <div class="icon-hero">${iconTile(shown, 96)}
+      <strong>${esc(currentIcon === "default" ? "Keykeep" : shown.name)}</strong>
+      ${currentIcon === "default" && shownId !== "default" ? `<small>${esc(shown.name)} edition, changes with the seasons</small>` : ""}</div>
     ${groups.map(g => `<h3 class="settings-label">${esc(g)}</h3>
-      <div class="icon-grid">${APP_ICONS.filter(i => i.group === g).map(ic => `
+      <div class="icon-grid">${icons.filter(i => i.group === g).map(ic => `
         <button type="button" class="icon-choice" data-icon-id="${ic.id}" aria-pressed="${ic.id === currentIcon}">
           ${iconTile(ic)}<span>${esc(ic.name)}</span></button>`).join("")}</div>`).join("")}
-    <p class="page-intro small">${P.AppIcon ? "Your home screen can take a few seconds to show the new icon." : "Changing the home-screen icon works in the Android app."}</p>`;
+    <p class="page-intro small">The Keykeep icon changes automatically with the seasons.
+      ${P.AppIcon ? "Your home screen can take a few seconds to show a new icon." : "Changing the home-screen icon works in the Android app."}</p>`;
   root.querySelectorAll("[data-icon-id]").forEach(b => b.onclick = async () => {
     const id = b.dataset.iconId;
     if (id === currentIcon) return;
-    if (P.AppIcon) {
-      try { await P.AppIcon.setIcon({ id }); }
-      catch (error) { console.error(error); return toast("Couldn't change the app icon"); }
-    }
     currentIcon = S.appIcon = id; save(); haptic();
+    await applySeasonalIcon();
     refreshPage();
     toast(`App icon changed to ${APP_ICONS.find(i => i.id === id).name}`);
   });
@@ -1267,6 +1300,7 @@ function onReturn() {
     showLock(); unlock();
   }
   backgroundedAt = 0;
+  applySeasonalIcon();
   tick();
 }
 document.addEventListener("visibilitychange", () => document.hidden ? onLeave() : onReturn());

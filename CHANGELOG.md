@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3
+
+- The Keykeep icon now changes with the seasons automatically: Winter (December–February), Spring (March–May) and Autumn (September–November); the classic icon the rest of the year.
+- Seasonal icons can no longer be picked by hand. The schedule is set in app-icons.json ("months").
+- Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold can still be chosen, and stay as chosen all year.
+
 ## 1.4.1
 
 - Remove Keykeep Plus. Keykeep is completely free again: no limits on codes or categories, and all 12 app icons are available to everyone.

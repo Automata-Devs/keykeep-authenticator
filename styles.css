@@ -378,3 +378,4 @@ body.is-locked > :not(.lock) { visibility: hidden; }
 .icon-choice:active { transform: scale(.95); }
 .icon-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 .page-intro.small { font-size: 12px; margin-top: 16px; }
+.icon-hero small { color: var(--muted); font-size: 12px; margin-top: -6px; }
