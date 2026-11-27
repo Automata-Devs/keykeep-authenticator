@@ -1,0 +1,16 @@
+[
+  { "id": "default", "name": "Keykeep", "group": "Classic", "colors": ["#ff5a36", "#ff5a36"] },
+
+  { "id": "spring", "name": "Spring", "group": "Seasons", "colors": ["#9be08a", "#2fa36b"] },
+  { "id": "summer", "name": "Summer", "group": "Seasons", "colors": ["#ffd04d", "#ff7a2f"] },
+  { "id": "autumn", "name": "Autumn", "group": "Seasons", "colors": ["#e08a3c", "#8a3a1a"] },
+  { "id": "winter", "name": "Winter", "group": "Seasons", "colors": ["#a9dcf7", "#3f73c4"] },
+
+  { "id": "midnight", "name": "Midnight", "group": "More", "colors": ["#2a2d38", "#0b0c10"] },
+  { "id": "ocean", "name": "Ocean", "group": "More", "colors": ["#2ec4c9", "#1b55a6"] },
+  { "id": "lavender", "name": "Lavender", "group": "More", "colors": ["#c3a8ff", "#6a4fd6"] },
+  { "id": "mint", "name": "Mint", "group": "More", "colors": ["#5be6bd", "#109a82"] },
+  { "id": "rose", "name": "Rose", "group": "More", "colors": ["#ff8fa0", "#d8325a"] },
+  { "id": "sunset", "name": "Sunset", "group": "More", "colors": ["#ff9a5a", "#b8336e"] },
+  { "id": "graphite", "name": "Graphite", "group": "More", "colors": ["#7b8190", "#30343d"] }
+]

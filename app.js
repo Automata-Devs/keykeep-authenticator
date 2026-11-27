@@ -1,6 +1,6 @@
 /* Keykeep — local-first TOTP authenticator */
 const STORE = "keykeep-v3";
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 
 // Lucide-style stroke icons (https://lucide.dev, ISC licence)
 const ICONS = {
@@ -655,8 +655,8 @@ function openDrawer() {
 
 /* ---------- full-screen pages ---------- */
 let currentPage = null;
-const PAGES = { settings: settingsPage, categories: categoriesPage, about: aboutPage };
-const PAGE_TITLES = { settings: "Settings", categories: "Categories", about: "Privacy & legal" };
+const PAGES = { settings: settingsPage, categories: categoriesPage, about: aboutPage, icons: iconsPage, importFrom: importFromPage };
+const PAGE_TITLES = { settings: "Settings", categories: "Categories", about: "Privacy & legal", icons: "App icon", importFrom: "Import from an app" };
 let pageStack = [];
 
 function openPage(name, push = true) {
@@ -710,6 +710,7 @@ function settingsPage(root) {
       <div class="setting-row stacked"><span><strong>Theme</strong></span>${segmented("theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]])}</div>
       <div class="setting-row stacked"><span><strong>Font</strong></span>
         ${selectField("font", Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label, note: f.note })), S.font)}</div>
+      ${linkRow("icons", "grid", "App icon", (APP_ICONS.find(i => i.id === currentIcon) || {}).name || "Keykeep")}
       ${toggleRow("haptics", "Haptic feedback", "Vibrate lightly when you copy or tap.")}
     </div>
 
@@ -753,6 +754,7 @@ function settingsPage(root) {
   root.querySelectorAll("[data-action]").forEach(b => b.addEventListener("click", () => {
     const action = b.dataset.action;
     if (action === "categories") openPage("categories");
+    if (action === "icons") openPage("icons");
     if (action === "about") openPage("about");
     if (action === "import") importSheet();
     if (action === "export") exportSheet();
@@ -804,10 +806,45 @@ function aboutPage(root) {
     <p class="legal-copy">This software and its compatibility are provided without a guarantee. Keep a safe backup and verify recovery codes with each service. See <code>PRIVACY.md</code> and <code>THIRD_PARTY_NOTICES.md</code>.</p>`;
 }
 
+/* ---------- alternative app icons ---------- */
+let APP_ICONS = [{ id: "default", name: "Keykeep", group: "Classic", colors: ["#ff5a36", "#ff5a36"] }];
+let currentIcon = "default";
+async function loadAppIcons() {
+  try { APP_ICONS = await (await fetch("app-icons.json")).json(); } catch (error) { console.warn("Could not load app icons.", error); }
+  if (P.AppIcon) { try { currentIcon = (await P.AppIcon.getIcon()).id; } catch {} }
+  else currentIcon = S.appIcon || "default";
+}
+
+const iconTile = (ic, size = 64) =>
+  `<span class="icon-tile" style="--a:${ic.colors[0]};--b:${ic.colors[1]};--s:${size}px"><img src="mark.svg" alt="" /></span>`;
+
+function iconsPage(root) {
+  const groups = [...new Set(APP_ICONS.map(i => i.group))];
+  root.innerHTML = `
+    <div class="icon-hero">${iconTile(APP_ICONS.find(i => i.id === currentIcon) || APP_ICONS[0], 96)}
+      <strong>${esc((APP_ICONS.find(i => i.id === currentIcon) || APP_ICONS[0]).name)}</strong></div>
+    ${groups.map(g => `<h3 class="settings-label">${esc(g)}</h3>
+      <div class="icon-grid">${APP_ICONS.filter(i => i.group === g).map(ic => `
+        <button type="button" class="icon-choice" data-icon-id="${ic.id}" aria-pressed="${ic.id === currentIcon}">
+          ${iconTile(ic)}<span>${esc(ic.name)}</span></button>`).join("")}</div>`).join("")}
+    <p class="page-intro small">${P.AppIcon ? "Your home screen can take a few seconds to show the new icon." : "Changing the home-screen icon works in the Android app."}</p>`;
+  root.querySelectorAll("[data-icon-id]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.iconId;
+    if (id === currentIcon) return;
+    if (P.AppIcon) {
+      try { await P.AppIcon.setIcon({ id }); }
+      catch (error) { console.error(error); return toast("Couldn't change the app icon"); }
+    }
+    currentIcon = S.appIcon = id; save(); haptic();
+    refreshPage();
+    toast(`App icon changed to ${APP_ICONS.find(i => i.id === id).name}`);
+  });
+}
+
 /* ---------- security: screenshots + biometric lock ---------- */
 async function setScreenshotProtection(on) {
   if (!P.PrivacyScreen) return;
-  await (on ? P.PrivacyScreen.enable() : P.PrivacyScreen.disable());
+  await P.PrivacyScreen.setEnabled({ enabled: on });
 }
 async function applyScreenshotProtection() {
   try { await setScreenshotProtection(S.screenshotProtection !== false); }
@@ -1028,7 +1065,9 @@ function parseImport(text) {
       return { accounts: data.db.entries.filter(e => e.type === "totp").map(e => ({
         issuer: e.issuer || e.name, account: e.issuer ? e.name : "", secret: e.info.secret, digits: e.info.digits || 6, period: e.info.period || 30 })) };
     }
-    if (typeof data.db === "string") throw new Error("Encrypted Aegis backups aren't supported — export unencrypted");
+    if (typeof data.db === "string") throw new Error("This Aegis backup is encrypted. Export it again with encryption turned off.");
+    const fromApp = parseAppExport(data);
+    if (fromApp) return { accounts: fromApp };
   }
   const accounts = [];
   const batches = new Map();
@@ -1085,14 +1124,58 @@ function importAccounts({ accounts, groups = [], unsupported = 0 }) {
         : "No codes found");
 }
 
+/* ---------- import from another app ----------
+   Android keeps every app's data private, so no app can read another authenticator's codes
+   directly. Each source app instead gets its own guided flow: Keykeep opens that app, tells
+   you exactly which button to press, and then grabs the result in one tap (scanner or file). */
+const SOURCE_APPS = [
+  {
+    id: "google", name: "Google Authenticator", pkg: "com.google.android.apps.authenticator2", color: "#1a73e8", method: "scan",
+    steps: ["Open Google Authenticator.", "Tap ☰ → <b>Transfer accounts</b> → <b>Export accounts</b>.", "Select the accounts and tap <b>Next</b>. A QR code appears.", "Scan it with Keykeep. If there are several QR codes, scan them all."],
+    note: "Google Authenticator blocks screenshots of this screen, so show the QR code on your old phone and scan it with this one."
+  },
+  {
+    id: "aegis", name: "Aegis", pkg: "com.beemdevelopment.aegis", color: "#2f6fde", method: "file",
+    steps: ["Open Aegis.", "Tap ⋮ → <b>Settings</b> → <b>Import &amp; Export</b> → <b>Export</b>.", "Choose <b>Aegis (.JSON)</b> and turn <b>off</b> “Encrypt the vault”.", "Save the file, then choose it in Keykeep."]
+  },
+  {
+    id: "2fas", name: "2FAS", pkg: "com.twofasapp", color: "#ed1c24", method: "file",
+    steps: ["Open 2FAS.", "Go to <b>Settings</b> → <b>2FAS Backup</b> → <b>Export to file</b>.", "Export <b>without</b> a password.", "Save the .2fas file, then choose it in Keykeep."]
+  },
+  {
+    id: "bitwarden", name: "Bitwarden Authenticator", pkg: "com.bitwarden.authenticator", color: "#175ddc", method: "file",
+    steps: ["Open Bitwarden Authenticator.", "Go to <b>Settings</b> → <b>Export</b>.", "Choose <b>.json</b> as the file format and export.", "Choose the file in Keykeep."]
+  },
+  {
+    id: "ente", name: "Ente Auth", pkg: "io.ente.auth", color: "#8f33d6", method: "file",
+    steps: ["Open Ente Auth.", "Go to <b>Settings</b> → <b>Data</b> → <b>Export codes</b>.", "Choose <b>Plain text</b>.", "Save the file, then choose it in Keykeep."]
+  },
+  {
+    id: "andotp", name: "andOTP", pkg: "org.shadowice.flocke.andotp", color: "#4caf50", method: "file",
+    steps: ["Open andOTP.", "Tap ⋮ → <b>Backups</b> → <b>Backup (plain-text)</b>.", "Save the .json file, then choose it in Keykeep."]
+  },
+  {
+    id: "microsoft", name: "Microsoft Authenticator", pkg: "com.azure.authenticator", color: "#0078d4", method: "readd",
+    steps: ["Sign in to each service's website (Microsoft, Google, etc.).", "Open its <b>security</b> or <b>two-step verification</b> settings.", "Choose to add or change an authenticator app. A QR code appears.", "Scan it with Keykeep, then remove the old entry from Microsoft Authenticator."],
+    note: "Microsoft Authenticator has no export option, so codes can't be moved out of it. Each account has to be added again."
+  },
+  {
+    id: "authy", name: "Twilio Authy", pkg: "com.authy.authy", color: "#ec1c24", method: "readd",
+    steps: ["Sign in to each service's website.", "Open its two-step verification settings and choose to set up a new authenticator app.", "Scan the QR code with Keykeep, then remove the account from Authy."],
+    note: "Authy doesn't allow exporting codes, so each account has to be added again."
+  }
+];
+
 function importSheet() {
-  openSheet(`<h2>Import codes</h2><p class="sub">From Keykeep, Google Authenticator, Aegis, 2FAS, Bitwarden and other apps.</p>
+  openSheet(`<h2>Import codes</h2><p class="sub">Move your codes from another authenticator app.</p>
     <ul class="menu">
-      ${scanAvailable() ? `<li><button data-i="scan">${icon("scan")}<span>Scan transfer QR<small>Google Authenticator → Transfer accounts → Export · scan every QR part</small></span></button></li>` : ""}
-      <li><button data-i="file">${icon("upload")}<span>Choose a file<small>Keykeep backup, unencrypted Aegis JSON or a .txt of links</small></span></button></li>
+      <li><button data-i="apps">${icon("grid")}<span>From another app<small>Google Authenticator, Aegis, 2FAS, Bitwarden and more</small></span></button></li>
+      ${scanAvailable() ? `<li><button data-i="scan">${icon("scan")}<span>Scan a QR code<small>Setup or transfer QR codes</small></span></button></li>` : ""}
+      <li><button data-i="file">${icon("upload")}<span>Choose a file<small>Keykeep backup or another app's export</small></span></button></li>
       <li><button data-i="paste">${icon("copy")}<span>Paste links<small>otpauth:// or otpauth-migration:// links</small></span></button></li>
     </ul>`, root => root.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
     const i = b.dataset.i;
+    if (i === "apps") { closeSheet(); openPage("importFrom"); }
     if (i === "scan") startScan(root);
     if (i === "file") $("#importFile").click();
     if (i === "paste") openSheet(`<h2>Paste links</h2><form id="pasteForm">
@@ -1108,6 +1191,72 @@ function importSheet() {
       setTimeout(() => f.t.focus(), 300);
     });
   }));
+}
+
+const appBadge = app => `<span class="app-badge" style="--c:${app.color}">${esc(app.name[0])}</span>`;
+
+function importFromPage(root) {
+  root.innerHTML = `<p class="page-intro">Choose the app your codes are in now. Keykeep walks you through it and imports everything in one go.</p>
+    <ul class="app-list">${SOURCE_APPS.map(app => `
+      <li><button type="button" class="app-row" data-app="${app.id}">${appBadge(app)}
+        <span><strong>${esc(app.name)}</strong><small>${app.method === "scan" ? "Scan transfer QR" : app.method === "file" ? "Export file" : "Add accounts again"}</small></span>${icon("right")}</button></li>`).join("")}
+    </ul>
+    <p class="page-intro small">Android keeps each app's data private, so codes can't be copied out of another app without that app's own export.</p>`;
+  root.querySelectorAll("[data-app]").forEach(b => b.onclick = () => importGuide(SOURCE_APPS.find(a => a.id === b.dataset.app)));
+}
+
+function importGuide(app) {
+  const canOpen = !!P.AppLauncher;
+  const action = app.method === "file" ? `<button class="btn primary" type="button" data-go="file">${icon("upload")}Choose the export file</button>`
+    : scanAvailable() ? `<button class="btn primary" type="button" data-go="scan">${icon("scan")}${app.method === "scan" ? "Scan transfer QR" : "Scan a QR code"}</button>`
+    : `<button class="btn primary" type="button" data-go="paste">${icon("copy")}Paste the link instead</button>`;
+  openSheet(`<div class="sheet-head">${appBadge(app)}<div class="names"><h2>${esc(app.name)}</h2></div></div>
+    ${app.note ? `<p class="guide-note">${esc(app.note)}</p>` : ""}
+    <ol class="guide-steps">${app.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    <div class="guide-actions">
+      ${canOpen && app.method !== "readd" ? `<button class="btn" type="button" data-go="open">Open ${esc(app.name.split(" ")[0])}</button>` : ""}
+      ${action}
+    </div>
+    <p class="scan-progress" id="scanProgress" aria-live="polite" hidden></p>`, root => {
+    root.querySelectorAll("[data-go]").forEach(b => b.onclick = async () => {
+      const go = b.dataset.go;
+      if (go === "open") {
+        try {
+          const { value } = await P.AppLauncher.canOpenUrl({ url: app.pkg });
+          if (!value) return toast(`${app.name} isn't installed on this phone`);
+          await P.AppLauncher.openUrl({ url: app.pkg });
+        } catch { toast(`Couldn't open ${app.name}`); }
+      }
+      if (go === "file") $("#importFile").click();
+      if (go === "scan") startScan(root);
+      if (go === "paste") importSheet();
+    });
+  });
+}
+
+// 2FAS (.2fas), Bitwarden Authenticator and andOTP JSON exports.
+function parseAppExport(data) {
+  if (Array.isArray(data.services)) { // 2FAS
+    if (data.servicesEncrypted) throw new Error("This 2FAS backup is password-protected. Export it again without a password.");
+    return data.services.filter(s => s.secret && (s.otp?.tokenType || "TOTP").toUpperCase() === "TOTP").map(s => ({
+      issuer: s.otp?.issuer || s.name, account: s.otp?.account || s.otp?.label || "",
+      secret: s.secret, digits: s.otp?.digits || 6, period: s.otp?.period || 30
+    }));
+  }
+  if (Array.isArray(data.items)) { // Bitwarden / Bitwarden Authenticator
+    if (data.encrypted) throw new Error("This Bitwarden export is encrypted. Export it again as plain .json.");
+    return data.items.filter(i => i.login?.totp).map(i => {
+      const totp = String(i.login.totp);
+      if (totp.startsWith("otpauth://")) { const p = parseUri(totp); return { ...p, issuer: p.issuer || i.name, account: p.account || i.login.username || "" }; }
+      return { issuer: i.name, account: i.login.username || "", secret: totp, digits: 6, period: 30 };
+    });
+  }
+  if (Array.isArray(data) && data.some(e => e && e.secret && ("label" in e || "issuer" in e))) { // andOTP
+    return data.filter(e => e.secret && (e.type || "TOTP").toUpperCase() === "TOTP").map(e => ({
+      issuer: e.issuer || e.label, account: e.issuer ? e.label || "" : "", secret: e.secret, digits: e.digits || 6, period: e.period || 30
+    }));
+  }
+  return null;
 }
 
 function exportSheet() {
@@ -1203,6 +1352,7 @@ async function init() {
   Object.assign(S, DEFAULTS, await loadState());
   if (!FONTS[S.font]) S.font = "system";
   applyAppearance();
+  loadAppIcons();
   if (S.biometric && P.BiometricAuthNative) showLock();
   render(true);
   applyScreenshotProtection();
