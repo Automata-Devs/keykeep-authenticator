@@ -1,0 +1,9 @@
+{
+  "revenueCatApiKey": "",
+  "webPurchaseLink": "",
+  "entitlement": "plus",
+  "limits": {
+    "codes": 50,
+    "categories": 100
+  }
+}

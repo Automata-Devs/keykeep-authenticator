@@ -16,6 +16,10 @@ QR scanning starts only after you choose the scan action. Android uses Google's 
 
 The app's Android permission list includes internet access for the optional scanner module and its dependencies. The normal code-generation, grouping, search, import, and export functions do not require a Keykeep service.
 
+## Purchases (Keykeep Plus)
+
+If you buy Keykeep Plus, the purchase is processed by Google Play (for the Play Store version) or by Stripe (for the downloadable APK), and managed by RevenueCat. They receive a random customer ID created on your device and your purchase details, so your subscription can be checked and restored. They never receive your account names, secret keys or codes. Their own privacy policies apply to the payment data you give them.
+
 ## Privacy controls and deletion
 
 You can mask codes, automatically mask them when the app is backgrounded, and (on Android) block screenshots and app-switcher previews. You can also require biometric unlock. These protections reduce exposure; they cannot protect a rooted or otherwise compromised device.

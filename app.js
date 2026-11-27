@@ -1,6 +1,6 @@
 /* Keykeep — local-first TOTP authenticator */
 const STORE = "keykeep-v3";
-const APP_VERSION = "1.3.2";
+const APP_VERSION = "1.4.0";
 
 // Lucide-style stroke icons (https://lucide.dev, ISC licence)
 const ICONS = {
@@ -446,6 +446,7 @@ function accountSheet(a) {
           extra = raw.startsWith("otpauth://") ? parseUri(raw) : { secret: raw.toUpperCase().replace(/[\s-]/g, "") };
           decodeBase32(extra.secret);
         } catch (err) { toast(err.message); return; }
+        if (!withinLimit("codes")) return;
         S.accounts.push({ id: crypto.randomUUID(), ...extra, ...data, issuer: data.issuer || extra.issuer });
         toast(`${data.issuer} added`);
       }
@@ -460,6 +461,7 @@ function addFromUri(uri) {
     const p = parseUri(uri);
     decodeBase32(p.secret);
     const group = S.groups.some(g => g.id === filter) ? filter : null;
+    if (!withinLimit("codes")) return;
     S.accounts.push({ id: crypto.randomUUID(), ...p, group });
     save(); closeSheet(); render(); toast(`${p.issuer} added`);
   } catch (err) { toast(err.message); }
@@ -615,7 +617,7 @@ function groupSheet(g, after) {
       const name = f.name.value.trim();
       if (S.groups.some(x => x !== g && x.name.toLowerCase() === name.toLowerCase())) { toast("That category already exists"); return; }
       if (g) g.name = name;
-      else { g = { id: "g-" + crypto.randomUUID().slice(0, 8), name }; S.groups.push(g); after?.(g); }
+      else { if (!withinLimit("categories")) return; g = { id: "g-" + crypto.randomUUID().slice(0, 8), name }; S.groups.push(g); after?.(g); }
       save(); closeSheet(); render(); refreshPage();
     };
     setTimeout(() => f.name.focus(), 300);
@@ -644,6 +646,7 @@ function confirmSheet(title, text, onYes, yesLabel = "Delete") {
 function openDrawer() {
   drawer.innerHTML = `<div class="drawer-head"><button class="icon-btn" data-close aria-label="Close menu">${icon("close")}</button></div>
     <ul class="menu">
+      <li><button data-m="plus" class="plus-item">${icon("star")}<span>Keykeep Plus<small>${isPlus() ? "Active — thank you!" : "Unlimited codes, more icons"}</small></span></button></li>
       <li><button data-m="categories">${icon("grid")}<span>Categories<small>Create, rename, delete and reorder</small></span></button></li>
       <li><button data-m="fold">${icon("fold")}<span>${S.collapsed.length ? "Expand all" : "Collapse all"}<small>Fold sections for a quick overview</small></span></button></li>
       <li><button data-m="import">${icon("upload")}<span>Import codes<small>Google Authenticator, files or links</small></span></button></li>
@@ -660,6 +663,7 @@ function openDrawer() {
     if (m === "fold") { S.collapsed = S.collapsed.length ? [] : ["fav", "none", ...S.groups.map(g => g.id)]; save(); render(); }
     if (m === "import") importSheet();
     if (m === "export") exportSheet();
+    if (m === "plus") openPlus();
     if (m === "categories") openPage("categories");
     if (m === "settings") openPage("settings");
     if (m === "about") openPage("about");
@@ -671,8 +675,8 @@ function openDrawer() {
 
 /* ---------- full-screen pages ---------- */
 let currentPage = null;
-const PAGES = { settings: settingsPage, categories: categoriesPage, about: aboutPage, icons: iconsPage };
-const PAGE_TITLES = { settings: "Settings", categories: "Categories", about: "Privacy & legal", icons: "App icon" };
+const PAGES = { settings: settingsPage, categories: categoriesPage, about: aboutPage, icons: iconsPage, plus: plusPage };
+const PAGE_TITLES = { settings: "Settings", categories: "Categories", about: "Privacy & legal", icons: "App icon", plus: "Keykeep Plus" };
 let pageStack = [];
 
 function openPage(name, push = true) {
@@ -711,6 +715,7 @@ const segmented = (key, options) => `<div class="segmented" role="radiogroup">${
 function settingsPage(root) {
   const bio = !!P.BiometricAuthNative;
   root.innerHTML = `
+    <div class="settings-group">${linkRow("plus", "star", "Keykeep Plus", isPlus() ? "Active" : `Free plan · ${S.accounts.length} of ${limits().codes} codes`, "plus-row")}</div>
     <h3 class="settings-label">Security</h3>
     <div class="settings-group">
       ${toggleRow("biometric", "Biometric unlock", bio ? "Unlock Keykeep with your fingerprint, face or screen lock." : "Available in the Android app.", { disabled: !bio })}
@@ -771,6 +776,7 @@ function settingsPage(root) {
     const action = b.dataset.action;
     if (action === "categories") openPage("categories");
     if (action === "icons") openPage("icons");
+    if (action === "plus") openPlus();
     if (action === "about") openPage("about");
     if (action === "import") importSheet();
     if (action === "export") exportSheet();
@@ -842,10 +848,11 @@ function iconsPage(root) {
     ${groups.map(g => `<h3 class="settings-label">${esc(g)}</h3>
       <div class="icon-grid">${APP_ICONS.filter(i => i.group === g).map(ic => `
         <button type="button" class="icon-choice" data-icon-id="${ic.id}" aria-pressed="${ic.id === currentIcon}">
-          ${iconTile(ic)}<span>${esc(ic.name)}</span></button>`).join("")}</div>`).join("")}
+          ${iconTile(ic)}<span>${esc(ic.name)}${isProIcon(ic) && !isPlus() ? ` ${icon("lock")}` : ""}</span></button>`).join("")}</div>`).join("")}
     <p class="page-intro small">${P.AppIcon ? "Your home screen can take a few seconds to show the new icon." : "Changing the home-screen icon works in the Android app."}</p>`;
   root.querySelectorAll("[data-icon-id]").forEach(b => b.onclick = async () => {
     const id = b.dataset.iconId;
+    if (isProIcon(APP_ICONS.find(i => i.id === id)) && !isPlus()) return openPlus("icons");
     if (id === currentIcon) return;
     if (P.AppIcon) {
       try { await P.AppIcon.setIcon({ id }); }
@@ -856,6 +863,199 @@ function iconsPage(root) {
     toast(`App icon changed to ${APP_ICONS.find(i => i.id === id).name}`);
   });
 }
+
+/* ---------- Keykeep Plus (subscriptions) ----------
+   One "plus" entitlement in RevenueCat, unlocked by either
+     - Google Play Billing, when the app was installed from Google Play, or
+     - Stripe (RevenueCat Web Billing), for the GitHub APK.
+   Until billing.config.json has a RevenueCat key, purchases run in TEST MODE: nothing is
+   charged and Plus is only simulated on this device. */
+const PLUS = { active: false, mode: "test", store: "web", config: {}, packages: {}, expires: null, willRenew: false };
+const PRO_ICON_GROUP = "More";
+const limits = () => PLUS.config.limits || { codes: 50, categories: 100 };
+
+async function initBilling() {
+  try { PLUS.config = await (await fetch("billing.config.json")).json(); } catch { PLUS.config = {}; }
+  if (P.InstallSource) {
+    try { PLUS.store = (await P.InstallSource.getInstaller()).fromPlayStore ? "play" : "web"; } catch {}
+  }
+  const key = PLUS.config.revenueCatApiKey;
+  if (P.Purchases && key) {
+    PLUS.mode = "live";
+    try {
+      await P.Purchases.configure({ apiKey: key });
+      await refreshPlus();
+      if (PLUS.store === "play") await loadPackages();
+    } catch (error) { console.error("Could not start billing.", error); }
+  } else {
+    PLUS.mode = "test";
+    PLUS.active = !!S.plusTest;
+  }
+  render();
+}
+
+function applyCustomerInfo(info) {
+  const ent = info?.entitlements?.active?.[PLUS.config.entitlement || "plus"];
+  PLUS.active = !!ent;
+  PLUS.expires = ent?.expirationDate || null;
+  PLUS.willRenew = !!ent?.willRenew;
+}
+async function refreshPlus() {
+  if (PLUS.mode !== "live") return;
+  try { applyCustomerInfo((await P.Purchases.getCustomerInfo()).customerInfo); } catch (error) { console.error(error); }
+}
+async function loadPackages() {
+  try {
+    const offerings = await P.Purchases.getOfferings();
+    for (const pkg of offerings?.current?.availablePackages || []) {
+      if (pkg.packageType === "MONTHLY") PLUS.packages.monthly = pkg;
+      if (pkg.packageType === "LIFETIME") PLUS.packages.lifetime = pkg;
+    }
+  } catch (error) { console.error("Could not load Keykeep Plus plans.", error); }
+}
+
+const isPlus = () => PLUS.active;
+const isProIcon = ic => ic.group === PRO_ICON_GROUP;
+
+// Returns true if one more item of this kind may be added; otherwise opens the paywall.
+function withinLimit(kind, adding = 1) {
+  if (isPlus()) return true;
+  const count = kind === "codes" ? S.accounts.length : S.groups.length;
+  if (count + adding <= limits()[kind]) return true;
+  openPlus(kind);
+  return false;
+}
+const remainingCodes = () => isPlus() ? Infinity : Math.max(0, limits().codes - S.accounts.length);
+
+let plusReason = null;
+function openPlus(reason = null) {
+  plusReason = reason;
+  closeSheet(); closeDrawer();
+  openPage("plus");
+}
+
+function priceOf(kind) {
+  const pkg = PLUS.packages[kind];
+  if (pkg?.product?.priceString) return pkg.product.priceString;
+  return kind === "monthly" ? "€0.99" : "€4.99";
+}
+
+function plusPage(root) {
+  const L = limits();
+  const reasons = {
+    codes: `You've reached ${L.codes} codes on the free plan.`,
+    categories: `You've reached ${L.categories} categories on the free plan.`,
+    icons: "This app icon is part of Keykeep Plus."
+  };
+  if (isPlus()) {
+    root.innerHTML = `
+      <div class="plus-hero"><span class="plus-badge">${icon("star")}</span><h2>You have Keykeep Plus</h2>
+        <p>${PLUS.mode === "test" ? "Test mode — simulated on this device, nothing was charged." :
+          PLUS.expires ? `${PLUS.willRenew ? "Renews" : "Ends"} on ${new Date(PLUS.expires).toLocaleDateString()}.` : "Lifetime — thank you!"}</p></div>
+      <ul class="plus-features">${plusFeatures()}</ul>
+      ${PLUS.mode === "live" ? `<button class="btn wide" type="button" data-manage>Manage subscription</button>` : `<button class="btn wide" type="button" data-test-off>End test Plus</button>`}`;
+    root.querySelector("[data-manage]")?.addEventListener("click", manageSubscription);
+    root.querySelector("[data-test-off]")?.addEventListener("click", () => { S.plusTest = false; PLUS.active = false; save(); render(); refreshPage(); toast("Test Plus ended"); });
+    return;
+  }
+  root.innerHTML = `
+    <div class="plus-hero"><span class="plus-badge">${icon("star")}</span><h2>Keykeep Plus</h2>
+      <p>${plusReason && reasons[plusReason] ? esc(reasons[plusReason]) + " " : ""}Unlock everything, support an independent app.</p></div>
+    <ul class="plus-features">${plusFeatures()}</ul>
+    <div class="plans" role="radiogroup">
+      <button type="button" class="plan" role="radio" data-plan="monthly" aria-checked="true">
+        <span class="plan-tag">7 days free</span><strong>Monthly</strong>
+        <span class="plan-price">${esc(priceOf("monthly"))}<small> / month</small></span><small>after a 7-day free trial · cancel anytime</small></button>
+      <button type="button" class="plan" role="radio" data-plan="lifetime" aria-checked="false">
+        <span class="plan-tag best">Best value</span><strong>Lifetime</strong>
+        <span class="plan-price">${esc(priceOf("lifetime"))}<small> once</small></span><small>pay once, keep Plus forever</small></button>
+    </div>
+    <button class="btn primary wide plus-buy" type="button" data-buy>Start free trial</button>
+    <button class="text-link" type="button" data-restore>Restore purchases</button>
+    <p class="plus-fine">${PLUS.mode === "test"
+      ? "<b>Test mode:</b> payments aren't set up yet, so nothing is charged and Plus is only simulated on this device."
+      : PLUS.store === "play" ? "Payment is handled by Google Play. Subscriptions renew automatically until cancelled in Google Play."
+      : "Secure checkout by Stripe. Subscriptions renew automatically until cancelled; manage them from the link in your receipt email."}
+      Your free codes always keep working.</p>`;
+  let plan = "monthly";
+  const buy = root.querySelector("[data-buy]");
+  root.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
+    plan = b.dataset.plan;
+    root.querySelectorAll("[data-plan]").forEach(x => x.setAttribute("aria-checked", x === b));
+    buy.textContent = plan === "monthly" ? "Start free trial" : `Buy lifetime for ${priceOf("lifetime")}`;
+    haptic();
+  }));
+  buy.addEventListener("click", () => purchase(plan, buy));
+  root.querySelector("[data-restore]").addEventListener("click", restorePlus);
+}
+
+function plusFeatures() {
+  const L = limits();
+  return [
+    ["Unlimited codes", `Free: up to ${L.codes}`],
+    ["Unlimited categories", `Free: up to ${L.categories}`],
+    ["7 extra app icons", "Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold"],
+    ["Support Keykeep", "Help keep it independent, private and ad-free"]
+  ].map(([t, n]) => `<li>${icon("check")}<span><strong>${t}</strong><small>${n}</small></span></li>`).join("");
+}
+
+async function purchase(plan, button) {
+  if (PLUS.mode === "test") {
+    S.plusTest = true; PLUS.active = true; save(); haptic();
+    toast(plan === "monthly" ? "Test mode: free trial started" : "Test mode: Lifetime unlocked");
+    render(); refreshPage();
+    return;
+  }
+  button.disabled = true;
+  try {
+    if (PLUS.store === "play") {
+      const pkg = PLUS.packages[plan];
+      if (!pkg) { toast("This plan isn't available right now"); return; }
+      const { customerInfo } = await P.Purchases.purchasePackage({ aPackage: pkg });
+      applyCustomerInfo(customerInfo);
+      if (isPlus()) { toast("Welcome to Keykeep Plus!"); render(); refreshPage(); }
+    } else {
+      // Stripe checkout via a RevenueCat Web Purchase Link, tied to this device's customer ID.
+      const base = PLUS.config.webPurchaseLink;
+      if (!base) { toast("Web checkout isn't set up yet"); return; }
+      const { appUserID } = await P.Purchases.getAppUserID();
+      const url = `${base.replace(/\/$/, "")}/${encodeURIComponent(appUserID)}?package_id=${plan === "monthly" ? "$rc_monthly" : "$rc_lifetime"}`;
+      window.open(url, "_blank");
+      toast("Finish checkout in your browser, then come back to Keykeep");
+    }
+  } catch (error) {
+    if (!error?.userCancelled && !/cancel/i.test(error?.code || error?.message || "")) toast("The purchase didn't go through");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function restorePlus() {
+  if (PLUS.mode === "test") return toast(S.plusTest ? "Test Plus is already active" : "Nothing to restore in test mode");
+  try {
+    applyCustomerInfo((await P.Purchases.restorePurchases()).customerInfo);
+    toast(isPlus() ? "Keykeep Plus restored" : "No purchases found for this account");
+    render(); refreshPage();
+  } catch { toast("Couldn't restore purchases"); }
+}
+
+function manageSubscription() {
+  if (PLUS.store === "play") window.open("https://play.google.com/store/account/subscriptions?package=com.keykeep.authenticator", "_blank");
+  else toast("Use the “Manage subscription” link in your Stripe receipt email");
+}
+
+// Stripe checkout success page links back with keykeep://redeem_web_purchase?... (RevenueCat redemption link).
+P.App?.addListener("appUrlOpen", async ({ url }) => {
+  if (PLUS.mode !== "live" || !url?.startsWith("keykeep://")) return;
+  try {
+    const { webPurchaseRedemption } = await P.Purchases.parseAsWebPurchaseRedemption({ urlString: url });
+    if (!webPurchaseRedemption) return;
+    const result = await P.Purchases.redeemWebPurchase({ webPurchaseRedemption });
+    if (result?.customerInfo) applyCustomerInfo(result.customerInfo); else await refreshPlus();
+    toast(isPlus() ? "Welcome to Keykeep Plus!" : "Couldn't activate that purchase");
+    render(); refreshPage();
+  } catch (error) { console.error(error); toast("Couldn't activate that purchase"); }
+});
 
 /* ---------- security: screenshots + biometric lock ---------- */
 async function setScreenshotProtection(on) {
@@ -1129,6 +1329,8 @@ function importAccounts({ accounts, groups = [], unsupported = 0 }) {
     a.secret = key;
     return true;
   });
+  const room = remainingCodes();
+  const overLimit = fresh.length > room ? fresh.splice(room).length : 0;
   S.accounts.push(...fresh.map(a => ({
     id: crypto.randomUUID(), issuer: a.issuer || "Account", account: a.account || "", secret: a.secret,
     digits: a.digits || 6, period: a.period || 30, fav: !!a.fav,
@@ -1141,6 +1343,10 @@ function importAccounts({ accounts, groups = [], unsupported = 0 }) {
     : duplicates && !skipped ? "Those accounts are already here"
       : skipped ? `No codes imported · ${duplicates ? `${duplicates} duplicates · ` : ""}${skipped} unsupported`
         : "No codes found");
+  if (overLimit) {
+    toast(`Imported ${fresh.length} · ${overLimit} more need Keykeep Plus`);
+    setTimeout(() => openPlus("codes"), 700);
+  }
 }
 
 function importSheet() {
@@ -1287,6 +1493,7 @@ async function init() {
   if (!FONTS[S.font]) S.font = "system";
   applyAppearance();
   loadAppIcons();
+  initBilling();
   if (S.biometric && P.BiometricAuthNative) showLock();
   render(true);
   applyScreenshotProtection();

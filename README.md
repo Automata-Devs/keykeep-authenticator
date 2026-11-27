@@ -32,6 +32,10 @@
 
 <p align="center"><img src="docs/app-icons.png" width="720" alt="Keykeep app icons" /></p>
 
+## Keykeep Plus
+
+Keykeep is free for up to 50 codes and 100 categories. **Keykeep Plus** — €0.99/month with a 7-day free trial, or €4.99 once — unlocks unlimited codes and categories and 7 extra app icons. Payments run through RevenueCat (Google Play Billing on Play, Stripe for the APK). Setup: [docs/PLUS-SETUP.md](docs/PLUS-SETUP.md).
+
 ## Install
 
 1. Download `keykeep-<version>.apk` from the [latest release](../../releases/latest) on your Android phone.
