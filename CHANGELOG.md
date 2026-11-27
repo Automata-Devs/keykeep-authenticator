@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- Six more fonts in Settings → Appearance → Font: Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans (all SIL Open Font License).
+- Fonts are now stored one folder per family in fonts/, and fonts/fonts.css is generated from those folders (npm run fonts).
+
 ## 1.3.1
 
 - Fix Google Authenticator transfer QR codes failing to import (about half of them were rejected because of how their batch number is stored).

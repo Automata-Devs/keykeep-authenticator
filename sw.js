@@ -1,4 +1,4 @@
-const CACHE = "keykeep-v11";
+const CACHE = "keykeep-v12";
 const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon.svg", "mark.svg", "app-icons.json", "icons/default.png", "fonts/fonts.css", "fonts/OFL.txt", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"];
 
 self.addEventListener("install", e => {

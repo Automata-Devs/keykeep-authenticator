@@ -48,8 +48,6 @@
   --warn: #ff6b5e;
 }
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-font="inter"] { --font: "Inter", system-ui, sans-serif; --code-font: "Inter", system-ui, sans-serif; }
-:root[data-font="geist"] { --font: "Geist", system-ui, sans-serif; --code-font: "Geist Mono", ui-monospace, monospace; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }

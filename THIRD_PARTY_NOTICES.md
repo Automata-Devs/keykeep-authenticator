@@ -20,6 +20,10 @@ Geist Sans and Geist Mono are Copyright (c) 2023 Vercel, made in collaboration w
 
 Inter is Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), licensed under the SIL Open Font License, Version 1.1. A copy is included at `fonts/OFL-Inter.txt`.
 
+## Additional fonts
+
+Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans are each licensed under the SIL Open Font License, Version 1.1 by their respective authors. Each font's licence is included in its folder as `fonts/<font>/OFL.txt`.
+
 ## Capacitor and plugins
 
 The Android application uses Capacitor and its app, clipboard, filesystem, haptics, share, privacy-screen and ML Kit barcode-scanning plugins, plus @aparajita/capacitor-biometric-auth and @aparajita/capacitor-secure-storage (MIT). These packages and their Android dependencies are distributed under their respective upstream open-source licenses. Their notices are included in the package sources under `node_modules`; review those package licenses and the Android dependency notices before redistributing a release.

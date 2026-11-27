@@ -1,6 +1,6 @@
 /* Keykeep — local-first TOTP authenticator */
 const STORE = "keykeep-v3";
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.3.2";
 
 // Lucide-style stroke icons (https://lucide.dev, ISC licence)
 const ICONS = {
@@ -239,7 +239,13 @@ function render(enter = false) {
 const FONTS = {
   system: { label: "System default", note: "Your phone's own font" },
   inter: { label: "Inter", note: "Neutral and highly legible" },
-  geist: { label: "Geist", note: "Modern and technical" }
+  geist: { label: "Geist", note: "Modern and technical" },
+  manrope: { label: "Manrope", note: "Clean and geometric" },
+  "dm-sans": { label: "DM Sans", note: "Simple and friendly" },
+  "plus-jakarta-sans": { label: "Plus Jakarta Sans", note: "Bold and contemporary" },
+  outfit: { label: "Outfit", note: "Round and modern" },
+  nunito: { label: "Nunito", note: "Soft and rounded" },
+  "ibm-plex-sans": { label: "IBM Plex Sans", note: "Precise and professional" }
 };
 function applyAppearance() {
   document.documentElement.dataset.theme = S.theme;
