@@ -1,12 +1,5 @@
 # Changelog
 
-## 1.4.0
-
-- **Keykeep Plus**: Monthly €0.99 with a 7-day free trial, or Lifetime €4.99. Unlocks unlimited codes and categories (free: 50 codes, 100 categories) and the 7 extra app icons. Seasonal icons and all fonts stay free.
-- Payments through RevenueCat: Google Play Billing when installed from Google Play, Stripe checkout (RevenueCat Web Billing) for the GitHub APK.
-- Test mode until payments are configured: the paywall works but nothing is charged. See docs/PLUS-SETUP.md.
-- Existing users with more than 50 codes keep all of them.
-
 ## 1.3.2
 
 - Six more fonts in Settings → Appearance → Font: Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans (all SIL Open Font License).

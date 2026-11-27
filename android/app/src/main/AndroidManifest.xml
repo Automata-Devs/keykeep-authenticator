@@ -15,13 +15,6 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="keykeep" />
-            </intent-filter>
-
         </activity>
 
         <!-- Launcher icons: exactly one alias is enabled at a time (see AppIconPlugin) -->
