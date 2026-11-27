@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Remove Keykeep Plus. Keykeep is completely free again: no limits on codes or categories, and all 12 app icons are available to everyone.
+- Remove the RevenueCat billing plugins.
+
 ## 1.3.2
 
 - Six more fonts in Settings → Appearance → Font: Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans (all SIL Open Font License).
