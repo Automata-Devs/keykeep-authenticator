@@ -67,7 +67,7 @@ See [PRIVACY.md](PRIVACY.md). In short: Keykeep has no servers. Codes are genera
 
 ## License
 
-**Copyright © 2026 Owen Gjaltema. All rights reserved.**
+**Copyright © 2026 Automata Devs. All rights reserved.**
 
 This is **not** open-source software. The code is published so people can see how it works. You may not copy, modify, redistribute or publish it (including on app stores), or reuse the Keykeep name, logo or icons, without written permission. See [LICENSE](LICENSE) for the full terms.
 
