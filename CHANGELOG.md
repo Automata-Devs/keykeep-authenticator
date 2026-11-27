@@ -2,6 +2,8 @@
 
 ## 1.3.1
 
+- Fix Google Authenticator transfer QR codes failing to import (about half of them were rejected because of how their batch number is stored).
+- Fix the scanner reopening over and over during multi-part transfers. Keykeep now waits for you to tap Scan next, and tells you if you scanned the same QR code twice.
 - Remove the "Import from an app" guides. Android doesn't let one app read another app's codes, so the feature couldn't import codes directly. Importing by QR code, file or pasted links is unchanged, including 2FAS, Bitwarden and andOTP export files.
 
 ## 1.3.0

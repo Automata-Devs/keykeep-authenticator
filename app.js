@@ -502,14 +502,24 @@ function handleScanned(raw, root) {
   try {
     const result = collectMigrationPart(pendingMigrationBatches, parseMigration(raw));
     if (!result.complete) {
-      const message = `Google transfer QR ${result.partsReceived} of ${result.batchSize} scanned. Scan the next QR.`;
-      toast(message);
-      const progress = root?.querySelector("#scanProgress");
-      if (progress) {
-        progress.hidden = false;
-        progress.textContent = message;
+      const message = result.isNew
+        ? `QR code ${result.partsReceived} of ${result.batchSize} scanned. In Google Authenticator, tap Next, then scan the next QR code.`
+        : `You already scanned QR code ${result.partIndex}. In Google Authenticator, tap Next to show the next one.`;
+      if (P.BarcodeScanner) {
+        // Wait for the user instead of reopening the scanner straight away: reopening at once
+        // kept re-reading the same QR code in a loop.
+        openSheet(`<h2>Scan the next QR code</h2>
+          <p class="scan-progress">${esc(message)}</p>
+          <div class="btns"><button class="btn" type="button" data-cancel>Cancel</button>
+          <button class="btn primary" type="button" data-scan-next>${icon("scan")}Scan next</button></div>`, r => {
+          r.querySelector("[data-cancel]").onclick = () => { pendingMigrationBatches.clear(); closeSheet(); };
+          r.querySelector("[data-scan-next]").onclick = () => nativeScan(r);
+        });
+      } else if (result.isNew) {
+        toast(message);
+        const progress = root?.querySelector("#scanProgress");
+        if (progress) { progress.hidden = false; progress.textContent = message; }
       }
-      if (P.BarcodeScanner) setTimeout(() => nativeScan(root), 400);
       return "pending";
     }
     importAccounts({ accounts: result.accounts, unsupported: result.unsupported });
@@ -985,7 +995,9 @@ function parseMigration(uri) {
   const dec = new TextDecoder();
   const fields = read(buf);
   const payload = new Map(fields);
-  if ([2, 3, 4, 5].some(number => typeof payload.get(number) === "bigint")) {
+  // Field 5 (batch id) is a random int32; negative ids are encoded as 10-byte varints and
+  // decode to a BigInt. That is valid, so only the version/size/index fields are checked here.
+  if ([2, 3, 4].some(number => typeof payload.get(number) === "bigint")) {
     throw new Error("The Google Authenticator transfer QR has invalid batch information.");
   }
   const accounts = [];
@@ -1026,7 +1038,7 @@ function parseMigration(uri) {
     unsupported,
     batchSize,
     batchIndex,
-    batchId: payload.get(5) || 0
+    batchId: String(payload.get(5) ?? 0)
   };
 }
 
@@ -1040,12 +1052,13 @@ function collectMigrationPart(batches, migration) {
     batch = { batchSize: migration.batchSize, parts: new Map(), unsupported: 0 };
     batches.set(key, batch);
   }
-  if (!batch.parts.has(migration.batchIndex)) {
+  const isNew = !batch.parts.has(migration.batchIndex);
+  if (isNew) {
     batch.parts.set(migration.batchIndex, migration.accounts);
     batch.unsupported += migration.unsupported;
   }
   if (batch.parts.size < batch.batchSize) {
-    return { complete: false, partsReceived: batch.parts.size, batchSize: batch.batchSize };
+    return { complete: false, isNew, partIndex: migration.batchIndex + 1, partsReceived: batch.parts.size, batchSize: batch.batchSize };
   }
   batches.delete(key);
   return {
