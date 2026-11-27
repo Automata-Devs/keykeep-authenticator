@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Generated web bundle (npm run web)
+www/
+
+# Built apps — published on the GitHub Releases page instead
+build/
+*.apk
+*.aab
+
+# Signing keys and secrets — never commit these
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+
+# Local machine settings
+android/local.properties
+.claude/
+
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+android/.settings/
+android/.project
+android/.classpath
+*.log

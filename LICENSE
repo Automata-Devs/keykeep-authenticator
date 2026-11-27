@@ -1,0 +1,38 @@
+Keykeep Authenticator — Proprietary License
+
+Copyright (c) 2026 Owen Gjaltema. All rights reserved.
+
+The source code, design, graphics, logo, name and all other materials in this
+repository (the "Software") are the property of the copyright holder. The
+Software is published publicly for reference and transparency only. It is NOT
+open source.
+
+You MAY:
+  - view and read the source code on GitHub;
+  - install the official releases published by the copyright holder for your
+    own personal use.
+
+You may NOT, without prior written permission from the copyright holder:
+  - copy, modify, merge, translate or create derivative works of the Software;
+  - publish, distribute, sublicense, sell or otherwise make the Software or any
+    derivative work available to others, including on any app store;
+  - use the Software, or any part of it, in another product or service;
+  - use the name "Keykeep", the Keykeep logo or the app icons, or anything
+    confusingly similar, for any other app, product or service;
+  - remove or alter this notice or any copyright notice.
+
+Forking this repository on GitHub is allowed only to the extent required by
+GitHub's Terms of Service; it does not grant any of the rights listed above.
+
+Third-party components included in or used by the Software (such as fonts,
+icons and libraries listed in THIRD_PARTY_NOTICES.md) remain under their own
+licenses, and nothing in this license restricts the rights those licenses give.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE, INCLUDING LOSS OF ACCESS TO ANY
+ACCOUNT.
+
+For permission requests, open an issue on the GitHub repository.

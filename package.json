@@ -1,0 +1,33 @@
+{
+  "name": "keykeep",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');for(const f of ['index.html','styles.css','app.js','manifest.webmanifest','icon.svg','logo-mark.svg','sw.js','PRIVACY.md','THIRD_PARTY_NOTICES.md','fonts'])fs.cpSync(f,'www/'+f,{recursive:true})\"",
+    "sync": "npm run web && npx cap sync android",
+    "icons": "node assets/build-icons.mjs && capacitor-assets generate --android --iconBackgroundColor #ff5a36 --iconBackgroundColorDark #ff5a36 --splashBackgroundColor #f4f2ee --splashBackgroundColorDark #111214",
+    "apk": "npm run sync && cd android && gradlew.bat assembleDebug && cd .. && node scripts/package-apk.cjs"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^10.0.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@capacitor-mlkit/barcode-scanning": "^8.2.2",
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/clipboard": "^8.0.1",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/privacy-screen": "^2.0.1",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.2",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "sharp": "^0.35.5"
+  }
+}

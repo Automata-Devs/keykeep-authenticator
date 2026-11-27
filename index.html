@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Keykeep" />
+    <title>Keykeep</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="title-row">
+        <span class="title-spacer" aria-hidden="true"></span>
+        <h1 class="brand"><span class="logo-mark" role="img" aria-label="Keykeep"></span></h1>
+        <button class="icon-btn" id="menuBtn" aria-label="Menu"><span data-icon="menu"></span></button>
+      </div>
+      <label class="search">
+        <span class="i" data-icon="search"></span>
+        <input id="search" type="search" placeholder="Search accounts" autocomplete="off" aria-label="Search accounts" />
+      </label>
+      <nav class="chips" id="chips" aria-label="Groups"></nav>
+    </header>
+
+    <main>
+      <ul class="list" id="list" aria-live="polite"></ul>
+      <div class="empty" id="empty" hidden></div>
+    </main>
+
+    <button class="fab" id="fab" aria-label="Add account"><span class="i" data-icon="plus"></span></button>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="sheet" id="sheet"><div class="handle" aria-hidden="true"></div><div id="sheetBody"></div></dialog>
+    <dialog class="drawer" id="drawer" aria-label="Menu"></dialog>
+
+    <section class="page" id="page" hidden aria-modal="true" role="dialog">
+      <header class="page-bar">
+        <button class="icon-btn" type="button" data-page-back aria-label="Back"><span data-icon="back"></span></button>
+        <h2 class="page-title"></h2>
+        <span class="title-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="page-body"></div>
+    </section>
+
+    <div class="lock" id="lock" hidden>
+      <img class="lock-logo" src="icon.svg" alt="" />
+      <p>Keykeep is locked</p>
+      <button class="btn primary" type="button" id="unlockBtn"><span data-icon="fingerprint"></span>Unlock</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" hidden />
+
+    <script src="app.js"></script>
+  </body>
+</html>
