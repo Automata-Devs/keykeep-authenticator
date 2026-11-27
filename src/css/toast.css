@@ -1,0 +1,22 @@
+/* In-app notifications: themed card at the top of the screen (see js/ui/toast.js). */
+
+.toast {
+  position: fixed; inset: calc(env(safe-area-inset-top) + 12px) 16px auto 16px; z-index: 100;
+  margin: 0 auto; width: fit-content; max-width: 440px; height: auto;
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px 12px 12px;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--card); color: var(--ink);
+  font-size: 14px; font-weight: 600; line-height: 1.35;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .08);
+  transform: translateY(calc(-140% + var(--pull, 0px))); opacity: 0; pointer-events: none;
+  transition: transform .4s var(--ease), opacity .25s;
+  overflow: visible;
+}
+.toast.show { transform: translateY(var(--pull, 0px)); opacity: 1; pointer-events: auto; }
+.toast::backdrop { display: none; }
+.toast-text { min-width: 0; }
+.toast .i { width: 28px; height: 28px; border-radius: 9px; flex: none; background: var(--soft); color: var(--muted); }
+.toast .i svg { width: 17px; height: 17px; stroke-width: 2.4; }
+.toast[data-type="success"] .i { background: color-mix(in srgb, #2fa36b 16%, transparent); color: #2fa36b; }
+.toast[data-type="error"] .i { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.toast[data-type="info"] .i { background: var(--accent-soft); color: var(--accent); }

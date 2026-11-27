@@ -7,7 +7,8 @@ import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
 import { applyScreenshotProtection, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
 import { loadAppIcons } from "./pages/app-icons.js";
-import { closePage, initPages } from "./pages/router.js";
+import { closePage, initPages, refreshPage } from "./pages/router.js";
+import { account, initSync, onAccountChange } from "./features/sync.js";
 import { FONTS, applyAppearance } from "./ui/appearance.js";
 import { closeDrawer, closeSheet, initDialogs } from "./ui/dialogs.js";
 import { openDrawer } from "./ui/drawer.js";
@@ -28,6 +29,9 @@ export async function init() {
   document.body.classList.add("ready");
   if (secure() && localStorage.getItem(STORE)) save(); // move old unencrypted data into encrypted storage
   if (ui.locked) unlock();
+  // Accounts & sync: re-render when synced data arrives; keep open account/settings pages current.
+  await initSync({ onChange: () => render() });
+  onAccountChange(() => { if (ui.currentPage === "account" || ui.currentPage === "settings") refreshPage(); });
 }
 
 export function initEvents() {

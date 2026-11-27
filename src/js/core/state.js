@@ -4,7 +4,7 @@ import { P } from "./platform.js";
 import { copy } from "../ui/list.js";
 
 export const STORE = "keykeep-v3";
-export const APP_VERSION = "1.4.5";
+export const APP_VERSION = "1.5.0";
 export const demo = {
   groups: [],
   accounts: []
@@ -13,7 +13,7 @@ export const demo = {
 export const DEFAULTS = {
   accounts: [], groups: [], hidden: false, sort: "manual", collapsed: [],
   autoHideOnBackground: true, screenshotProtection: true, theme: "system", haptics: true,
-  font: "system", biometric: false
+  font: "system", biometric: false, tombstones: {}
 };
 export const S = structuredClone(DEFAULTS);
 
@@ -60,8 +60,12 @@ export function load() {
   } catch {}
   return structuredClone(demo);
 }
+// Functions called after every save (used by sync to track changes and upload).
+export const saveHooks = [];
+
 export let saveChain = Promise.resolve();
 export function save() {
+  for (const hook of saveHooks) hook();
   const json = JSON.stringify(S);
   if (secure()) {
     // Serialise writes so an older state never overwrites a newer one.

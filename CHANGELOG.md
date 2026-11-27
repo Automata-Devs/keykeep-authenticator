@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Keykeep accounts:** create an account (email + password, or Google) to sync your codes and categories between devices. Everything is end-to-end encrypted on the phone with your password before upload (AES-256-GCM, PBKDF2 key), so the server can't read it. Includes sign out, password reset and delete account. Requires a Firebase project; see docs/FIREBASE-SETUP.md.
+- **App icon:** choose between **Seasonal** (changes with the seasons) and **Classic** (the orange icon all year), next to the extra icons.
+- **Notifications** are redesigned: a themed card that slides down from the top, follows light and dark mode, stays visible above open sheets and no longer collides with Android/Samsung pop-ups at the bottom. Tap or swipe up to dismiss.
+
 ## 1.4.5
 
 - Fix the fingerprint prompt showing its message twice.

@@ -3,14 +3,15 @@ import { $, page } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { S, ui } from "../core/state.js";
 import { aboutPage } from "./about.js";
+import { accountPage } from "./account.js";
 import { iconsPage } from "./app-icons.js";
 import { categoriesPage } from "./categories.js";
 import { settingsPage } from "./settings.js";
 
 /* ---------- full-screen pages ---------- */
 
-export const PAGES = { settings: settingsPage, categories: categoriesPage, about: aboutPage, icons: iconsPage };
-export const PAGE_TITLES = { settings: "Settings", categories: "Categories", about: "Privacy & legal", icons: "App icon" };
+export const PAGES = { account: accountPage, settings: settingsPage, categories: categoriesPage, about: aboutPage, icons: iconsPage };
+export const PAGE_TITLES = { account: "Keykeep account", settings: "Settings", categories: "Categories", about: "Privacy & legal", icons: "App icon" };
 export let pageStack = [];
 
 export function openPage(name, push = true) {

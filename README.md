@@ -27,7 +27,8 @@
   - Optional biometric unlock (fingerprint, face or screen lock).
   - Screenshot and app-switcher blocking.
   - Hide codes until tapped, and automatically when you leave the app.
-- **No account, no cloud, no ads, no tracking.** Everything stays on your phone.
+- **Optional Keykeep account** to sync your codes between devices — end-to-end encrypted with your password, so only you can read them. No account needed to use the app.
+- **No ads, no tracking.**
 - Light and dark mode, a choice of 9 fonts, and **illustrated app icons** — the Keykeep icon changes with the seasons, and you can pick Holo, Chrome, Aurora and more.
 
 <p align="center"><img src="docs/app-icons.png" width="720" alt="Keykeep app icons" /></p>
@@ -60,6 +61,7 @@ Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK i
 | `npm run sync` | `web` + copies it into the Android project |
 | `npm run apk` | `sync` + builds the APK into `build/` |
 | `npm run fonts` | Regenerates `src/assets/fonts/fonts.css` from the font folders |
+| `npm run vendor` | Re-bundles the Firebase SDK into `src/vendor/firebase.js` |
 | `npm run icons` | Regenerates the launcher icons, splash screens and icon previews from `design/` |
 
 ## Project structure
@@ -80,6 +82,9 @@ src/                    The app (plain HTML, CSS and JavaScript modules — no b
     base.css · header.css · list.css · overlays.css · pages.css · lock.css
   assets/               logo, app-icon previews, fonts (one folder per family)
   data/app-icons.json   App icons, incl. the seasonal schedule ("months")
+  data/firebase.config.json  Firebase project settings for accounts & sync (see docs/FIREBASE-SETUP.md)
+  vendor/firebase.js    Bundled Firebase SDK (npm run vendor)
+firebase/               Firestore security rules
 design/                 Source artwork for the launcher icons and splash screens
 tools/                  Build scripts (web, fonts, icons, APK packaging)
 android/                Native Android project (Capacitor), incl. the icon & screenshot plugins
@@ -90,7 +95,7 @@ The app is wrapped with [Capacitor](https://capacitorjs.com/). Generated folders
 
 ## Privacy
 
-See [PRIVACY.md](PRIVACY.md). In short: Keykeep has no servers. Codes are generated on your phone and your keys never leave it unless you export them yourself.
+See [PRIVACY.md](PRIVACY.md). In short: codes are generated on your phone. Without an account your keys never leave it; with an account they are synced end-to-end encrypted. Account setup for developers: [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md).
 
 ## License
 

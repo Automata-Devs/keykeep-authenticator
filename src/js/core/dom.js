@@ -1,4 +1,4 @@
-// DOM helpers: element shortcuts, escaping, toasts and haptics.
+// DOM helpers: element shortcuts, escaping, notifications and haptics.
 import { P } from "./platform.js";
 import { S } from "./state.js";
 
@@ -10,12 +10,8 @@ export const page = $("#page");
 /* ---------- helpers ---------- */
 export const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const hue = s => [...s.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-export let toastTimer;
-export function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
-}
+// Notifications live in ui/toast.js; re-exported here so modules can keep importing from dom.js.
+export { toast } from "../ui/toast.js";
 
 export function haptic() {
   if (!S.haptics) return;

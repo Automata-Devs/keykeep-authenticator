@@ -5,7 +5,9 @@ import { P } from "../core/platform.js";
 import { APP_VERSION, DEFAULTS, S, eraseStorage, revealed, save, secure, ui } from "../core/state.js";
 import { authenticate, maskCodes, setScreenshotProtection } from "../features/security.js";
 import { exportSheet, importSheet } from "../features/transfer.js";
-import { APP_ICONS, currentIcon } from "./app-icons.js";
+import { iconChoiceName } from "./app-icons.js";
+import { accountRowHtml } from "./account.js";
+import { account, resetTracking, signOut } from "../features/sync.js";
 import { linkRow, openPage, refreshPage, segmented, toggleRow } from "./router.js";
 import { FONTS, applyAppearance } from "../ui/appearance.js";
 import { confirmSheet, enhanceSelects, selectField } from "../ui/dialogs.js";
@@ -14,6 +16,9 @@ import { copy, render } from "../ui/list.js";
 export function settingsPage(root) {
   const bio = !!P.BiometricAuthNative;
   root.innerHTML = `
+    <h3 class="settings-label">Account</h3>
+    <div class="settings-group">${accountRowHtml()}</div>
+
     <h3 class="settings-label">Security</h3>
     <div class="settings-group">
       ${toggleRow("biometric", "Biometric unlock", bio ? "Unlock Keykeep with your fingerprint, face or screen lock." : "Available in the Android app.", { disabled: !bio })}
@@ -29,7 +34,7 @@ export function settingsPage(root) {
       <div class="setting-row stacked"><span><strong>Theme</strong></span>${segmented("theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]])}</div>
       <div class="setting-row stacked"><span><strong>Font</strong></span>
         ${selectField("font", Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label, note: f.note })), S.font)}</div>
-      ${linkRow("icons", "grid", "App icon", (APP_ICONS.find(i => i.id === currentIcon) || {}).name || "Keykeep")}
+      ${linkRow("icons", "grid", "App icon", iconChoiceName())}
       ${toggleRow("haptics", "Haptic feedback", "Vibrate lightly when you copy or tap.")}
     </div>
 
@@ -72,16 +77,19 @@ export function settingsPage(root) {
   }));
   root.querySelectorAll("[data-action]").forEach(b => b.addEventListener("click", () => {
     const action = b.dataset.action;
+    if (action === "account") openPage("account");
     if (action === "categories") openPage("categories");
     if (action === "icons") openPage("icons");
     if (action === "about") openPage("about");
     if (action === "import") importSheet();
     if (action === "export") exportSheet();
     if (action === "erase") confirmSheet("Erase all data?",
-      "This permanently removes every account, category and setting from this device. Export a backup first if you need one.",
+      "This permanently removes every account, category and setting from this device. You'll be signed out, and your synced copy (if any) is kept. Export a backup first if you need one.",
       async () => {
+        if (account.user) await signOut(); // never sync an erase as deletions
         await eraseStorage();
         Object.assign(S, structuredClone(DEFAULTS));
+        resetTracking();
         ui.filter = "all"; ui.query = ""; $("#search").value = "";
         applyAppearance(); setScreenshotProtection(S.screenshotProtection).catch(() => {});
         render(true); refreshPage(); toast("All data erased");

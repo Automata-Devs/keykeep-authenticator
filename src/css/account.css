@@ -1,0 +1,27 @@
+/* Keykeep account page: sign in / create account, sync password, sync status. */
+
+.account-hero { text-align: center; padding: 12px 12px 6px; }
+.account-hero > .i { width: 56px; height: 56px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); }
+.account-hero > .i svg { width: 28px; height: 28px; }
+.account-hero h2 { margin: 14px 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -.4px; }
+.account-hero p { margin: 0 auto; max-width: 340px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.account-tabs { margin: 18px 0 16px; }
+.account-form { display: grid; gap: 2px; }
+.account-form .field input { background: var(--card); }
+.account-form .btn.primary { margin-top: 6px; }
+.account-warning { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 12px; border-radius: 14px;
+  background: var(--accent-soft); font-size: 12.5px; line-height: 1.5; }
+.account-warning .i { flex: none; color: var(--accent); }
+.account-warning .i svg { width: 18px; height: 18px; }
+.account-signed { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); font-weight: 600; font-size: 14px; }
+.account-signed .i { color: var(--muted); }
+.form-error { margin: 4px 4px 6px; color: var(--warn); font-size: 13px; font-weight: 600; }
+.form-error[hidden] { display: none; }
+.or { display: flex; align-items: center; gap: 12px; margin: 18px 4px; color: var(--muted); font-size: 12px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.google-btn { background: var(--card); border: 1.5px solid var(--line); }
+.google-logo { width: 20px; height: 20px; }
+.center { text-align: center; }
+.btn.danger-fill { background: var(--warn); color: #fff; }
+.account-row > .i:first-child { background: var(--accent-soft) !important; color: var(--accent); }
+.page-body > .btn.wide { margin-top: 12px; }

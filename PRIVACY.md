@@ -16,6 +16,15 @@ QR scanning starts only after you choose the scan action. Android uses Google's 
 
 The app's Android permission list includes internet access for the optional scanner module and its dependencies. The normal code-generation, grouping, search, import, and export functions do not require a Keykeep service.
 
+## Keykeep account (optional)
+
+You can use Keykeep without an account. If you create one to sync between devices:
+
+- Your **email address** and sign-in details are handled by Google Firebase Authentication. If you sign in with Google, Firebase receives your Google account's email and ID.
+- Your codes and categories are **encrypted on your device** (AES-256-GCM, with a key derived from your password) before they are uploaded to Google Cloud Firestore. The server only stores this encrypted copy, so nobody else — including the app's publisher — can read your secret keys. App settings are not synced.
+- If you forget your password, the encrypted copy can't be recovered; the codes on your devices are not affected.
+- **Settings → Keykeep account → Delete account** permanently deletes your account and your synced data. Signing out keeps your codes on the device.
+
 ## Privacy controls and deletion
 
 You can mask codes, automatically mask them when the app is backgrounded, and (on Android) block screenshots and app-switcher previews. You can also require biometric unlock. These protections reduce exposure; they cannot protect a rooted or otherwise compromised device.

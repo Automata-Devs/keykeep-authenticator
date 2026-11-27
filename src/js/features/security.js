@@ -4,6 +4,7 @@ import { P } from "../core/platform.js";
 import { S, revealed, ui } from "../core/state.js";
 import { applySeasonalIcon } from "../pages/app-icons.js";
 import { tick } from "../ui/list.js";
+import { account, syncNow } from "./sync.js";
 
 /* ---------- security: screenshots + biometric lock ---------- */
 export async function setScreenshotProtection(on) {
@@ -70,6 +71,7 @@ export function onReturn() {
   }
   ui.backgroundedAt = 0;
   applySeasonalIcon();
+  if (account.user && !account.needsPassword) syncNow();
   tick();
 }
 
