@@ -1170,6 +1170,7 @@ $("#chips").addEventListener("click", e => {
 $("#search").addEventListener("input", e => { query = e.target.value; render(); });
 $("#fab").addEventListener("click", () => accountSheet());
 $("#menuBtn").addEventListener("click", openDrawer);
+$("#searchBar").addEventListener("click", e => { if (!e.target.closest("button")) $("#search").focus(); });
 
 function onLeave() {
   backgroundedAt = Date.now();

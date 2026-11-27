@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "private": true,
   "scripts": {
-    "web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');for(const f of ['index.html','styles.css','app.js','manifest.webmanifest','icon.svg','logo-mark.svg','sw.js','PRIVACY.md','THIRD_PARTY_NOTICES.md','fonts'])fs.cpSync(f,'www/'+f,{recursive:true})\"",
+    "web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');for(const f of ['index.html','styles.css','app.js','manifest.webmanifest','icon.svg','sw.js','PRIVACY.md','THIRD_PARTY_NOTICES.md','fonts'])fs.cpSync(f,'www/'+f,{recursive:true})\"",
     "sync": "npm run web && npx cap sync android",
     "icons": "node assets/build-icons.mjs && capacitor-assets generate --android --iconBackgroundColor #ff5a36 --iconBackgroundColorDark #ff5a36 --splashBackgroundColor #f4f2ee --splashBackgroundColorDark #111214",
     "apk": "npm run sync && cd android && gradlew.bat assembleDebug && cd .. && node scripts/package-apk.cjs"

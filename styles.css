@@ -362,11 +362,11 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(110px + env(safe
 .lock .btn { flex: none; padding: 0 28px; }
 body.is-locked > :not(.lock) { visibility: hidden; }
 
-/* White, transparent logo in the header (dark ink in light mode so it stays visible) */
-.logo-mark {
-  width: 34px; height: 34px; display: block; background: #fff;
-  -webkit-mask: url("logo-mark.svg") center / contain no-repeat; mask: url("logo-mark.svg") center / contain no-repeat;
-}
 
-:root[data-theme="light"] .logo-mark { background: var(--ink); }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .logo-mark { background: var(--ink); } }
+/* Menu button sits inside the search bar, on the right */
+.search { padding-right: 4px; cursor: text; }
+.search-menu { width: 40px; height: 40px; border-radius: 11px; flex: none; color: var(--ink); }
+.search-menu:active { background: var(--line); }
+.top { padding-top: calc(env(safe-area-inset-top) + 14px); }
+.top .search { margin-top: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

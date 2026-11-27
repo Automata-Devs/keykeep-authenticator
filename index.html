@@ -17,15 +17,12 @@
   </head>
   <body>
     <header class="top">
-      <div class="title-row">
-        <span class="title-spacer" aria-hidden="true"></span>
-        <h1 class="brand"><span class="logo-mark" role="img" aria-label="Keykeep"></span></h1>
-        <button class="icon-btn" id="menuBtn" aria-label="Menu"><span data-icon="menu"></span></button>
-      </div>
-      <label class="search">
+      <h1 class="visually-hidden">Keykeep</h1>
+      <div class="search" id="searchBar">
         <span class="i" data-icon="search"></span>
         <input id="search" type="search" placeholder="Search accounts" autocomplete="off" aria-label="Search accounts" />
-      </label>
+        <button class="icon-btn search-menu" id="menuBtn" type="button" aria-label="Menu"><span data-icon="menu"></span></button>
+      </div>
       <nav class="chips" id="chips" aria-label="Groups"></nav>
     </header>
 

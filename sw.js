@@ -1,5 +1,5 @@
-const CACHE = "keykeep-v8";
-const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon.svg", "logo-mark.svg", "fonts/fonts.css", "fonts/OFL.txt", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"];
+const CACHE = "keykeep-v9";
+const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon.svg", "fonts/fonts.css", "fonts/OFL.txt", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
