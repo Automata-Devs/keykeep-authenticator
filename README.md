@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.svg" width="96" height="96" alt="Keykeep logo" />
+  <img src="https://github.com/Automata-Devs/keykeep-authenticator/blob/main/src/assets/icon.svg" width="96" height="96" alt="Keykeep logo" />
 </p>
 
 <h1 align="center">Keykeep Authenticator</h1>
