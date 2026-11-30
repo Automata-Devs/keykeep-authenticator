@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+- **Lucide icons are back**, with new icons for categories (layers), expand/collapse all, import (download) and export.
+- The **App icon** row in Settings shows your current app icon.
+- The **Erase all data** trash can is red, like its label.
+- The button that clears the search is now a clean ✕ in the text colour.
+- **12 languages:** English, Chinese, Hindi, Spanish, Arabic, Portuguese, Russian, Japanese, German, French, Turkish and Dutch. Keykeep follows your phone's language; change it in Settings → Appearance → Language.
+- **Check for updates** in the menu and Settings. Keykeep can download a new version and install it, after checking it against the published SHA-256 checksum. It also checks quietly every few hours.
+- **Quick guide** for new users (menu → Quick guide), shown once on a new install.
+- **Terms of Service and Privacy Policy**, readable in the app. Signing in or creating a Keykeep account means agreeing to them.
+- **Rate limits** on wrong passwords, failed unlocks, password-reset emails, imports, new accounts and update checks.
+- Each font in the Font menu is shown in that font.
+- Account cards no longer show a letter tile.
+- With biometric unlock on, the cards' entrance animation plays after unlocking instead of behind the lock screen.
+
 ## 0.5.2
 
 - **New version numbers:** Keykeep is still in development, so versions now start with 0 (1.5.1 became 0.5.1, and so on). Updates install normally over earlier versions.

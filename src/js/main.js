@@ -7,8 +7,9 @@ import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from 
 import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
 import { applyScreenshotProtection, biometricActive, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
+import { autoCheckForUpdate, onUpdateChange } from "./features/updates.js";
 import { loadAppIcons } from "./pages/app-icons.js";
-import { closePage, initPages, refreshPage } from "./pages/router.js";
+import { closePage, initPages, openPage, refreshPage } from "./pages/router.js";
 import { account, initSync, onAccountChange } from "./features/sync.js";
 import { FONTS, applyAppearance } from "./ui/appearance.js";
 import { closeDrawer, closeSheet, initDialogs } from "./ui/dialogs.js";
@@ -22,17 +23,25 @@ export async function init() {
   if (!FONTS[S.font]) S.font = "system";
   applyAppearance();
   loadAppIcons();
-  if (biometricActive()) showLock();
-  render(true);
+  const locked = biometricActive();
+  if (locked) showLock();
+  render(!locked); // when locked, the cards' entrance animation plays after unlocking instead (see unlock())
   applyScreenshotProtection();
   setInterval(tick, 1000);
   requestAnimationFrame(animateBars);
   document.body.classList.add("ready");
   if (secure() && localStorage.getItem(STORE)) save(); // move old unencrypted data into encrypted storage
   if (ui.locked) unlock();
+  // New install: show the quick guide once (people who already have accounts just get it marked as seen).
+  if (!S.guideSeen) {
+    S.guideSeen = true; save();
+    if (!S.accounts.length) openPage("guide");
+  }
   // Accounts & sync: re-render when synced data arrives; keep open account/settings pages current.
   await initSync({ onChange: () => render() });
   onAccountChange(() => { if (ui.currentPage === "account" || ui.currentPage === "settings") refreshPage(); });
+  onUpdateChange(() => { if (ui.currentPage === "settings") refreshPage(); });
+  autoCheckForUpdate();
 }
 
 export function initEvents() {

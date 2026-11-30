@@ -1,5 +1,6 @@
 // Bottom sheet, side drawer, swipe-to-close, confirm dialog and custom dropdowns.
 import { $, drawer, esc, sheet, sheetBody } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { reduceMotion } from "../core/platform.js";
 import { stopScan } from "../features/scan.js";
@@ -31,14 +32,14 @@ export function enableSwipe(d, axis, onClose) {
   const size = () => axis === "y" ? d.offsetHeight : d.offsetWidth;
   d.addEventListener("touchstart", e => {
     if (e.touches.length !== 1 || e.target.closest("input, textarea, video, .select.open")) return;
-    const t = e.touches[0];
-    start = { x: t.clientX, y: t.clientY, time: Date.now(), delta: 0, active: false, scrollTop: d.scrollTop };
+    const touch = e.touches[0];
+    start = { x: touch.clientX, y: touch.clientY, time: Date.now(), delta: 0, active: false, scrollTop: d.scrollTop };
   }, { passive: true });
   d.addEventListener("touchmove", e => {
     if (!start) return;
-    const t = e.touches[0];
-    const main = axis === "y" ? t.clientY - start.y : t.clientX - start.x;
-    const cross = axis === "y" ? t.clientX - start.x : t.clientY - start.y;
+    const touch = e.touches[0];
+    const main = axis === "y" ? touch.clientY - start.y : touch.clientX - start.x;
+    const cross = axis === "y" ? touch.clientX - start.x : touch.clientY - start.y;
     if (!start.active) {
       // Only start dragging for a clear move in the closing direction, from the top of the content.
       if (main < 8 || Math.abs(cross) > main || (axis === "y" && start.scrollTop > 0)) {
@@ -67,14 +68,16 @@ export function enableSwipe(d, axis, onClose) {
 }
 
 /* ---------- custom dropdown ---------- */
+// Each option: { value, label, note?, font? } — font (a CSS font-family) shows the label in that font.
+const fontStyle = o => o.font ? ` style="font-family:${esc(o.font)}"` : "";
 export function selectField(name, options, value) {
   const current = options.find(o => o.value === value) || options[0];
   return `<div class="select" data-select>
     <input type="hidden" name="${esc(name)}" value="${esc(current.value)}" />
-    <button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false"><span>${esc(current.label)}</span>${icon("chevron")}</button>
+    <button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false"><span${fontStyle(current)}>${esc(current.label)}</span>${icon("chevron")}</button>
     <ul class="select-list" role="listbox">${options.map(o =>
       `<li><button type="button" role="option" data-value="${esc(o.value)}" aria-selected="${o.value === current.value}">
-        <span>${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${icon("check")}</button></li>`).join("")}</ul>
+        <span><span class="select-label"${fontStyle(o)}>${esc(o.label)}</span>${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>${icon("check")}</button></li>`).join("")}</ul>
   </div>`;
 }
 export function enhanceSelects(root, onChange) {
@@ -84,7 +87,9 @@ export function enhanceSelects(root, onChange) {
     btn.addEventListener("click", () => setOpen(!box.classList.contains("open")));
     box.querySelectorAll("[data-value]").forEach(opt => opt.addEventListener("click", () => {
       input.value = opt.dataset.value;
-      btn.querySelector("span").textContent = opt.querySelector("span").firstChild.textContent;
+      const label = opt.querySelector(".select-label"), shown = btn.querySelector("span");
+      shown.textContent = label.textContent;
+      shown.style.fontFamily = label.style.fontFamily;
       box.querySelectorAll("[data-value]").forEach(o => o.setAttribute("aria-selected", o === opt));
       setOpen(false);
       onChange?.(input.name, input.value);
@@ -92,9 +97,9 @@ export function enhanceSelects(root, onChange) {
   });
 }
 
-export function confirmSheet(title, text, onYes, yesLabel = "Delete") {
+export function confirmSheet(title, text, onYes, yesLabel = t("common.delete")) {
   openSheet(`<h2>${esc(title)}</h2><p class="sub" style="margin-top:-8px">${esc(text)}</p>
-    <div class="btns"><button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>${esc(yesLabel)}</button></div>`, root => {
+    <div class="btns"><button class="btn" data-no>${esc(t("common.cancel"))}</button><button class="btn primary" data-yes>${esc(yesLabel)}</button></div>`, root => {
     root.querySelector("[data-no]").onclick = closeSheet;
     root.querySelector("[data-yes]").onclick = () => { onYes(); closeSheet(); };
   });

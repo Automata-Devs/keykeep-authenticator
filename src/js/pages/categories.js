@@ -1,5 +1,6 @@
 // Category manager page.
 import { $, esc, haptic, page } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { S, save } from "../core/state.js";
 import { deleteGroup, groupSheet } from "../features/accounts.js";
@@ -9,16 +10,16 @@ import { render } from "../ui/list.js";
 export function categoriesPage(root) {
   const count = id => S.accounts.filter(a => a.group === id).length;
   root.innerHTML = `
-    <p class="page-intro">Categories group your accounts on the home screen. Use the arrows to change their order.</p>
+    <p class="page-intro">${esc(t("categories.intro"))}</p>
     ${S.groups.length ? `<ul class="cat-list">${S.groups.map((g, i) => `
       <li class="cat-row" data-id="${esc(g.id)}">
-        <span class="cat-icon">${icon("folder")}</span>
-        <button class="cat-name" type="button" data-rename><strong>${esc(g.name)}</strong><small>${count(g.id)} account${count(g.id) === 1 ? "" : "s"}</small></button>
-        <button class="icon-btn small" type="button" data-move="-1" aria-label="Move ${esc(g.name)} up"${i === 0 ? " disabled" : ""}>${icon("up")}</button>
-        <button class="icon-btn small" type="button" data-move="1" aria-label="Move ${esc(g.name)} down"${i === S.groups.length - 1 ? " disabled" : ""}>${icon("down")}</button>
-        <button class="icon-btn small danger" type="button" data-delete aria-label="Delete ${esc(g.name)}">${icon("trash")}</button>
-      </li>`).join("")}</ul>` : `<div class="empty small"><strong>No categories yet</strong>Create one to organise your accounts.</div>`}
-    <button class="btn primary wide" type="button" data-add>${icon("plus")}New category</button>`;
+        <span class="cat-icon">${icon("category")}</span>
+        <button class="cat-name" type="button" data-rename><strong>${esc(g.name)}</strong><small>${esc(t("categories.accountCount", { count: count(g.id) }))}</small></button>
+        <button class="icon-btn small" type="button" data-move="-1" aria-label="${esc(t("categories.moveUp", { name: g.name }))}"${i === 0 ? " disabled" : ""}>${icon("up")}</button>
+        <button class="icon-btn small" type="button" data-move="1" aria-label="${esc(t("categories.moveDown", { name: g.name }))}"${i === S.groups.length - 1 ? " disabled" : ""}>${icon("down")}</button>
+        <button class="icon-btn small danger" type="button" data-delete aria-label="${esc(t("categories.deleteLabel", { name: g.name }))}">${icon("trash")}</button>
+      </li>`).join("")}</ul>` : `<div class="empty small"><strong>${esc(t("categories.none"))}</strong>${esc(t("categories.noneHint"))}</div>`}
+    <button class="btn primary wide" type="button" data-add>${icon("plus")}${esc(t("categories.new"))}</button>`;
   root.querySelector("[data-add]").onclick = () => groupSheet();
   root.querySelectorAll(".cat-row").forEach(row => {
     const g = S.groups.find(x => x.id === row.dataset.id);

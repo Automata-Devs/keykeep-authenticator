@@ -1,6 +1,7 @@
 // QR code scanning (Android scanner or the browser camera).
 import { TIMINGS } from "../core/config.js";
 import { $, esc, toast } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
 import { pendingMigrationBatches } from "../core/state.js";
@@ -14,11 +15,11 @@ export async function startScan(root) {
   if (P.BarcodeScanner) return nativeScan(root);
   try {
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-  } catch { toast("Camera unavailable"); return; }
-  root.innerHTML = `<h2>Scan QR code</h2><p class="sub">Point your camera at the setup QR code.</p>
+  } catch { toast(t("scan.cameraUnavailable")); return; }
+  root.innerHTML = `<h2>${esc(t("scan.title"))}</h2><p class="sub">${esc(t("scan.pointCamera"))}</p>
     <p class="scan-progress" id="scanProgress" aria-live="polite" hidden></p>
     <video class="scanner" playsinline muted autoplay></video>
-    <div class="btns"><button class="btn" type="button" data-cancel>Cancel</button></div>`;
+    <div class="btns"><button class="btn" type="button" data-cancel>${esc(t("common.cancel"))}</button></div>`;
   root.querySelector("[data-cancel]").onclick = closeSheet;
   const video = root.querySelector("video");
   video.srcObject = scanStream;
@@ -53,15 +54,15 @@ export function handleScanned(raw, root) {
     const result = collectMigrationPart(pendingMigrationBatches, parseMigration(raw));
     if (!result.complete) {
       const message = result.isNew
-        ? `QR code ${result.partsReceived} of ${result.batchSize} scanned. In Google Authenticator, tap Next, then scan the next QR code.`
-        : `You already scanned QR code ${result.partIndex}. In Google Authenticator, tap Next to show the next one.`;
+        ? t("scan.partScanned", { received: result.partsReceived, total: result.batchSize })
+        : t("scan.partAgain", { index: result.partIndex });
       if (P.BarcodeScanner) {
         // Wait for the user instead of reopening the scanner straight away: reopening at once
         // kept re-reading the same QR code in a loop.
-        openSheet(`<h2>Scan the next QR code</h2>
+        openSheet(`<h2>${esc(t("scan.nextTitle"))}</h2>
           <p class="scan-progress">${esc(message)}</p>
-          <div class="btns"><button class="btn" type="button" data-cancel>Cancel</button>
-          <button class="btn primary" type="button" data-scan-next>${icon("scan")}Scan next</button></div>`, r => {
+          <div class="btns"><button class="btn" type="button" data-cancel>${esc(t("common.cancel"))}</button>
+          <button class="btn primary" type="button" data-scan-next>${icon("scan")}${esc(t("scan.next"))}</button></div>`, r => {
           r.querySelector("[data-cancel]").onclick = () => { pendingMigrationBatches.clear(); closeSheet(); };
           r.querySelector("[data-scan-next]").onclick = () => nativeScan(r);
         });
@@ -76,7 +77,7 @@ export function handleScanned(raw, root) {
     return "done";
   } catch (error) {
     console.error("Could not read the Google Authenticator transfer QR.", error);
-    toast(error.message || "Couldn't read that transfer code");
+    toast(error.message || t("scan.transferFailed"));
     return "done";
   }
 }
@@ -88,16 +89,16 @@ export async function nativeScan(root) {
   try {
     const { available } = await B.isGoogleBarcodeScannerModuleAvailable();
     if (!available) {
-      toast("Preparing scanner… try again in a moment");
+      toast(t("scan.preparing"));
       await B.installGoogleBarcodeScannerModule();
       return;
     }
     const { barcodes } = await B.scan({ formats: ["QR_CODE"] });
     const hit = barcodes?.find(b => b.rawValue?.startsWith("otpauth"));
     if (hit) handleScanned(hit.rawValue, root);
-    else if (barcodes?.length) toast("That QR code isn't an authenticator code");
+    else if (barcodes?.length) toast(t("scan.notAuthenticator"));
   } catch (err) {
-    if (!/cancel/i.test(err?.message || "")) toast("Couldn't open the scanner");
+    if (!/cancel/i.test(err?.message || "")) toast(t("scan.openFailed"));
   }
 }
 

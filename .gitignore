@@ -19,6 +19,8 @@ keystore.properties
 # Local machine settings
 android/local.properties
 .claude/
+.vscode/
+docs/
 
 # Editor / OS clutter
 .DS_Store
@@ -28,6 +30,3 @@ android/.settings/
 android/.project
 android/.classpath
 *.log
-
-# Other
-docs/

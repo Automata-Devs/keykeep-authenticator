@@ -1,11 +1,14 @@
 // Screenshot blocking, biometric lock and hiding codes when leaving the app.
 import { APP, FEATURES, TIMINGS } from "../core/config.js";
 import { $, sheet, toast } from "../core/dom.js";
+import { t } from "../core/i18n.js";
+import { unlockLimit, waitText } from "../core/ratelimit.js";
 import { P } from "../core/platform.js";
 import { S, revealed, ui } from "../core/state.js";
 import { applySeasonalIcon } from "../pages/app-icons.js";
-import { tick } from "../ui/list.js";
+import { render, tick } from "../ui/list.js";
 import { account, syncNow } from "./sync.js";
+import { autoCheckForUpdate } from "./updates.js";
 
 /* ---------- security: screenshots + biometric lock ---------- */
 export async function setScreenshotProtection(on) {
@@ -20,17 +23,24 @@ export async function applyScreenshotProtection() {
 export async function authenticate(reason) {
   const B = P.BiometricAuthNative;
   if (!B) return false;
+  // limits.unlockTriesBeforeWait failed attempts, then a growing wait (cancelling doesn't count).
+  const limit = unlockLimit(), wait = limit.wait();
+  if (wait) { toast(t("security.tooManyAttempts", { wait: waitText(wait) })); return false; }
   try {
     const status = await B.checkBiometry();
     if (!status.isAvailable && !status.deviceIsSecure) {
-      toast("Set up a fingerprint, face or screen lock on your phone first");
+      toast(t("security.setUpLock"));
       return false;
     }
     ui.authenticating = true;
     await B.internalAuthenticate({ reason, androidTitle: APP.name, allowDeviceCredential: true });
+    limit.reset();
     return true;
   } catch (error) {
-    if (!/cancel/i.test(error?.code || error?.message || "")) toast("Couldn't verify it's you");
+    if (!/cancel/i.test(error?.code || error?.message || "")) {
+      const next = limit.fail();
+      toast(next ? t("security.tooManyAttempts", { wait: waitText(next) }) : t("security.notVerified"));
+    }
     return false;
   } finally {
     ui.authenticating = false;
@@ -50,10 +60,11 @@ export function showLock() {
   document.body.classList.add("is-locked");
 }
 export async function unlock() {
-  if (await authenticate(`Unlock ${APP.name}`)) {
+  if (await authenticate(t("security.unlockReason"))) {
     ui.locked = false;
     $("#lock").classList.add("leaving");
     document.body.classList.remove("is-locked");
+    render(true); // play the cards' entrance animation now that they're visible
     setTimeout(() => { $("#lock").hidden = true; $("#lock").classList.remove("leaving"); }, 300);
   }
 }
@@ -77,6 +88,7 @@ export function onReturn() {
   }
   ui.backgroundedAt = 0;
   applySeasonalIcon();
+  autoCheckForUpdate(); // at most every updates.checkEveryHours
   if (account.user && !account.needsPassword) syncNow();
   tick();
 }

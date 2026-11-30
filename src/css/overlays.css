@@ -8,7 +8,7 @@
 }
 .fab { transition: transform .2s var(--ease); }
 .fab:active { transform: scale(.94); }
-.fab .i svg { width: 26px; height: 26px; }
+.fab .i svg { width: 26px; height: 26px; stroke-width: 2.4; }
 
 
 /* Sheet */
@@ -96,7 +96,7 @@
 .select-list button > span:first-child { flex: 1; }
 .select-list small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
 .select-list .i { opacity: 0; color: var(--accent); }
-.select-list .i svg { width: 18px; height: 18px; }
+.select-list .i svg { width: 18px; height: 18px; stroke-width: 2.4; }
 .select-list [aria-selected="true"] { font-weight: 700; }
 .select-list [aria-selected="true"] .i { opacity: 1; }
 
@@ -115,3 +115,16 @@
 .drawer-head { display: flex; justify-content: flex-end; height: 52px; align-items: center; margin-bottom: 4px; }
 .drawer .menu button { padding: 12px 8px; }
 .drawer-bottom { margin-top: auto !important; padding-top: 10px !important; border-top: 1px solid var(--line) !important; }
+
+/* Check for updates (features/updates.js) */
+.menu .has-update .i { background: var(--accent-soft); color: var(--accent); }
+.menu .has-update small { color: var(--accent); }
+.update-hero { text-align: center; padding: 6px 0 4px; }
+.update-hero > .i { width: 56px; height: 56px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); margin-bottom: 12px; }
+.update-hero > .i svg { width: 28px; height: 28px; }
+.update-hero .sub { margin: 4px 0 18px; }
+.update-notes { max-height: 40vh; overflow-y: auto; background: var(--soft); border-radius: 16px; padding: 4px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.5; }
+.update-notes strong { display: block; margin: 12px 0 2px; }
+.update-notes p { margin: 8px 0; }
+.update-notes ul { margin: 6px 0; padding-left: 20px; }
+.update-progress { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }

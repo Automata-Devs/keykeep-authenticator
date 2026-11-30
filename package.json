@@ -1,6 +1,6 @@
 {
   "name": "keykeep",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "config": "node tools/apply-config.cjs",
@@ -11,7 +11,8 @@
     "ui-icons": "node tools/build-ui-icons.cjs",
     "icons": "node tools/build-icons.mjs && capacitor-assets generate --android --assetPath design --iconBackgroundColor #ff5a36 --iconBackgroundColorDark #ff5a36 --splashBackgroundColor #f4f2ee --splashBackgroundColorDark #111214 && node tools/build-alt-icons.mjs",
     "preview": "npx http-server src -p 5173 -c-1",
-    "vendor": "node tools/build-vendor.cjs"
+    "vendor": "node tools/build-vendor.cjs",
+    "i18n:check": "node tools/check-i18n.cjs"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",
@@ -39,9 +40,9 @@
     "@fontsource/nunito": "^5.3.0",
     "@fontsource/outfit": "^5.3.0",
     "@fontsource/plus-jakarta-sans": "^5.3.0",
-    "@fortawesome/fontawesome-free": "^7.3.1",
     "esbuild": "^0.28.2",
     "firebase": "^13.4.0",
+    "lucide-static": "^1.84.0",
     "sharp": "^0.35.5"
   }
 }

@@ -16,7 +16,7 @@
 .toast::backdrop { display: none; }
 .toast-text { min-width: 0; }
 .toast .i { width: 28px; height: 28px; border-radius: 9px; flex: none; background: var(--soft); color: var(--muted); }
-.toast .i svg { width: 17px; height: 17px; }
+.toast .i svg { width: 17px; height: 17px; stroke-width: 2.4; }
 .toast[data-type="success"] .i { background: color-mix(in srgb, #2fa36b 16%, transparent); color: #2fa36b; }
 .toast[data-type="error"] .i { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .toast[data-type="info"] .i { background: var(--accent-soft); color: var(--accent); }

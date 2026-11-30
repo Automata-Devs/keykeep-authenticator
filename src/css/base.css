@@ -57,8 +57,8 @@ body { min-height: 100dvh; overscroll-behavior-y: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 .i { display: inline-grid; place-items: center; }
-/* Font Awesome icons (src/js/core/icons.js): filled shapes that may draw slightly outside their box. */
-.i svg { width: 20px; height: 20px; fill: currentColor; overflow: visible; }
+/* Lucide stroke icons (src/js/core/icons.js). */
+.i svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }

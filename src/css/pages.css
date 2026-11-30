@@ -47,7 +47,9 @@
 .link-row { width: 100%; text-align: left; font: inherit; }
 .link-row > .i:first-child { width: 34px; height: 34px; border-radius: 10px; background: var(--soft); flex: none; }
 .link-row > .i:last-child { color: var(--muted); }
-.link-row.danger strong { color: var(--warn); }
+.link-row.danger strong, .link-row.danger > .i:first-child { color: var(--warn); }
+.link-row > .app-icon-preview { background: none; }
+.app-icon-preview .icon-tile { box-shadow: none; }
 .info-row { cursor: default; align-items: flex-start; }
 .info-row > .i { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: none; }
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); }
@@ -80,3 +82,32 @@
 .icon-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 .page-intro.small { font-size: 12px; margin-top: 16px; }
 .icon-hero small { color: var(--muted); font-size: 12px; margin-top: -6px; }
+
+/* Quick guide (pages/guide.js) */
+.guide-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.guide-step { display: flex; gap: 14px; background: var(--card); border-radius: 18px; padding: 14px 16px; }
+.guide-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 14px; }
+.guide-step strong { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.guide-step strong .i svg { width: 17px; height: 17px; color: var(--accent); }
+.guide-step p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.guide-warning { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
+.guide-warning .i { color: var(--accent); flex: none; }
+.empty-guide { display: block; margin: 14px auto 0; }
+
+/* Right-to-left languages (Arabic): mirror arrows that point "forward" or "back". */
+[dir="rtl"] .link-row > .i:last-child svg, [dir="rtl"] [data-page-back] svg { transform: scaleX(-1); }
+[dir="rtl"] .folder-head .i svg { transform: rotate(90deg); }
+[dir="rtl"] .folder.open .folder-head .i svg { transform: none; }
+.text-link { background: none; border: 0; padding: 8px 4px; color: var(--accent); font-weight: 600; font-size: 14px; cursor: pointer; }
+
+/* Sign-in consent line and the Terms / Privacy documents (pages/document.js) */
+.consent { margin: 18px 6px 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.text-link.inline { padding: 0; font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.legal-doc { background: var(--card); border-radius: 18px; padding: 4px 18px 14px; font-size: 14px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.legal-doc h3 { font-size: 15px; margin: 18px 0 6px; }
+.legal-doc p { margin: 8px 0; color: var(--muted); }
+.legal-doc p strong, .legal-doc li strong { color: var(--ink); }
+.legal-doc ul { margin: 6px 0; padding-inline-start: 20px; color: var(--muted); }
+.legal-doc li { margin: 4px 0; }
+.legal-doc a { color: var(--accent); }
+.legal-doc code { font-size: 12px; }

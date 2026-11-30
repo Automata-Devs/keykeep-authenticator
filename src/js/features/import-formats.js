@@ -1,22 +1,23 @@
 // Parsers for Google Authenticator transfer QR codes and other apps' exports.
 import { $ } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { base32, decodeBase32, parseUri, totp } from "../core/totp.js";
 
 // Google Authenticator "Transfer accounts" QR: otpauth-migration://offline?data=<base64 protobuf>
 export function parseMigration(uri) {
   const parsedUrl = new URL(uri);
   if (parsedUrl.protocol !== "otpauth-migration:" || parsedUrl.hostname !== "offline") {
-    throw new Error("That isn't a Google Authenticator transfer QR.");
+    throw new Error(t("error.notTransferQr"));
   }
   // URLSearchParams decodes %2B and treats unescaped '+' as a space in Base64.
   const encoded = (parsedUrl.searchParams.get("data") || "").replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/");
-  if (!encoded) throw new Error("The transfer QR does not contain any account data.");
+  if (!encoded) throw new Error(t("error.transferEmpty"));
   const data = encoded + "=".repeat((4 - encoded.length % 4) % 4);
   let buf;
   try {
     buf = Uint8Array.from(atob(data), character => character.charCodeAt(0));
   } catch {
-    throw new Error("The transfer QR contains invalid Base64 data.");
+    throw new Error(t("error.transferBase64"));
   }
   const read = bytes => {
     const fields = [];
@@ -24,7 +25,7 @@ export function parseMigration(uri) {
     const varint = () => {
       let value = 0n, count = 0, byte;
       do {
-        if (i >= bytes.length || count >= 10) throw new Error("The transfer QR contains invalid account data.");
+        if (i >= bytes.length || count >= 10) throw new Error(t("error.transferInvalid"));
         byte = bytes[i++];
         value |= BigInt(byte & 127) << BigInt(count++ * 7);
       } while (byte & 128);
@@ -32,22 +33,22 @@ export function parseMigration(uri) {
     };
     while (i < bytes.length) {
       const tag = varint();
-      if (typeof tag !== "number") throw new Error("The transfer QR contains invalid account data.");
+      if (typeof tag !== "number") throw new Error(t("error.transferInvalid"));
       const no = tag >>> 3, wt = tag & 7;
-      if (!no) throw new Error("The transfer QR contains invalid account data.");
+      if (!no) throw new Error(t("error.transferInvalid"));
       if (wt === 0) fields.push([no, varint()]);
       else if (wt === 2) {
         const len = varint();
-        if (len > bytes.length - i) throw new Error("The transfer QR contains incomplete account data.");
+        if (len > bytes.length - i) throw new Error(t("error.transferIncomplete"));
         fields.push([no, bytes.slice(i, i + len)]);
         i += len;
       } else if (wt === 5) {
-        if (bytes.length - i < 4) throw new Error("The transfer QR contains incomplete account data.");
+        if (bytes.length - i < 4) throw new Error(t("error.transferIncomplete"));
         i += 4;
       } else if (wt === 1) {
-        if (bytes.length - i < 8) throw new Error("The transfer QR contains incomplete account data.");
+        if (bytes.length - i < 8) throw new Error(t("error.transferIncomplete"));
         i += 8;
-      } else throw new Error("The transfer QR uses an unsupported data format.");
+      } else throw new Error(t("error.transferFormat"));
     }
     return fields;
   };
@@ -57,7 +58,7 @@ export function parseMigration(uri) {
   // Field 5 (batch id) is a random int32; negative ids are encoded as 10-byte varints and
   // decode to a BigInt. That is valid, so only the version/size/index fields are checked here.
   if ([2, 3, 4].some(number => typeof payload.get(number) === "bigint")) {
-    throw new Error("The Google Authenticator transfer QR has invalid batch information.");
+    throw new Error(t("error.transferBatch"));
   }
   const accounts = [];
   let unsupported = 0;
@@ -90,7 +91,7 @@ export function parseMigration(uri) {
   const batchSize = payload.get(3) || 1;
   const batchIndex = payload.get(4) || 0;
   if (batchSize < 1 || batchSize > 100 || batchIndex < 0 || batchIndex >= batchSize) {
-    throw new Error("The Google Authenticator transfer QR has invalid batch information.");
+    throw new Error(t("error.transferBatch"));
   }
   return {
     accounts,
@@ -137,7 +138,7 @@ export function parseImport(text) {
       return { accounts: data.db.entries.filter(e => e.type === "totp").map(e => ({
         issuer: e.issuer || e.name, account: e.issuer ? e.name : "", secret: e.info.secret, digits: e.info.digits || 6, period: e.info.period || 30 })) };
     }
-    if (typeof data.db === "string") throw new Error("This Aegis backup is encrypted. Export it again with encryption turned off.");
+    if (typeof data.db === "string") throw new Error(t("error.aegisEncrypted"));
     const fromApp = parseAppExport(data);
     if (fromApp) return { accounts: fromApp };
   }
@@ -157,7 +158,7 @@ export function parseImport(text) {
   }
   if (batches.size) {
     const batch = batches.values().next().value;
-    throw new Error(`This transfer has multiple QR codes. Scanned ${batch.parts.size} of ${batch.batchSize}; scan the remaining QR codes or paste all transfer links together.`);
+    throw new Error(t("error.transferParts", { received: batch.parts.size, total: batch.batchSize }));
   }
   return { accounts, unsupported };
 }
@@ -165,14 +166,14 @@ export function parseImport(text) {
 // 2FAS (.2fas), Bitwarden Authenticator and andOTP JSON exports.
 export function parseAppExport(data) {
   if (Array.isArray(data.services)) { // 2FAS
-    if (data.servicesEncrypted) throw new Error("This 2FAS backup is password-protected. Export it again without a password.");
+    if (data.servicesEncrypted) throw new Error(t("error.twofasEncrypted"));
     return data.services.filter(s => s.secret && (s.otp?.tokenType || "TOTP").toUpperCase() === "TOTP").map(s => ({
       issuer: s.otp?.issuer || s.name, account: s.otp?.account || s.otp?.label || "",
       secret: s.secret, digits: s.otp?.digits || 6, period: s.otp?.period || 30
     }));
   }
   if (Array.isArray(data.items)) { // Bitwarden / Bitwarden Authenticator
-    if (data.encrypted) throw new Error("This Bitwarden export is encrypted. Export it again as plain .json.");
+    if (data.encrypted) throw new Error(t("error.bitwardenEncrypted"));
     return data.items.filter(i => i.login?.totp).map(i => {
       const totp = String(i.login.totp);
       if (totp.startsWith("otpauth://")) { const p = parseUri(totp); return { ...p, issuer: p.issuer || i.name, account: p.account || i.login.username || "" }; }

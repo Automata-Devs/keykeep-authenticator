@@ -1,5 +1,6 @@
 // TOTP codes, Base32 and otpauth:// links.
 import { $ } from "./dom.js";
+import { t } from "./i18n.js";
 
 /* ---------- TOTP ---------- */
 export function decodeBase32(secret) {
@@ -7,12 +8,12 @@ export function decodeBase32(secret) {
   let bits = "";
   for (const ch of secret.toUpperCase().replace(/[\s=-]/g, "")) {
     const v = A.indexOf(ch);
-    if (v < 0) throw new Error("Key contains invalid characters");
+    if (v < 0) throw new Error(t("error.keyInvalidChars"));
     bits += v.toString(2).padStart(5, "0");
   }
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  if (bytes.length < 10) throw new Error("Key is too short");
+  if (bytes.length < 10) throw new Error(t("error.keyTooShort"));
   return new Uint8Array(bytes);
 }
 export const keyCache = new Map();
@@ -34,7 +35,7 @@ export const fmt = c => c.length === 6 ? `${c.slice(0, 3)} ${c.slice(3)}` : c.le
 
 export function parseUri(text) {
   const u = new URL(text.trim());
-  if (u.protocol !== "otpauth:" || u.host !== "totp") throw new Error("Only otpauth://totp links are supported");
+  if (u.protocol !== "otpauth:" || u.host !== "totp") throw new Error(t("error.onlyTotp"));
   const label = decodeURIComponent(u.pathname.slice(1));
   const [li, la] = label.includes(":") ? label.split(/:(.*)/) : ["", label];
   return {

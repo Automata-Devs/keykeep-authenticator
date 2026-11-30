@@ -2,6 +2,7 @@
 // Shown in the browser's top layer (popover) so it stays visible above sheets and the menu,
 // and kept away from the bottom of the screen where Android/Samsung show their own pop-ups.
 import { TIMINGS } from "../core/config.js";
+import { toEnglish } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 
 const DURATION = TIMINGS.toast;
@@ -48,7 +49,9 @@ function hide() {
  */
 export function toast(message, type) {
   const t = element();
-  type ||= ERROR.test(message) ? "error" : SUCCESS.test(message) ? "success" : "info";
+  // Decided on the English text, so the colour is right in every language.
+  const english = toEnglish(message);
+  type ||= ERROR.test(english) ? "error" : SUCCESS.test(english) ? "success" : "info";
   t.dataset.type = type;
   t.innerHTML = `${icon(type === "error" ? "alert" : type === "success" ? "check" : "info")}<span class="toast-text"></span>`;
   t.querySelector(".toast-text").textContent = message;

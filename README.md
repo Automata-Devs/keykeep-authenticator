@@ -29,6 +29,9 @@
   - Hide codes until tapped, and automatically when you leave the app.
 - **Optional Keykeep account** to sync your codes between devices — end-to-end encrypted with your password, so only you can read them. No account needed to use the app.
 - **No ads, no tracking.**
+- **12 languages** — English, 中文, हिन्दी, Español, العربية, Português, Русский, 日本語, Deutsch, Français, Türkçe and Nederlands. Keykeep follows your phone's language, or pick one in Settings.
+- **Updates from inside the app** — Keykeep checks for new versions and can download and install them, verified against the published SHA-256 checksum.
+- A **quick guide** for new users, and limits on repeated password, unlock and import attempts.
 - Light and dark mode, a choice of 9 fonts, and **illustrated app icons** — the Keykeep icon changes with the seasons, and you can pick Holo, Chrome, Aurora and more.
 
 <p align="center"><img src="docs/app-icons.png" width="720" alt="Keykeep app icons" /></p>
@@ -62,7 +65,8 @@ Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK i
 | `npm run sync` | `web` + copies it into the Android project |
 | `npm run apk` | `sync` + builds the APK into `build/` |
 | `npm run fonts` | Regenerates `src/assets/fonts/fonts.css` from the font folders |
-| `npm run ui-icons` | Regenerates `src/js/core/icons.js` from Font Awesome Free, using the icon list in `design/ui-icons.json` |
+| `npm run i18n:check` | Checks the translations in `src/i18n/`: missing texts, wrong `{placeholders}` and more |
+| `npm run ui-icons` | Regenerates `src/js/core/icons.js` from Lucide, using the icon list in `design/ui-icons.json` |
 | `npm run vendor` | Re-bundles the Firebase SDK into `src/vendor/firebase.js` |
 | `npm run icons` | Regenerates the launcher icons, splash screens and icon previews from `design/` |
 
@@ -88,7 +92,7 @@ src/                    The app (plain HTML, CSS and JavaScript modules — no b
   data/firebase.config.json  Firebase project settings for accounts & sync (see docs/FIREBASE-SETUP.md)
   vendor/firebase.js    Bundled Firebase SDK (npm run vendor)
 firebase/               Firestore security rules
-design/                 Source artwork for the launcher icons and splash screens, and ui-icons.json (which Font Awesome icon the app uses where)
+design/                 Source artwork for the launcher icons and splash screens, and ui-icons.json (which Lucide icon the app uses where)
 tools/                  Build scripts (web, fonts, icons, APK packaging)
 android/                Native Android project (Capacitor), incl. the icon & screenshot plugins
 docs/                   Images for this README
@@ -135,6 +139,7 @@ Used for new installs and after **Erase all data**. Existing users keep their ow
 | `hideCodes` | `true` / `false` — show dots until a code is tapped |
 | `hideCodesWhenLeaving` | `true` / `false` |
 | `blockScreenshots` | `true` / `false` |
+| `language` | `"system"` (follow the phone) or a language code such as `"nl"` |
 
 Biometric unlock always starts off, because it must be confirmed with a fingerprint before it can be turned on.
 
@@ -150,14 +155,49 @@ Set to `false` to remove a feature completely, including its buttons in the menu
 | `import` | Import codes (menu, Settings and the empty-screen button). Adding accounts with + still works |
 | `export` | Export codes |
 | `appIcons` | The app icon picker; the classic icon is always used |
+| `updates` | Check for updates (menu, Settings and the automatic check) |
+
+### `limits` — rate limits
+
+Attempts are counted on the device, so restarting the app doesn't reset them.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `newAccountsPerMinute` | `20` | Accounts you can add (by hand or by scanning) per minute |
+| `importsPerMinute` | `5` | Imports per minute |
+| `maxAccountsPerImport` | `500` | Accounts one import can add; the rest are skipped |
+| `passwordTriesBeforeWait` | `5` | Wrong passwords (sign-in, sync password, delete account) before a wait starts |
+| `passwordWaitSeconds` / `passwordMaxWaitMinutes` | `30` / `15` | First wait, doubling after each further wrong password, up to the maximum |
+| `resetEmailsPerHour` | `3` | Password-reset emails per hour |
+| `unlockTriesBeforeWait` | `5` | Failed biometric unlocks before a wait starts (cancelling doesn't count) |
+| `unlockWaitSeconds` / `unlockMaxWaitMinutes` | `30` / `5` | First wait, doubling, up to the maximum |
+| `syncsPerMinute` | `6` | Sync downloads per minute |
+| `manualUpdateChecksPerMinute` | `3` | Taps on Check for updates per minute |
+
+### `updates`
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `githubRepo` | `"Automata-Devs/keykeep-authenticator"` | Where releases are published |
+| `checkEveryHours` | `6` | Minimum time between automatic checks |
+
+In-app updates download the `.apk` of the latest GitHub release, check it against the SHA-256 GitHub publishes, and open Android's installer. Android only accepts an update signed with the same key as the installed app, so publish releases built on the same machine (the debug key in `~/.android/debug.keystore`), or switch to a release key.
+
+### Languages
+
+All on-screen text lives in **`src/i18n/<language>.json`**; `en.json` is the source. To change a text, edit it in `en.json` and in the other languages. To add a language, copy `en.json` to a new file (for example `it.json`), translate the values (keep `{placeholders}` as they are), add it to `LANGUAGES` in `src/js/core/i18n.js`, and run `npm run i18n:check`. Plural texts use the forms of [Unicode plural rules](https://cldr.unicode.org/index/cldr-spec/plural-rules) (`one`, `few`, `many`, `other`…).
+
+The Terms of Service and Privacy Policy (`TERMS.md`, `PRIVACY.md`) are shown in English in every language.
 
 ### Interface icons
 
-All interface icons come from [Font Awesome Free](https://fontawesome.com/search?ic=free) (Solid style). To change one, edit **`design/ui-icons.json`**: the left side is the name the app uses, the right side is the Font Awesome icon name (as shown on fontawesome.com). Use `"regular:star"` or `"brands:github"` to take one icon from another free style. Then run `npm run ui-icons`. An unknown name stops the script with a list of what's wrong.
+All interface icons come from [Lucide](https://lucide.dev/icons). To change one, edit **`design/ui-icons.json`**: the left side is the name the app uses (for example `category`, `import`, `export`, `fold`), the right side is the Lucide icon name as shown on lucide.dev (for example `layers`). Then run `npm run ui-icons`. An unknown name stops the script with a list of what's wrong.
+
+The **App icon** row in Settings shows the app's current home-screen icon instead of a Lucide icon.
 
 ## Privacy
 
-See [PRIVACY.md](PRIVACY.md). In short: codes are generated on your phone. Without an account your keys never leave it; with an account they are synced end-to-end encrypted. Account setup for developers: [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md).
+See the [Privacy Policy](PRIVACY.md) and the [Terms of Service](TERMS.md); both are also shown in the app, and signing in or creating an account means agreeing to them. In short: codes are generated on your phone. Without an account your keys never leave it; with an account they are synced end-to-end encrypted. Account setup for developers: [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md).
 
 ## License
 

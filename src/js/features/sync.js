@@ -6,7 +6,9 @@
 // Firebase is only loaded when src/data/firebase.config.json is filled in.
 import { FEATURES, TIMINGS } from "../core/config.js";
 import { decryptJson, deriveKey, encryptJson, exportKey, importKey, randomB64, ITERATIONS } from "../core/crypto.js";
+import { t } from "../core/i18n.js";
 import { P } from "../core/platform.js";
+import { passwordLimit, takeResetEmail, takeSync, waitText } from "../core/ratelimit.js";
 import { S, save, saveHooks, secure } from "../core/state.js";
 
 const KEY_STORE = "keykeep.syncKey";
@@ -180,8 +182,8 @@ function scheduleUpload() {
   }, UPLOAD_DELAY);
 }
 
-/** Pull and merge now (e.g. when the app is opened again). */
-export const syncNow = () => pull();
+/** Pull and merge now (e.g. when the app is opened again). At most limits.syncsPerMinute times a minute. */
+export const syncNow = () => takeSync() ? Promise.resolve() : pull();
 
 /* ---------- sync key storage (on-device, encrypted on Android) ---------- */
 async function storeKey(uid) {
@@ -226,12 +228,31 @@ async function unlockVault(password, { replace = false } = {}) {
   return "ok";
 }
 
+/* ---------- password rate limit ----------
+   After limits.passwordTriesBeforeWait wrong passwords, each next try has to wait longer
+   (limits.passwordWaitSeconds, doubling up to limits.passwordMaxWaitMinutes). */
+const WRONG_PASSWORD = new Set(["auth/invalid-credential", "auth/invalid-login-credentials", "auth/wrong-password", "auth/user-not-found"]);
+async function withPasswordLimit(fn) {
+  const limit = passwordLimit(), wait = limit.wait();
+  if (wait) throw Object.assign(new Error(t("sync.tooManyPasswords", { wait: waitText(wait) })), { code: "keykeep/rate-limited" });
+  try {
+    const result = await fn();
+    if (result === "wrong") limit.fail(); else limit.reset();
+    return result;
+  } catch (error) {
+    if (WRONG_PASSWORD.has(error?.code)) limit.fail();
+    throw error;
+  }
+}
+
 /** For Google users and after a password reset: unlock (or create) the vault with a password. */
-export async function setSyncPassword(password, options) {
-  account.error = null;
-  const result = await unlockVault(password, options);
-  notify();
-  return result;
+export function setSyncPassword(password, options) {
+  return withPasswordLimit(async () => {
+    account.error = null;
+    const result = await unlockVault(password, options);
+    notify();
+    return result;
+  });
 }
 
 /** True if this account already has synced data in the cloud. */
@@ -253,18 +274,18 @@ export function createAccount(email, password) {
 }
 
 export function signIn(email, password) {
-  return withSignIn(async () => {
+  return withPasswordLimit(() => withSignIn(async () => {
     await fb.signInWithEmailAndPassword(auth, email, password);
     return unlockVault(password); // "wrong" if the password was reset since the data was synced
-  });
+  }));
 }
 
 export function signInWithGoogle() {
   return withSignIn(async () => {
-    if (!P.SocialLogin) throw Object.assign(new Error("Google sign-in works in the Android app."), { code: "keykeep/google-unavailable" });
+    if (!P.SocialLogin) throw Object.assign(new Error(t("auth.googleAndroidOnly")), { code: "keykeep/google-unavailable" });
     await P.SocialLogin.initialize({ google: { webClientId: config.googleWebClientId } });
     const { result } = await P.SocialLogin.login({ provider: "google", options: {} });
-    if (!result?.idToken) throw Object.assign(new Error("Google sign-in was cancelled."), { code: "keykeep/cancelled" });
+    if (!result?.idToken) throw Object.assign(new Error(t("auth.googleCancelled")), { code: "keykeep/cancelled" });
     await fb.signInWithCredential(auth, fb.GoogleAuthProvider.credential(result.idToken));
     const stored = await loadKey(auth.currentUser.uid);
     if (stored) { syncKey = await importKey(stored.key); salt = stored.salt; account.needsPassword = false; await pull(); }
@@ -274,7 +295,12 @@ export function signInWithGoogle() {
   });
 }
 
-export const resetPassword = email => fb.sendPasswordResetEmail(auth, email);
+/** At most limits.resetEmailsPerHour reset emails an hour. */
+export function resetPassword(email) {
+  const wait = takeResetEmail();
+  if (wait) return Promise.reject(Object.assign(new Error(t("sync.tooManyResets", { wait: waitText(wait) })), { code: "keykeep/rate-limited" }));
+  return fb.sendPasswordResetEmail(auth, email);
+}
 
 /** Signs out. Codes stay on this device. */
 export async function signOut() {
@@ -289,7 +315,7 @@ export async function signOut() {
 /** Deletes the synced data and the account. Codes stay on this device. */
 export async function deleteAccount({ password } = {}) {
   const user = auth.currentUser;
-  if (password) await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, password));
+  if (password) await withPasswordLimit(() => fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, password)));
   else if (account.user.google && P.SocialLogin) {
     const { result } = await P.SocialLogin.login({ provider: "google", options: {} });
     await fb.reauthenticateWithCredential(user, fb.GoogleAuthProvider.credential(result.idToken));
@@ -304,17 +330,19 @@ export async function deleteAccount({ password } = {}) {
 /** Human-readable messages for Firebase errors. */
 export function authMessage(error) {
   const code = error?.code || "";
-  return {
-    "auth/invalid-email": "That email address doesn't look right.",
-    "auth/invalid-credential": "Wrong email or password.",
-    "auth/wrong-password": "Wrong email or password.",
-    "auth/user-not-found": "Wrong email or password.",
-    "auth/email-already-in-use": "There's already an account with this email. Sign in instead.",
-    "auth/weak-password": "Choose a password of at least 8 characters.",
-    "auth/too-many-requests": "Too many attempts. Wait a moment and try again.",
-    "auth/network-request-failed": "No internet connection.",
-    "auth/requires-recent-login": "Please confirm it's you first.",
-    "keykeep/google-unavailable": "Google sign-in works in the Android app.",
-    "keykeep/cancelled": "Google sign-in was cancelled."
-  }[code] || error?.message || "Something went wrong. Please try again.";
+  const key = {
+    "auth/invalid-email": "auth.invalidEmail",
+    "auth/invalid-credential": "auth.wrongCredentials",
+    "auth/invalid-login-credentials": "auth.wrongCredentials",
+    "auth/wrong-password": "auth.wrongCredentials",
+    "auth/user-not-found": "auth.wrongCredentials",
+    "auth/email-already-in-use": "auth.emailInUse",
+    "auth/weak-password": "auth.weakPassword",
+    "auth/too-many-requests": "auth.tooManyRequests",
+    "auth/network-request-failed": "auth.offline",
+    "auth/requires-recent-login": "auth.recentLogin",
+    "keykeep/google-unavailable": "auth.googleAndroidOnly",
+    "keykeep/cancelled": "auth.googleCancelled"
+  }[code];
+  return key ? t(key) : error?.message || t("auth.generic");
 }

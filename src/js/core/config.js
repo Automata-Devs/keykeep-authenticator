@@ -20,7 +20,8 @@ const FALLBACK = {
     haptics: true,
     hideCodes: false,
     hideCodesWhenLeaving: true,
-    blockScreenshots: true
+    blockScreenshots: true,
+    language: "system"
   },
   features: {
     sync: true,
@@ -28,7 +29,26 @@ const FALLBACK = {
     blockScreenshots: true,
     import: true,
     export: true,
-    appIcons: true
+    appIcons: true,
+    updates: true
+  },
+  limits: {
+    newAccountsPerMinute: 20,
+    importsPerMinute: 5,
+    maxAccountsPerImport: 500,
+    passwordTriesBeforeWait: 5,
+    passwordWaitSeconds: 30,
+    passwordMaxWaitMinutes: 15,
+    resetEmailsPerHour: 3,
+    unlockTriesBeforeWait: 5,
+    unlockWaitSeconds: 30,
+    unlockMaxWaitMinutes: 5,
+    syncsPerMinute: 6,
+    manualUpdateChecksPerMinute: 3
+  },
+  updates: {
+    githubRepo: "Automata-Devs/keykeep-authenticator",
+    checkEveryHours: 6
   }
 };
 

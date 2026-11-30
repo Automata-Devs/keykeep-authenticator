@@ -1,8 +1,8 @@
-const CACHE = "keykeep-v19";
+const CACHE = "keykeep-v20";
 const ASSETS = [
   "./", "index.html", "manifest.webmanifest",
   "css/main.css", "css/base.css", "css/header.css", "css/list.css", "css/overlays.css", "css/pages.css", "css/account.css", "css/lock.css", "css/toast.css", "data/firebase.config.json",
-  "js/main.js", "assets/icon.svg", "assets/fonts/fonts.css", "data/app-icons.json", "data/app.config.json"
+  "js/main.js", "assets/icon.svg", "assets/fonts/fonts.css", "data/app-icons.json", "data/app.config.json", "i18n/en.json", "PRIVACY.md", "TERMS.md"
 ];
 
 self.addEventListener("install", e => {

@@ -1,6 +1,7 @@
 // App state, shared UI state and storage (encrypted on Android).
 import { APP, CONFIG } from "./config.js";
 import { toast } from "./dom.js";
+import { t } from "./i18n.js";
 import { P } from "./platform.js";
 import { copy } from "../ui/list.js";
 
@@ -74,10 +75,10 @@ export function save() {
     // Serialise writes so an older state never overwrites a newer one.
     saveChain = saveChain.then(() => secure().internalSetItem({ prefixedKey: SECURE_KEY, data: json }))
       .then(() => localStorage.removeItem(STORE)) // drop any old unencrypted copy
-      .catch(error => { console.error("Could not write encrypted storage.", error); toast("Couldn't save on this device"); });
+      .catch(error => { console.error("Could not write encrypted storage.", error); toast(t("common.saveFailed")); });
     return;
   }
-  try { localStorage.setItem(STORE, json); } catch { toast("Couldn't save on this device"); }
+  try { localStorage.setItem(STORE, json); } catch { toast(t("common.saveFailed")); }
 }
 export async function eraseStorage() {
   localStorage.removeItem(STORE);

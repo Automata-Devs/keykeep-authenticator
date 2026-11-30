@@ -6,8 +6,9 @@
 //   an extra icon (Holo, Chrome, …)
 // Seasonal icons themselves can't be picked by hand: icons with a "months" list in
 // data/app-icons.json (edited only by the developer) are shown during those months.
-import { FEATURES } from "../core/config.js";
+import { APP, FEATURES } from "../core/config.js";
 import { esc, haptic, toast } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 import { P } from "../core/platform.js";
 import { S, save } from "../core/state.js";
 import { refreshPage } from "./router.js";
@@ -28,8 +29,8 @@ const launcherIconFor = choice => choice === SEASONAL ? seasonalIconFor() : choi
 
 /** Name of the current choice, for the Settings row. */
 export function iconChoiceName() {
-  if (currentIcon === SEASONAL) return "Seasonal";
-  if (currentIcon === "default") return "Classic";
+  if (currentIcon === SEASONAL) return t("icons.seasonal");
+  if (currentIcon === "default") return t("icons.classic");
   return APP_ICONS.find(ic => ic.id === currentIcon)?.name || "Keykeep";
 }
 
@@ -60,6 +61,12 @@ export async function applySeasonalIcon() {
 export const iconTile = (ic, size = 64) =>
   `<img class="icon-tile" src="assets/app-icons/${ic.id}.png" alt="" style="--s:${size}px" />`;
 
+/** The icon currently on the home screen, for the "App icon" row in Settings. */
+export function currentIconTile(size = 34) {
+  const ic = APP_ICONS.find(i => i.id === launcherIconFor(currentIcon)) || APP_ICONS[0];
+  return iconTile(ic, size);
+}
+
 const choiceButton = (id, tileIcon, label) => `
   <button type="button" class="icon-choice" data-icon-id="${esc(id)}" aria-pressed="${id === currentIcon}">
     ${iconTile(tileIcon)}<span>${esc(label)}</span></button>`;
@@ -74,16 +81,16 @@ export function iconsPage(root) {
   root.innerHTML = `
     <div class="icon-hero">${iconTile(shown, 96)}
       <strong>${esc(iconChoiceName())}</strong>
-      ${currentIcon === SEASONAL ? `<small>${season.id === "default" ? "Classic icon this season" : `${esc(season.name)} edition`} · changes with the seasons</small>` : ""}</div>
-    <h3 class="settings-label">Keykeep</h3>
+      ${currentIcon === SEASONAL ? `<small>${season.id === "default" ? esc(t("icons.classicThisSeason")) : esc(t("icons.edition", { name: season.name }))} · ${esc(t("icons.changesWithSeasons"))}</small>` : ""}</div>
+    <h3 class="settings-label">${esc(APP.name)}</h3>
     <div class="icon-grid">
-      ${choiceButton(SEASONAL, season, "Seasonal")}
-      ${choiceButton("default", byId("default"), "Classic")}
+      ${choiceButton(SEASONAL, season, t("icons.seasonal"))}
+      ${choiceButton("default", byId("default"), t("icons.classic"))}
     </div>
     ${groups.map(g => `<h3 class="settings-label">${esc(g)}</h3>
       <div class="icon-grid">${extras.filter(i => i.group === g).map(ic => choiceButton(ic.id, ic, ic.name)).join("")}</div>`).join("")}
-    <p class="page-intro small">Seasonal shows a winter, spring or autumn edition of the Keykeep icon at the right time of year.
-      ${P.AppIcon ? "Your home screen can take a few seconds to show a new icon." : "Changing the home-screen icon works in the Android app."}</p>`;
+    <p class="page-intro small">${esc(t("icons.seasonalInfo"))}
+      ${esc(t(P.AppIcon ? "icons.homeScreenDelay" : "icons.androidOnly"))}</p>`;
 
   root.querySelectorAll("[data-icon-id]").forEach(b => b.onclick = async () => {
     const id = b.dataset.iconId;
@@ -91,6 +98,6 @@ export function iconsPage(root) {
     currentIcon = S.appIcon = id; save(); haptic();
     await applySeasonalIcon();
     refreshPage();
-    toast(`App icon changed to ${iconChoiceName()}`);
+    toast(t("icons.changed", { name: iconChoiceName() }));
   });
 }

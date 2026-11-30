@@ -1,36 +1,65 @@
-# Keykeep privacy notice
+# Keykeep Privacy Policy
 
-**Last updated: 27 November 2026**
+**Last updated: 30 November 2026**
 
-Keykeep is an independent, local-first authenticator. This build has no Keykeep account, analytics, advertising, or cloud-sync service.
+Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. Keykeep has no analytics, tracking or advertising.
 
-## Data on your device
+## 1. Data on your device
 
-Account labels, category names, TOTP secret keys, and app preferences are stored only on your device. In the Android app they are encrypted with AES using a key held in the Android Keystore, so they cannot be read from a copy of the app's files. Anyone who can use your unlocked phone and open the app can still see your codes; turn on **Biometric unlock** to require your fingerprint, face or screen lock. The browser preview stores data unencrypted in local browser storage. Android cloud/device backup is disabled for this app, but that is not a substitute for a backup you control.
+Account labels, category names, TOTP secret keys, and app preferences are stored on your device. In the Android app they are encrypted with AES using a key held in the Android Keystore, so they cannot be read from a copy of the app's files. Anyone who can use your unlocked phone and open the app can still see your codes; turn on **Biometric unlock** to require your fingerprint, face or screen lock. The browser preview stores data unencrypted in local browser storage. Android cloud/device backup is disabled for this app, but that is not a substitute for a backup you control.
 
-Codes are calculated on the device. When you choose to copy a code, the code is placed on the system clipboard, where other apps or the operating system may be able to access it. Export files and provisioning links contain the original secret keys in unencrypted form. Import files are read locally.
+Codes are calculated on the device. When you copy a code, it is placed on the system clipboard, where other apps or the operating system may be able to access it. Export files and provisioning links contain the original secret keys in unencrypted form. Import files are read locally.
 
-## Optional scanning and network
+We do not receive any of this data unless you turn on sync (section 3).
 
-QR scanning starts only after you choose the scan action. Android uses Google's code-scanner module; the module may need to be downloaded from Google Play services. Scanned authenticator setup data is processed on-device. Keykeep does not send account names, secret keys, or generated codes to a Keykeep server.
+## 2. QR scanning
 
-The app's Android permission list includes internet access for the optional scanner module and its dependencies. The normal code-generation, grouping, search, import, and export functions do not require a Keykeep service.
+QR scanning starts only after you choose the scan action. Android uses Google's code-scanner module, which may be downloaded from Google Play services. Scanned setup data is processed on the device and is not sent to us.
 
-## Keykeep account (optional)
+## 3. Keykeep account and sync (optional)
 
 You can use Keykeep without an account. If you create one to sync between devices:
 
-- Your **email address** and sign-in details are handled by Google Firebase Authentication. If you sign in with Google, Firebase receives your Google account's email and ID.
-- Your codes and categories are **encrypted on your device** (AES-256-GCM, with a key derived from your password) before they are uploaded to Google Cloud Firestore. The server only stores this encrypted copy, so nobody else — including the app's publisher — can read your secret keys. App settings are not synced.
-- If you forget your password, the encrypted copy can't be recovered; the codes on your devices are not affected.
-- **Settings → Keykeep account → Delete account** permanently deletes your account and your synced data. Signing out keeps your codes on the device.
+- **Email address and sign-in.** Your email address and sign-in details are handled by Google Firebase Authentication. If you sign in with Google, Firebase receives your Google account's email address and ID.
+- **Your synced codes are end-to-end encrypted.** Your accounts, categories and deletion markers are encrypted on your device (AES-256-GCM, with a key derived from your password using PBKDF2) before they are uploaded to Google Cloud Firestore. The server only stores this encrypted copy, so nobody else — including us and Google — can read your secret keys or account names. App settings are not synced.
+- **Lost password.** If you forget your password, the encrypted copy can't be recovered; the codes on your devices are not affected.
+- **Technical data.** Like any online service, Firebase processes technical data such as your IP address and device information to operate and secure the service.
 
-## Privacy controls and deletion
+**Legal basis:** we process this data to provide the sync service you asked for (performance of a contract, Article 6(1)(b) GDPR).
 
-You can mask codes, automatically mask them when the app is backgrounded, and (on Android) block screenshots and app-switcher previews. You can also require biometric unlock. These protections reduce exposure; they cannot protect a rooted or otherwise compromised device.
+**Retention and deletion:** your account and encrypted copy are kept until you delete them. **Settings → Keykeep account → Delete account** permanently deletes your account and your synced data. Signing out keeps your codes on the device.
 
-Use **Settings → Erase all data** to remove Keykeep's stored accounts, categories, and preferences. Uninstalling or clearing the app's storage also removes them. Export a backup first if you need to keep your keys.
+## 4. Update checks
 
-## Distribution information
+To find new versions, the app contacts the GitHub API (api.github.com) when you tap **Check for updates** and automatically at most every few hours. No personal data is sent with these requests, but GitHub can see your IP address and device's user agent, as with any website. When you choose to update, the new APK is downloaded from GitHub and checked against the SHA-256 checksum GitHub publishes before Android installs it. GitHub's handling of this data is described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-This notice describes the current offline app build, not a hosted service. Before public distribution, the publisher should add its legal identity and a privacy contact, check the notice against the actual release and jurisdictions where it is offered, and provide any privacy-policy URL required by an app store. This notice is not legal advice or a guarantee of regulatory compliance.
+**Legal basis:** our legitimate interest in keeping the app secure and up to date (Article 6(1)(f) GDPR).
+
+## 5. Who processes data for us
+
+- **Google (Firebase Authentication and Cloud Firestore)** — only if you create a Keykeep account. Google may process data outside your country, including in the United States, under its standard contractual safeguards.
+- **GitHub** — for update checks and downloads.
+
+We do not sell your data or share it with anyone else, and we don't use it for advertising or profiling.
+
+## 6. Your rights
+
+Depending on where you live (for example under the EU/UK GDPR), you can ask to access, correct, delete or export your personal data, object to or restrict its processing, and complain to your data protection authority. Most of this you can do yourself in the app: export your codes, erase all data, or delete your Keykeep account. Because synced data is end-to-end encrypted, we can't read it or hand it over in readable form.
+
+## 7. Security controls
+
+You can mask codes, automatically mask them when the app is backgrounded, and (on Android) block screenshots and app-switcher previews. You can also require biometric unlock. The app limits repeated password, unlock and import attempts. These protections reduce exposure; they cannot protect a rooted or otherwise compromised device.
+
+Use **Settings → Erase all data** to remove Keykeep's stored accounts, categories, and preferences from the device. Uninstalling or clearing the app's storage also removes them. Export a backup first if you need to keep your keys.
+
+## 8. Children
+
+Keykeep is not directed at children. You need to be at least 16 (in the EU) or the age of digital consent where you live to create a Keykeep account.
+
+## 9. Changes and contact
+
+We may update this policy; the date at the top shows the latest version, and we will point out important changes in the app or on the GitHub repository.
+
+Questions or privacy requests: open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues). Please don't include secret keys or codes in an issue.
+
+See also the [Terms of Service](TERMS.md).

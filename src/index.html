@@ -20,10 +20,10 @@
       <h1 class="visually-hidden">Keykeep</h1>
       <div class="search" id="searchBar">
         <span class="i" data-icon="search"></span>
-        <input id="search" type="search" placeholder="Search accounts" autocomplete="off" aria-label="Search accounts" />
-        <button class="icon-btn search-menu" id="menuBtn" type="button" aria-label="Menu"><span data-icon="menu"></span></button>
+        <input id="search" type="search" placeholder="Search accounts" autocomplete="off" aria-label="Search accounts" data-i18n-attr="placeholder:html.search,aria-label:html.search" />
+        <button class="icon-btn search-menu" id="menuBtn" type="button" aria-label="Menu" data-i18n-attr="aria-label:html.menu"><span data-icon="menu"></span></button>
       </div>
-      <nav class="chips" id="chips" aria-label="Groups"></nav>
+      <nav class="chips" id="chips" aria-label="Categories" data-i18n-attr="aria-label:html.groups"></nav>
     </header>
 
     <main>
@@ -31,14 +31,14 @@
       <div class="empty" id="empty" hidden></div>
     </main>
 
-    <button class="fab" id="fab" aria-label="Add account"><span class="i" data-icon="plus"></span></button>
+    <button class="fab" id="fab" aria-label="Add account" data-i18n-attr="aria-label:html.add"><span class="i" data-icon="plus"></span></button>
 
     <dialog class="sheet" id="sheet"><div class="handle" aria-hidden="true"></div><div id="sheetBody"></div></dialog>
-    <dialog class="drawer" id="drawer" aria-label="Menu"></dialog>
+    <dialog class="drawer" id="drawer" aria-label="Menu" data-i18n-attr="aria-label:html.menu"></dialog>
 
     <section class="page" id="page" hidden aria-modal="true" role="dialog">
       <header class="page-bar">
-        <button class="icon-btn" type="button" data-page-back aria-label="Back"><span data-icon="back"></span></button>
+        <button class="icon-btn" type="button" data-page-back aria-label="Back" data-i18n-attr="aria-label:html.back"><span data-icon="back"></span></button>
         <h2 class="page-title"></h2>
         <span class="title-spacer" aria-hidden="true"></span>
       </header>
@@ -47,8 +47,8 @@
 
     <div class="lock" id="lock" hidden>
       <img class="lock-logo" src="assets/icon.svg" alt="" />
-      <p>Keykeep is locked</p>
-      <button class="btn primary" type="button" id="unlockBtn"><span data-icon="fingerprint"></span>Unlock</button>
+      <p data-i18n="html.locked">Keykeep is locked</p>
+      <button class="btn primary" type="button" id="unlockBtn"><span data-icon="fingerprint"></span><span data-i18n="html.unlock">Unlock</span></button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt" hidden />
 

@@ -18,12 +18,9 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(110px + env(safe
 .code.tick { animation: codeIn .38s var(--ease); }
 @keyframes codeIn { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
 .card-top { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 40px; height: 40px; border-radius: 13px; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 16px;
-  background: hsl(var(--h) 85% 92%); color: hsl(var(--h) 55% 32%); }
-@media (prefers-color-scheme: dark) { .avatar { background: hsl(var(--h) 35% 22%); color: hsl(var(--h) 80% 80%); } }
 .names { flex: 1; min-width: 0; }
 .issuer { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 5px; }
-.issuer .i svg { width: 14px; height: 14px; fill: var(--accent); }
+.issuer .i svg { width: 14px; height: 14px; fill: var(--accent); stroke: var(--accent); }
 .acct { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .more { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); }
 .more:active { background: var(--soft); }
