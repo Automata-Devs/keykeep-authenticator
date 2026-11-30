@@ -52,15 +52,17 @@ npm ci
 npm run apk
 ```
 
-Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK is written to `build/keykeep-<version>.apk`. For every new build, bump `version` in `package.json`, `versionCode` / `versionName` in `android/app/build.gradle` and `APP_VERSION` in `src/js/core/state.js`.
+Set `android/local.properties` to your SDK path (`sdk.dir=...`) first. The APK is written to `build/keykeep-<version>.apk`. For every new build, raise `app.version` and `app.versionCode` in `src/data/app.config.json` (see [Configuration](#configuration)).
 
 | Command | What it does |
 | --- | --- |
+| `npm run config` | Copies name, ID and version from `src/data/app.config.json` into `package.json`, Android and Capacitor (also runs automatically with `web`, `sync` and `apk`) |
 | `npm run preview` | Serves the app from `src/` at http://localhost:5173 for testing in a browser |
 | `npm run web` | Builds `www/` (the folder Capacitor packages) from `src/` |
 | `npm run sync` | `web` + copies it into the Android project |
 | `npm run apk` | `sync` + builds the APK into `build/` |
 | `npm run fonts` | Regenerates `src/assets/fonts/fonts.css` from the font folders |
+| `npm run ui-icons` | Regenerates `src/js/core/icons.js` from Font Awesome Free, using the icon list in `design/ui-icons.json` |
 | `npm run vendor` | Re-bundles the Firebase SDK into `src/vendor/firebase.js` |
 | `npm run icons` | Regenerates the launcher icons, splash screens and icon previews from `design/` |
 
@@ -81,17 +83,77 @@ src/                    The app (plain HTML, CSS and JavaScript modules — no b
     main.css            Imports the component stylesheets in order
     base.css · header.css · list.css · overlays.css · pages.css · lock.css
   assets/               logo, app-icon previews, fonts (one folder per family)
+  data/app.config.json  App name, ID, version, timings, default settings and feature switches (see Configuration)
   data/app-icons.json   App icons, incl. the seasonal schedule ("months")
   data/firebase.config.json  Firebase project settings for accounts & sync (see docs/FIREBASE-SETUP.md)
   vendor/firebase.js    Bundled Firebase SDK (npm run vendor)
 firebase/               Firestore security rules
-design/                 Source artwork for the launcher icons and splash screens
+design/                 Source artwork for the launcher icons and splash screens, and ui-icons.json (which Font Awesome icon the app uses where)
 tools/                  Build scripts (web, fonts, icons, APK packaging)
 android/                Native Android project (Capacitor), incl. the icon & screenshot plugins
 docs/                   Images for this README
 ```
 
 The app is wrapped with [Capacitor](https://capacitorjs.com/). Generated folders — `www/`, `build/` and `node_modules/` — are not committed.
+
+## Configuration
+
+Everything below lives in **`src/data/app.config.json`**. Change a value, then run `npm run apk` (or reload `npm run preview` in the browser). A missing or invalid value never breaks the app: it falls back to the built-in default and logs a warning in the console.
+
+### `app` — name, ID and version
+
+| Key | What it does |
+| --- | --- |
+| `name` | App name on the home screen, in the fingerprint prompt and in Settings |
+| `id` | Android application ID. **Changing it installs as a separate app** (existing users won't get it as an update), and Google sign-in needs the new ID registered in Firebase |
+| `version` | Version shown to users, e.g. `0.5.2`. Also names the APK file |
+| `versionCode` | Whole number Android uses to recognise updates. **Raise it by 1 for every release** |
+
+These are copied into `package.json`, `package-lock.json`, `capacitor.config.json`, `android/app/build.gradle`, `strings.xml`, `index.html` and `manifest.webmanifest` automatically. Don't edit them there.
+
+### `timings`
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `autoLockAfterSeconds` | `10` | With biometric unlock on, lock the app after it has been in the background this long |
+| `revealCodeForSeconds` | `15` | With "Hide codes" on, how long a tapped code stays visible |
+| `toastSeconds` | `2.6` | How long notifications stay on screen |
+| `syncUploadDelaySeconds` | `1.5` | Wait this long after a change before uploading it (groups quick edits into one upload) |
+| `forgetDeletionsAfterDays` | `120` | How long synced deletions are remembered. A device that stays offline longer than this can bring deleted accounts back, so don't set it too low |
+| `scanRepeatCooldownSeconds` | `1.5` | Ignore the same QR code for this long after scanning it |
+
+### `defaults` — settings for new installs
+
+Used for new installs and after **Erase all data**. Existing users keep their own choices.
+
+| Key | Values |
+| --- | --- |
+| `theme` | `"system"`, `"light"` or `"dark"` |
+| `font` | `"system"` or a font ID from `src/js/ui/appearance.js` |
+| `sort` | `"manual"` (order added) or `"az"` |
+| `haptics` | `true` / `false` |
+| `hideCodes` | `true` / `false` — show dots until a code is tapped |
+| `hideCodesWhenLeaving` | `true` / `false` |
+| `blockScreenshots` | `true` / `false` |
+
+Biometric unlock always starts off, because it must be confirmed with a fingerprint before it can be turned on.
+
+### `features` — turn parts of the app on or off
+
+Set to `false` to remove a feature completely, including its buttons in the menu and Settings.
+
+| Key | What turns off |
+| --- | --- |
+| `sync` | Keykeep accounts and syncing (the Account section disappears) |
+| `biometricUnlock` | Biometric unlock and the lock screen |
+| `blockScreenshots` | Screenshot blocking (screenshots are always allowed) |
+| `import` | Import codes (menu, Settings and the empty-screen button). Adding accounts with + still works |
+| `export` | Export codes |
+| `appIcons` | The app icon picker; the classic icon is always used |
+
+### Interface icons
+
+All interface icons come from [Font Awesome Free](https://fontawesome.com/search?ic=free) (Solid style). To change one, edit **`design/ui-icons.json`**: the left side is the name the app uses, the right side is the Font Awesome icon name (as shown on fontawesome.com). Use `"regular:star"` or `"brands:github"` to take one icon from another free style. Then run `npm run ui-icons`. An unknown name stops the script with a list of what's wrong.
 
 ## Privacy
 

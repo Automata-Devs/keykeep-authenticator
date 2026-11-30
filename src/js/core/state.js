@@ -1,19 +1,22 @@
 // App state, shared UI state and storage (encrypted on Android).
+import { APP, CONFIG } from "./config.js";
 import { toast } from "./dom.js";
 import { P } from "./platform.js";
 import { copy } from "../ui/list.js";
 
 export const STORE = "keykeep-v3";
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = APP.version; // set in data/app.config.json
 export const demo = {
   groups: [],
   accounts: []
 };
 
+// Settings for a new install (and after "Erase all data"); see "defaults" in data/app.config.json.
+const d = CONFIG.defaults;
 export const DEFAULTS = {
-  accounts: [], groups: [], hidden: false, sort: "manual", collapsed: [],
-  autoHideOnBackground: true, screenshotProtection: true, theme: "system", haptics: true,
-  font: "system", biometric: false, tombstones: {}
+  accounts: [], groups: [], hidden: d.hideCodes, sort: d.sort, collapsed: [],
+  autoHideOnBackground: d.hideCodesWhenLeaving, screenshotProtection: d.blockScreenshots, theme: d.theme, haptics: d.haptics,
+  font: d.font, biometric: false, tombstones: {}
 };
 export const S = structuredClone(DEFAULTS);
 

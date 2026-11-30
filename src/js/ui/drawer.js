@@ -1,4 +1,5 @@
 // The side menu.
+import { FEATURES } from "../core/config.js";
 import { $, drawer } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { S, save } from "../core/state.js";
@@ -13,8 +14,8 @@ export function openDrawer() {
     <ul class="menu">
       <li><button data-m="categories">${icon("grid")}<span>Categories<small>Create, rename, delete and reorder</small></span></button></li>
       <li><button data-m="fold">${icon("fold")}<span>${S.collapsed.length ? "Expand all" : "Collapse all"}<small>Fold sections for a quick overview</small></span></button></li>
-      <li><button data-m="import">${icon("upload")}<span>Import codes<small>Google Authenticator, files or links</small></span></button></li>
-      <li><button data-m="export">${icon("download")}<span>Export codes<small>Backup file or links for other apps</small></span></button></li>
+      ${FEATURES.import ? `<li><button data-m="import">${icon("upload")}<span>Import codes<small>Google Authenticator, files or links</small></span></button></li>` : ""}
+      ${FEATURES.export ? `<li><button data-m="export">${icon("download")}<span>Export codes<small>Backup file or links for other apps</small></span></button></li>` : ""}
     </ul>
     <ul class="menu drawer-bottom">
       <li><button data-m="settings">${icon("settings")}<span>Settings<small>Security, appearance and data</small></span></button></li>

@@ -6,6 +6,7 @@
 //   an extra icon (Holo, Chrome, …)
 // Seasonal icons themselves can't be picked by hand: icons with a "months" list in
 // data/app-icons.json (edited only by the developer) are shown during those months.
+import { FEATURES } from "../core/config.js";
 import { esc, haptic, toast } from "../core/dom.js";
 import { P } from "../core/platform.js";
 import { S, save } from "../core/state.js";
@@ -34,7 +35,7 @@ export function iconChoiceName() {
 
 export async function loadAppIcons() {
   try { APP_ICONS = await (await fetch("data/app-icons.json")).json(); } catch (error) { console.warn("Could not load app icons.", error); }
-  // Until 1.4.5 "default" meant "follow the seasons", so existing choices move to SEASONAL once.
+  // Until 0.4.5 "default" meant "follow the seasons", so existing choices move to SEASONAL once.
   if (!S.iconChoiceVersion) {
     if (!S.appIcon || S.appIcon === "default" || isSeasonal(APP_ICONS.find(ic => ic.id === S.appIcon))) S.appIcon = SEASONAL;
     S.iconChoiceVersion = 2;
@@ -42,6 +43,8 @@ export async function loadAppIcons() {
   }
   const valid = S.appIcon === SEASONAL || selectableIcons().some(ic => ic.id === S.appIcon);
   currentIcon = valid ? S.appIcon : SEASONAL;
+  // features.appIcons off: always show the classic icon (the user's choice is kept for when it's back on).
+  if (!FEATURES.appIcons) currentIcon = "default";
   await applySeasonalIcon();
 }
 

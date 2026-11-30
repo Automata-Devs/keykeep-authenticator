@@ -1,4 +1,5 @@
 // The account list: filtering, cards, sections, live codes and copying.
+import { FEATURES } from "../core/config.js";
 import { $, esc, haptic, hue, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
@@ -65,8 +66,8 @@ export function render(enter = false) {
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   empty.innerHTML = !S.accounts.length
-    ? `<img class="empty-logo" src="assets/icon.svg" alt="" /><strong>All your codes, one place</strong>Google, Microsoft, GitHub and every other 2FA code in one app.<br>Tap + to scan a QR code, or import from another authenticator.
-       <button class="btn empty-import" type="button" data-empty-import>${icon("upload")}Import codes</button>`
+    ? `<img class="empty-logo" src="assets/icon.svg" alt="" /><strong>All your codes, one place</strong>Google, Microsoft, GitHub and every other 2FA code in one app.<br>Tap + to scan a QR code${FEATURES.import ? ", or import from another authenticator" : ""}.
+       ${FEATURES.import ? `<button class="btn empty-import" type="button" data-empty-import>${icon("upload")}Import codes</button>` : ""}`
     : ui.query ? "<strong>Nothing found</strong>Try a different search."
     : "<strong>This category is empty</strong>Move accounts here from their ⋮ menu.";
   empty.querySelector("[data-empty-import]")?.addEventListener("click", importSheet);

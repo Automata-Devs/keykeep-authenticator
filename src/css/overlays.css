@@ -8,7 +8,7 @@
 }
 .fab { transition: transform .2s var(--ease); }
 .fab:active { transform: scale(.94); }
-.fab .i svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.fab .i svg { width: 26px; height: 26px; }
 
 
 /* Sheet */
@@ -96,7 +96,7 @@
 .select-list button > span:first-child { flex: 1; }
 .select-list small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
 .select-list .i { opacity: 0; color: var(--accent); }
-.select-list .i svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.select-list .i svg { width: 18px; height: 18px; }
 .select-list [aria-selected="true"] { font-weight: 700; }
 .select-list [aria-selected="true"] .i { opacity: 1; }
 

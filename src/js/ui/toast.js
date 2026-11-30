@@ -1,9 +1,10 @@
 // In-app notifications: a themed card that slides down from the top of the screen.
 // Shown in the browser's top layer (popover) so it stays visible above sheets and the menu,
 // and kept away from the bottom of the screen where Android/Samsung show their own pop-ups.
+import { TIMINGS } from "../core/config.js";
 import { icon } from "../core/icons.js";
 
-const DURATION = 2600;
+const DURATION = TIMINGS.toast;
 const ERROR = /^(couldn't|can't|cannot|invalid|no |nothing|that |this .* (isn't|is encrypted|is password))|failed|unavailable|didn't go through|wrong|too short|invalid/i;
 const SUCCESS = /copied|added|imported|saved|changed|moved|exported|restored|created|deleted|erased|renamed|welcome|signed in|synced|updated/i;
 

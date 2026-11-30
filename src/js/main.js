@@ -1,10 +1,11 @@
 // Entry point: wires up events and starts the app.
+import { TIMINGS } from "./core/config.js";
 import { $, drawer, haptic, page, sheet } from "./core/dom.js";
 import { icon } from "./core/icons.js";
 import { P, isNative } from "./core/platform.js";
 import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from "./core/state.js";
 import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
-import { applyScreenshotProtection, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
+import { applyScreenshotProtection, biometricActive, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
 import { loadAppIcons } from "./pages/app-icons.js";
 import { closePage, initPages, refreshPage } from "./pages/router.js";
@@ -21,7 +22,7 @@ export async function init() {
   if (!FONTS[S.font]) S.font = "system";
   applyAppearance();
   loadAppIcons();
-  if (S.biometric && P.BiometricAuthNative) showLock();
+  if (biometricActive()) showLock();
   render(true);
   applyScreenshotProtection();
   setInterval(tick, 1000);
@@ -51,7 +52,7 @@ export function initEvents() {
     const a = byId(li.dataset.id);
     if (e.target.closest("[data-more]")) return actionSheet(a);
     if (ui.awayMasked && !S.hidden) { ui.awayMasked = false; tick(); return; } // codes were hidden because you left the app
-    if (S.hidden && !revealed.has(a.id)) { revealed.add(a.id); tick(); setTimeout(() => { revealed.delete(a.id); tick(); }, 15000); return; }
+    if (S.hidden && !revealed.has(a.id)) { revealed.add(a.id); tick(); setTimeout(() => { revealed.delete(a.id); tick(); }, TIMINGS.revealCodeFor); return; }
     copy(a);
   });
   $("#list").addEventListener("contextmenu", e => {

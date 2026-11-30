@@ -1,4 +1,5 @@
 // Screenshot blocking, biometric lock and hiding codes when leaving the app.
+import { APP, FEATURES, TIMINGS } from "../core/config.js";
 import { $, sheet, toast } from "../core/dom.js";
 import { P } from "../core/platform.js";
 import { S, revealed, ui } from "../core/state.js";
@@ -12,7 +13,7 @@ export async function setScreenshotProtection(on) {
   await P.PrivacyScreen.setEnabled({ enabled: on });
 }
 export async function applyScreenshotProtection() {
-  try { await setScreenshotProtection(S.screenshotProtection !== false); }
+  try { await setScreenshotProtection(FEATURES.blockScreenshots && S.screenshotProtection !== false); }
   catch (error) { console.error("Could not apply Android screenshot protection.", error); }
 }
 
@@ -26,7 +27,7 @@ export async function authenticate(reason) {
       return false;
     }
     ui.authenticating = true;
-    await B.internalAuthenticate({ reason, androidTitle: "Keykeep", allowDeviceCredential: true });
+    await B.internalAuthenticate({ reason, androidTitle: APP.name, allowDeviceCredential: true });
     return true;
   } catch (error) {
     if (!/cancel/i.test(error?.code || error?.message || "")) toast("Couldn't verify it's you");
@@ -36,7 +37,12 @@ export async function authenticate(reason) {
   }
 }
 
-export const LOCK_AFTER_MS = 10000;
+export const LOCK_AFTER_MS = TIMINGS.autoLockAfter;
+
+/** Biometric unlock is offered (feature on in the config, and the phone supports it). */
+export const biometricAvailable = () => FEATURES.biometricUnlock && !!P.BiometricAuthNative;
+/** Biometric unlock is offered and the user turned it on. */
+export const biometricActive = () => biometricAvailable() && !!S.biometric;
 
 export function showLock() {
   ui.locked = true;
@@ -44,7 +50,7 @@ export function showLock() {
   document.body.classList.add("is-locked");
 }
 export async function unlock() {
-  if (await authenticate("Unlock Keykeep")) {
+  if (await authenticate(`Unlock ${APP.name}`)) {
     ui.locked = false;
     $("#lock").classList.add("leaving");
     document.body.classList.remove("is-locked");
@@ -65,8 +71,8 @@ export function onLeave() {
   tick();
 }
 export function onReturn() {
-  // Re-lock after 10 s away (the fingerprint prompt, scanner and share sheet also pause the app briefly).
-  if (S.biometric && P.BiometricAuthNative && !ui.authenticating && !ui.locked && ui.backgroundedAt && Date.now() - ui.backgroundedAt > LOCK_AFTER_MS) {
+  // Re-lock after timings.autoLockAfterSeconds away (the fingerprint prompt, scanner and share sheet also pause the app briefly).
+  if (biometricActive() && !ui.authenticating && !ui.locked && ui.backgroundedAt && Date.now() - ui.backgroundedAt > LOCK_AFTER_MS) {
     showLock(); unlock();
   }
   ui.backgroundedAt = 0;

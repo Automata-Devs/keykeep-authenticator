@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, "..");
 const src = path.join(root, "src");
 const www = path.join(root, "www");
 
+// Copy name, id and version from src/data/app.config.json into package.json, Android, etc.
+require("./apply-config.cjs");
 // fonts.css is generated from the font folders.
 require("./build-fonts.cjs");
 

@@ -1,9 +1,10 @@
 // Settings page.
+import { APP, FEATURES } from "../core/config.js";
 import { $, esc, haptic, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
 import { APP_VERSION, DEFAULTS, S, eraseStorage, revealed, save, secure, ui } from "../core/state.js";
-import { authenticate, maskCodes, setScreenshotProtection } from "../features/security.js";
+import { applyScreenshotProtection, authenticate, biometricAvailable, maskCodes, setScreenshotProtection } from "../features/security.js";
 import { exportSheet, importSheet } from "../features/transfer.js";
 import { iconChoiceName } from "./app-icons.js";
 import { accountRowHtml } from "./account.js";
@@ -14,17 +15,19 @@ import { confirmSheet, enhanceSelects, selectField } from "../ui/dialogs.js";
 import { copy, render } from "../ui/list.js";
 
 export function settingsPage(root) {
-  const bio = !!P.BiometricAuthNative;
+  const bio = biometricAvailable();
+  // Rows for features turned off in data/app.config.json are left out.
+  const show = (on, html) => on ? html : "";
   root.innerHTML = `
-    <h3 class="settings-label">Account</h3>
-    <div class="settings-group">${accountRowHtml()}</div>
+    ${show(FEATURES.sync, `<h3 class="settings-label">Account</h3>
+    <div class="settings-group">${accountRowHtml()}</div>`)}
 
     <h3 class="settings-label">Security</h3>
     <div class="settings-group">
-      ${toggleRow("biometric", "Biometric unlock", bio ? "Unlock Keykeep with your fingerprint, face or screen lock." : "Available in the Android app.", { disabled: !bio })}
+      ${show(FEATURES.biometricUnlock, toggleRow("biometric", "Biometric unlock", bio ? `Unlock ${esc(APP.name)} with your fingerprint, face or screen lock.` : "Available in the Android app.", { disabled: !bio }))}
       ${toggleRow("hidden", "Hide codes", "Show dots until you tap a code.")}
       ${toggleRow("autoHideOnBackground", "Hide codes when you leave", "Codes are hidden again when you switch apps.")}
-      ${toggleRow("screenshotProtection", "Block screenshots", P.PrivacyScreen ? "Hide Keykeep in screenshots and the app switcher." : "Available in the Android app.", { disabled: !P.PrivacyScreen })}
+      ${show(FEATURES.blockScreenshots, toggleRow("screenshotProtection", "Block screenshots", P.PrivacyScreen ? `Hide ${esc(APP.name)} in screenshots and the app switcher.` : "Available in the Android app.", { disabled: !P.PrivacyScreen }))}
       <div class="setting-row info-row">${icon("lock")}<span><strong>${secure() ? "Keys are encrypted" : "Encryption"}</strong>
         <small>${secure() ? "Stored with AES-256, using a key kept in your phone's secure hardware (Android Keystore)." : "In the Android app your keys are encrypted on the device. This browser preview stores them unencrypted."}</small></span></div>
     </div>
@@ -34,7 +37,7 @@ export function settingsPage(root) {
       <div class="setting-row stacked"><span><strong>Theme</strong></span>${segmented("theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]])}</div>
       <div class="setting-row stacked"><span><strong>Font</strong></span>
         ${selectField("font", Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label, note: f.note })), S.font)}</div>
-      ${linkRow("icons", "grid", "App icon", iconChoiceName())}
+      ${show(FEATURES.appIcons, linkRow("icons", "grid", "App icon", iconChoiceName()))}
       ${toggleRow("haptics", "Haptic feedback", "Vibrate lightly when you copy or tap.")}
     </div>
 
@@ -46,13 +49,13 @@ export function settingsPage(root) {
 
     <h3 class="settings-label">Data</h3>
     <div class="settings-group">
-      ${linkRow("import", "upload", "Import codes", "Google Authenticator, Aegis, files or links")}
-      ${linkRow("export", "download", "Export codes", "Backup file or links for other apps")}
+      ${show(FEATURES.import, linkRow("import", "upload", "Import codes", "Google Authenticator, Aegis, files or links"))}
+      ${show(FEATURES.export, linkRow("export", "download", "Export codes", "Backup file or links for other apps"))}
       ${linkRow("erase", "trash", "Erase all data", "", "danger")}
     </div>
 
     <div class="settings-group">${linkRow("about", "shield", "Privacy &amp; legal")}</div>
-    <p class="version">Keykeep ${esc(APP_VERSION)}</p>`;
+    <p class="version">${esc(APP.name)} ${esc(APP_VERSION)}</p>`;
 
   enhanceSelects(root, (key, value) => { S[key] = value; save(); applyAppearance(); });
   root.querySelectorAll("[data-seg]").forEach(b => b.addEventListener("click", () => {
@@ -91,7 +94,7 @@ export function settingsPage(root) {
         Object.assign(S, structuredClone(DEFAULTS));
         resetTracking();
         ui.filter = "all"; ui.query = ""; $("#search").value = "";
-        applyAppearance(); setScreenshotProtection(S.screenshotProtection).catch(() => {});
+        applyAppearance(); applyScreenshotProtection();
         render(true); refreshPage(); toast("All data erased");
       }, "Erase");
   }));

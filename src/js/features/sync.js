@@ -4,13 +4,14 @@
 // How: the vault is encrypted on the device with a key derived from the account password
 // (Google users choose a separate sync password), and stored as ciphertext in vaults/{uid}.
 // Firebase is only loaded when src/data/firebase.config.json is filled in.
+import { FEATURES, TIMINGS } from "../core/config.js";
 import { decryptJson, deriveKey, encryptJson, exportKey, importKey, randomB64, ITERATIONS } from "../core/crypto.js";
 import { P } from "../core/platform.js";
 import { S, save, saveHooks, secure } from "../core/state.js";
 
 const KEY_STORE = "keykeep.syncKey";
-const TOMBSTONE_TTL = 1000 * 60 * 60 * 24 * 120; // forget deletions after 120 days
-const UPLOAD_DELAY = 1500;
+const TOMBSTONE_TTL = TIMINGS.forgetDeletionsAfter; // timings.forgetDeletionsAfterDays in app.config.json
+const UPLOAD_DELAY = TIMINGS.syncUploadDelay;
 
 /** Public sync status, read by the account page and settings. */
 export const account = {
@@ -39,6 +40,7 @@ export async function initSync({ onChange } = {}) {
   takeSnapshot();
   saveHooks.push(trackChanges);
 
+  if (!FEATURES.sync) { account.ready = true; return; } // turned off in app.config.json
   try { config = await (await fetch("data/firebase.config.json")).json(); } catch { config = null; }
   if (!config?.apiKey || !config?.projectId) { account.ready = true; return; } // accounts not set up in this build
   account.configured = true;

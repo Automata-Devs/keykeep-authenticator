@@ -1,4 +1,5 @@
 // QR code scanning (Android scanner or the browser camera).
+import { TIMINGS } from "../core/config.js";
 import { $, esc, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
@@ -31,7 +32,7 @@ export async function startScan(root) {
     try {
       const hits = await detector.detect(video);
       const hit = hits.find(barcode => barcode.rawValue?.startsWith("otpauth"));
-      if (hit && (hit.rawValue !== lastScannedRaw || Date.now() - lastScanAt > 1500)) {
+      if (hit && (hit.rawValue !== lastScannedRaw || Date.now() - lastScanAt > TIMINGS.scanRepeatCooldown)) {
         lastScannedRaw = hit.rawValue;
         lastScanAt = Date.now();
         if (handleScanned(hit.rawValue, root) !== "pending") stopScan();

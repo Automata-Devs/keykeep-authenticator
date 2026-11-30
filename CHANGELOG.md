@@ -1,51 +1,57 @@
 # Changelog
 
-## 1.5.0
+## 0.5.2
+
+- **New version numbers:** Keykeep is still in development, so versions now start with 0 (1.5.1 became 0.5.1, and so on). Updates install normally over earlier versions.
+- **New icons:** every icon in the app now comes from Font Awesome.
+- **One config file:** the app name, version, timings, default settings and features are set in src/data/app.config.json. See "Configuration" in the README.
+
+## 0.5.0
 
 - **Keykeep accounts:** create an account (email + password, or Google) to sync your codes and categories between devices. Everything is end-to-end encrypted on the phone with your password before upload (AES-256-GCM, PBKDF2 key), so the server can't read it. Includes sign out, password reset and delete account. Requires a Firebase project; see docs/FIREBASE-SETUP.md.
 - **App icon:** choose between **Seasonal** (changes with the seasons) and **Classic** (the orange icon all year), next to the extra icons.
 - **Notifications** are redesigned: a themed card that slides down from the top, follows light and dark mode, stays visible above open sheets and no longer collides with Android/Samsung pop-ups at the bottom. Tap or swipe up to dismiss.
 
-## 1.4.5
+## 0.4.5
 
 - Fix the fingerprint prompt showing its message twice.
 - Fix a console error when a deleted account's card animates out.
 - Reorganise the project: the app now lives in src/ as small JavaScript modules (core, ui, pages, features) and component stylesheets; build scripts are in tools/ and source artwork in design/. See "Project structure" in the README.
 
-## 1.4.4
+## 0.4.4
 
 - Make the shield on the default Keykeep app icon as big as on the seasonal and other app icons.
 
-## 1.4.3
+## 0.4.3
 
 - The Keykeep icon now changes with the seasons automatically: Winter (December–February), Spring (March–May) and Autumn (September–November); the classic icon the rest of the year.
 - Seasonal icons can no longer be picked by hand. The schedule is set in app-icons.json ("months").
 - Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold can still be chosen, and stay as chosen all year.
 
-## 1.4.1
+## 0.4.1
 
 - Remove Keykeep Plus. Keykeep is completely free again: no limits on codes or categories, and all 12 app icons are available to everyone.
 - Remove the RevenueCat billing plugins.
 
-## 1.3.2
+## 0.3.2
 
 - Six more fonts in Settings → Appearance → Font: Manrope, DM Sans, Plus Jakarta Sans, Outfit, Nunito and IBM Plex Sans (all SIL Open Font License).
 - Fonts are now stored one folder per family in fonts/, and fonts/fonts.css is generated from those folders (npm run fonts).
 
-## 1.3.1
+## 0.3.1
 
 - Fix Google Authenticator transfer QR codes failing to import (about half of them were rejected because of how their batch number is stored).
 - Fix the scanner reopening over and over during multi-part transfers. Keykeep now waits for you to tap Scan next, and tells you if you scanned the same QR code twice.
 - Remove the "Import from an app" guides. Android doesn't let one app read another app's codes, so the feature couldn't import codes directly. Importing by QR code, file or pasted links is unchanged, including 2FAS, Bitwarden and andOTP export files.
 
-## 1.3.0
+## 0.3.0
 
 - 12 illustrated app icons in Settings → Appearance → App icon, each with a glossy 3D shield: the classic Keykeep icon; seasonal scenes for Spring (blossoms), Summer (sun rays), Autumn (falling leaves) and Winter (snowflakes); and Holo, Chrome, Aurora, Midnight, Ocean, Sunset and Rose Gold.
 - New "Import from an app" flow with step-by-step guides for Google Authenticator, Aegis, 2FAS, Bitwarden Authenticator, Ente Auth, andOTP, Microsoft Authenticator and Authy. Keykeep can open the source app for you, then scan or pick its export in one tap.
 - Import 2FAS (.2fas), Bitwarden Authenticator and andOTP exports.
 - The menu button now sits inside the search bar.
 
-## 1.2.0
+## 0.2.0
 
 - Encrypt all account data on Android with an AES key kept in the Android Keystore; migrate existing unencrypted data automatically.
 - Add optional biometric unlock (fingerprint, face or screen lock), re-locking after 10 seconds in the background.
@@ -58,7 +64,7 @@
 - Custom dropdowns that match the app's style.
 - Font choice: System default (new default), Inter or Geist.
 
-## 1.1.0
+## 0.1.0
 
 - Import all QR parts in a Google Authenticator multi-QR transfer; indicate incomplete batches and collect the remaining parts during scanning.
 - Preserve URL-safe and standard Base64 transfer data, including `+` padding/characters.
