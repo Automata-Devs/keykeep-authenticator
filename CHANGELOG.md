@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2.2
+
+- **Rounded timer bars:** the countdown keeps rounded ends as it shrinks.
+- **Update notifications:** Keykeep can send an Android notification when its update check finds a newer version (with notification permission).
+
 ## 0.6.2.1
 
 - **Nicer timer bar:** the countdown bar under each code is now a rounded bar on a subtle track, set slightly inside the card.
@@ -100,7 +105,7 @@
 - Custom dropdowns that match the app's style.
 - Font choice: System default (new default), Inter or Geist.
 
-## 0.1.0
+## 0.1.1
 
 - Import all QR parts in a Google Authenticator multi-QR transfer; indicate incomplete batches and collect the remaining parts during scanning.
 - Preserve URL-safe and standard Base64 transfer data, including `+` padding/characters.
