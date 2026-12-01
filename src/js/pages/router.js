@@ -37,9 +37,10 @@ export function closePage() {
 export function refreshPage() {
   if (!ui.currentPage) return;
   page.querySelector(".page-title").textContent = t(PAGE_TITLES[ui.currentPage]); // also after a language change
+  // Pages render into an inner wrapper, so their content can stretch on overscroll (ui/overscroll.js).
   const body = page.querySelector(".page-body");
-  body.innerHTML = "";
-  PAGES[ui.currentPage](body);
+  body.innerHTML = '<div class="page-inner"></div>';
+  PAGES[ui.currentPage](body.firstElementChild);
 }
 
 export const toggleRow = (key, title, note, { disabled = false } = {}) =>

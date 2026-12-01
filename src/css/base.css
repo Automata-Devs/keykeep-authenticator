@@ -54,7 +54,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* also for elements whose class sets a display, like .btn */
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { min-height: 100dvh; overscroll-behavior-y: none; }
+html, body { overscroll-behavior: none; }
+body { min-height: 100dvh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
 .i { display: inline-grid; place-items: center; }

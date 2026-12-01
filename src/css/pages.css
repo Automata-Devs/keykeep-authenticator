@@ -111,3 +111,8 @@
 .legal-doc li { margin: 4px 0; }
 .legal-doc a { color: var(--accent); }
 .legal-doc code { font-size: 12px; }
+
+/* Overscroll stretch (ui/overscroll.js): only the content of a scrolling area stretches */
+.page-body { overscroll-behavior: contain; }
+.page-inner, #sheetBody { transform: scaleY(var(--stretch, 1)); transition: transform .35s var(--ease); }
+.page-inner.stretching, #sheetBody.stretching { transition: none; }

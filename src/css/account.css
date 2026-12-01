@@ -24,4 +24,4 @@
 .center { text-align: center; }
 .btn.danger-fill { background: var(--warn); color: #fff; }
 .account-row > .i:first-child { background: var(--accent-soft) !important; color: var(--accent); }
-.page-body > .btn.wide { margin-top: 12px; }
+.page-inner > .btn.wide { margin-top: 12px; }

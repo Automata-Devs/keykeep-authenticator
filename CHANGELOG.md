@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1.1
+
+- **Smoother scrolling:** the stretch effect at the end of a list now only stretches the part that scrolls (your codes, a settings page or a sheet), instead of the whole screen including the search bar.
+
 ## 0.6.1
 
 - **Pull to refresh:** drag the account list down and let go to refresh your codes, sync (when signed in) and check for updates.

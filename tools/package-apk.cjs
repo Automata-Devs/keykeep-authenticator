@@ -5,7 +5,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 // The version comes from src/data/app.config.json (copied into build.gradle by tools/apply-config.cjs).
 const version = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "app.config.json"), "utf8")).app?.version;
-if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version || "")) {
+if (!/^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?$/.test(version || "")) {
   throw new Error(`Expected a semantic app version in src/data/app.config.json, received "${version}".`);
 }
 const androidBuild = fs.readFileSync(path.join(root, "android", "app", "build.gradle"), "utf8");

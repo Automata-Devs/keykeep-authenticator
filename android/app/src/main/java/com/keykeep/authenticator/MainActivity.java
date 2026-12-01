@@ -1,6 +1,7 @@
 package com.keykeep.authenticator;
 
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
@@ -12,5 +13,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
+        // No stretch/glow for the whole screen; the scrolling areas get their own (ui/overscroll.js).
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
+        }
     }
 }

@@ -12,6 +12,7 @@ import { t } from "./core/i18n.js";
 import { FEATURES } from "./core/config.js";
 import { takeManualUpdateCheck } from "./core/ratelimit.js";
 import { initPullToRefresh } from "./ui/pull.js";
+import { initOverscroll } from "./ui/overscroll.js";
 import { loadAppIcons } from "./pages/app-icons.js";
 import { closePage, initPages, openPage, refreshPage } from "./pages/router.js";
 import { account, initSync, onAccountChange, syncNow } from "./features/sync.js";
@@ -124,6 +125,7 @@ initSecurity();
 initTransfer();
 initEvents();
 initPullToRefresh(refresh);
+initOverscroll({ skipList: () => ui.locked || !!ui.currentPage || sheet.open || drawer.open || modalOpen() });
 init();
 
 if (!isNative && "serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

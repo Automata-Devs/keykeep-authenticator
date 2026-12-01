@@ -20,9 +20,11 @@ if (/[<>&"]/.test(name)) fail('"app.name" can\'t contain < > & or "');
 if (typeof id !== "string" || !/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(id)) {
   fail('"app.id" must look like com.company.app (letters, digits, underscores, at least one dot)');
 }
-if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-  fail('"app.version" must look like 1.2.3');
+if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+  fail('"app.version" must look like 1.2.3 (or 1.2.3.4 for a small fix release)');
 }
+// npm only accepts three-part versions: a fourth part (0.6.1.1) is written as build metadata (0.6.1+1).
+const npmVersion = version.replace(/^(\d+\.\d+\.\d+)\.(\d+)/, "$1+$2");
 if (!Number.isSafeInteger(versionCode) || versionCode < 1 || versionCode > 2100000000) {
   fail('"app.versionCode" must be a whole number of at least 1 (raise it by 1 for every release)');
 }
@@ -50,10 +52,10 @@ const editJson = (relative, edit) => update(relative, text => {
   return JSON.stringify(data) === before ? text : JSON.stringify(data, null, 2) + "\n";
 });
 
-editJson("package.json", data => { data.version = version; });
+editJson("package.json", data => { data.version = npmVersion; });
 editJson("package-lock.json", data => {
-  data.version = version;
-  if (data.packages?.[""]) data.packages[""].version = version;
+  data.version = npmVersion;
+  if (data.packages?.[""]) data.packages[""].version = npmVersion;
 });
 editJson("capacitor.config.json", data => { data.appId = id; data.appName = name; });
 

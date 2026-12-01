@@ -107,7 +107,7 @@ Everything below lives in **`src/data/app.config.json`**. Change a value, then r
 | --- | --- |
 | `name` | App name on the home screen, in the fingerprint prompt and in Settings |
 | `id` | Android application ID. **Changing it installs as a separate app** (existing users won't get it as an update), and Google sign-in needs the new ID registered in Firebase |
-| `version` | Version shown to users, e.g. `0.5.2`. Also names the APK file |
+| `version` | Version shown to users, e.g. `0.6.1`, or `0.6.1.1` for a small fix release (in `package.json` that becomes `0.6.1+1`, because npm only allows three parts). Also names the APK file |
 | `versionCode` | Whole number Android uses to recognise updates. **Raise it by 1 for every release** |
 
 These are copied into `package.json`, `package-lock.json`, `capacitor.config.json`, `android/app/build.gradle`, `strings.xml`, `index.html` and `manifest.webmanifest` automatically. Don't edit them there.
