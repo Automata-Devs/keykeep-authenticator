@@ -7,7 +7,8 @@ import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
 import { takeManualUpdateCheck, waitText } from "../core/ratelimit.js";
-import { closeSheet, openSheet } from "../ui/dialogs.js";
+import { ui } from "../core/state.js";
+import { openModal } from "../ui/modal.js";
 
 const T = (key, vars) => esc(t(key, vars));
 const CHECKED_AT = "keykeep.updateCheckedAt";
@@ -67,7 +68,7 @@ export async function autoCheckForUpdate() {
     const found = await checkForUpdate();
     if (found && localStorage.getItem(NOTIFIED) !== found.version) {
       localStorage.setItem(NOTIFIED, found.version);
-      toast(t("update.availableToast", { version: found.version }), "info");
+      showUpdateModal(found);
     }
   } catch (error) { console.warn("Update check failed.", error); }
 }
@@ -90,35 +91,65 @@ function notesHtml(markdown) {
   return html + (inList ? "</ul>" : "");
 }
 
-/* ---------- the "Check for updates" sheet ---------- */
+/* ---------- update modals ---------- */
+const installableInApp = release => !!P.AppUpdate && !!release?.url && !!release?.sha256;
+const sizeText = release => release.size ? ` · ${(release.size / 1048576).toFixed(1)} MB` : "";
+let pending = null; // found while the app was locked; shown after unlocking
+
+/** "Update available": what's new, with Later and Update. Update downloads and installs it right away. */
+export function showUpdateModal(release) {
+  if (ui.locked) { pending = release; return; }
+  openModal({
+    icon: "update", title: t("update.available"),
+    text: t("update.versionInfo", { version: release.version, current: APP.version }) + sizeText(release),
+    html: `<div class="update-notes">${notesHtml(release.notes) || `<p>${T("update.seeReleasePage")}</p>`}</div>`,
+    buttons: [
+      { label: t("update.later"), value: false },
+      { label: installableInApp(release) ? t("update.action") : t("update.openPage"), value: true, style: "primary" }
+    ]
+  }).done.then(go => { if (go) startUpdate(release); });
+}
+
+/** Called after unlocking (security.js): shows an update that was found while the app was locked. */
+export function showPendingUpdate() {
+  if (pending) { const release = pending; pending = null; showUpdateModal(release); }
+}
+
+/**
+ * One tap: downloads the new version and opens Android's installer, with the progress in a modal.
+ * Without the in-app installer (browser preview, or a release without a checksum) it opens the download page.
+ */
+export function startUpdate(release = update.available) {
+  if (!release) return updateSheet();
+  if (!installableInApp(release)) { window.open(release.page, "_blank"); return; }
+  openModal({
+    icon: "update", title: t("update.updating", { version: release.version }),
+    html: `<p class="update-progress center" data-progress>${T("update.downloading")}</p>`,
+    buttons: [
+      { label: t("common.close"), value: null },
+      { label: t("update.now"), style: "primary", data: "update", hidden: true, onClick: m => { install(release, m.el); return false; } }
+    ],
+    onOpen: el => install(release, el)
+  });
+}
+
+/* ---------- "Check for updates" (menu and Settings) ---------- */
 export async function updateSheet() {
   const wait = takeManualUpdateCheck();
   if (wait) { toast(t("update.waitBeforeCheck", { wait: waitText(wait) })); return; }
-  openSheet(`<h2>${T("update.check")}</h2><p class="sub">${T("update.checking")}</p>`);
+  openModal({ icon: "update", title: t("update.check"), text: t("update.checking"), buttons: [{ label: t("common.close"), value: null }] });
   let found;
   try { found = await checkForUpdate(); }
   catch (error) {
     console.warn("Update check failed.", error);
-    openSheet(`<h2>${T("update.check")}</h2><p class="sub">${T("update.offline")}</p>
-      <div class="btns"><button class="btn" data-close>${T("common.close")}</button></div>`, root => root.querySelector("[data-close]").onclick = closeSheet);
+    openModal({ icon: "alert", tone: "danger", title: t("update.check"), text: t("update.offline") });
     return;
   }
   if (!found) {
-    openSheet(`<div class="update-hero">${icon("check")}<h2>${T("update.upToDate")}</h2><p class="sub">${T("update.latest", { version: APP.version })}</p></div>
-      <div class="btns"><button class="btn primary" data-close>${T("common.ok")}</button></div>`, root => root.querySelector("[data-close]").onclick = closeSheet);
+    openModal({ icon: "check", title: t("update.upToDate"), text: t("update.latest", { version: APP.version }) });
     return;
   }
-  const inApp = !!P.AppUpdate && !!found.url && !!found.sha256;
-  const sizeMb = found.size ? ` · ${(found.size / 1048576).toFixed(1)} MB` : "";
-  openSheet(`<h2>${T("update.available")}</h2>
-    <p class="sub">${T("update.versionInfo", { version: found.version, current: APP.version })}${sizeMb}</p>
-    <div class="update-notes">${notesHtml(found.notes) || `<p>${T("update.seeReleasePage")}</p>`}</div>
-    <p class="update-progress" data-progress hidden></p>
-    <div class="btns"><button class="btn" data-later>${T("update.later")}</button>
-      <button class="btn primary" data-update>${inApp ? T("update.now") : T("update.openPage")}</button></div>`, root => {
-    root.querySelector("[data-later]").onclick = closeSheet;
-    root.querySelector("[data-update]").onclick = () => inApp ? install(found, root) : window.open(found.page, "_blank");
-  });
+  showUpdateModal(found);
 }
 
 async function install(release, root) {
@@ -127,10 +158,12 @@ async function install(release, root) {
   if (!allowed) {
     progress.hidden = false;
     progress.textContent = t("update.needsPermission");
+    button.hidden = false; // tap again after allowing it
     await P.AppUpdate.openInstallPermission();
     return;
   }
   button.disabled = true;
+  button.hidden = true;
   progress.hidden = false;
   progress.textContent = t("update.downloading");
   const handle = await P.AppUpdate.addListener("downloadProgress", ({ percent }) => {
@@ -144,6 +177,7 @@ async function install(release, root) {
       ? t("update.checksumMismatch")
       : t("update.downloadFailed");
     button.disabled = false;
+    button.hidden = false; // try again
   } finally {
     handle?.remove?.();
   }

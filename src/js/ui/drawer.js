@@ -5,7 +5,7 @@ import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { S, save } from "../core/state.js";
 import { exportSheet, importSheet } from "../features/transfer.js";
-import { update, updateSheet } from "../features/updates.js";
+import { startUpdate, update, updateSheet } from "../features/updates.js";
 import { openPage } from "../pages/router.js";
 import { closeDrawer, resetDrag } from "./dialogs.js";
 import { render } from "./list.js";
@@ -39,7 +39,7 @@ export function openDrawer() {
     if (m === "import") importSheet();
     if (m === "export") exportSheet();
     if (["categories", "settings", "about", "guide"].includes(m)) openPage(m);
-    if (m === "update") updateSheet();
+    if (m === "update") update.available ? startUpdate() : updateSheet();
   });
   resetDrag(drawer);
   drawer.classList.remove("closing");

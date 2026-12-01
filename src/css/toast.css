@@ -20,3 +20,10 @@
 .toast[data-type="success"] .i { background: color-mix(in srgb, #2fa36b 16%, transparent); color: #2fa36b; }
 .toast[data-type="error"] .i { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .toast[data-type="info"] .i { background: var(--accent-soft); color: var(--accent); }
+
+/* Optional action button (e.g. "Update") */
+.toast-action {
+  flex: none; margin-inline-start: 4px; padding: 7px 14px; border: 0; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer;
+}
+.toast-action:active { transform: scale(.96); }

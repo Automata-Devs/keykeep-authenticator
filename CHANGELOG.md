@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+- **Pull to refresh:** drag the account list down and let go to refresh your codes, sync (when signed in) and check for updates.
+- **One-tap updates:** when a new version is available, Keykeep shows it in a window with what's new; tap **Update** and it downloads and installs it right away.
+- **Clearer dialogs:** confirmations (delete, erase, sign out), errors and updates now open as a window in the middle of the screen. Small notices like "code copied" still appear briefly at the top.
+- **New installs start with the classic Keykeep icon**, and the shield on every app icon is a little smaller.
+- The **Import codes** button on the empty screen no longer looks disabled.
+- The Encryption note was removed from Settings.
+
 ## 0.6.0
 
 - **Lucide icons are back**, with new icons for categories (layers), expand/collapse all, import (download) and export.

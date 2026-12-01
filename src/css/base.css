@@ -52,6 +52,7 @@
 :root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* also for elements whose class sets a display, like .btn */
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { min-height: 100dvh; overscroll-behavior-y: none; }
 button, input, select, textarea { font: inherit; color: inherit; }

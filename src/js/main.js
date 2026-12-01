@@ -1,19 +1,24 @@
 // Entry point: wires up events and starts the app.
 import { TIMINGS } from "./core/config.js";
-import { $, drawer, haptic, page, sheet } from "./core/dom.js";
+import { $, drawer, haptic, page, sheet, toast } from "./core/dom.js";
 import { icon } from "./core/icons.js";
 import { P, isNative } from "./core/platform.js";
 import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from "./core/state.js";
 import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
 import { applyScreenshotProtection, biometricActive, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
-import { autoCheckForUpdate, onUpdateChange } from "./features/updates.js";
+import { autoCheckForUpdate, checkForUpdate, onUpdateChange, showUpdateModal } from "./features/updates.js";
+import { t } from "./core/i18n.js";
+import { FEATURES } from "./core/config.js";
+import { takeManualUpdateCheck } from "./core/ratelimit.js";
+import { initPullToRefresh } from "./ui/pull.js";
 import { loadAppIcons } from "./pages/app-icons.js";
 import { closePage, initPages, openPage, refreshPage } from "./pages/router.js";
-import { account, initSync, onAccountChange } from "./features/sync.js";
+import { account, initSync, onAccountChange, syncNow } from "./features/sync.js";
 import { FONTS, applyAppearance } from "./ui/appearance.js";
 import { closeDrawer, closeSheet, initDialogs } from "./ui/dialogs.js";
 import { openDrawer } from "./ui/drawer.js";
+import { closeModal, modalOpen } from "./ui/modal.js";
 import { animateBars, copy, render, tick } from "./ui/list.js";
 
 /* ---------- events ---------- */
@@ -83,6 +88,7 @@ export function initEvents() {
   // Android back button: close dialog → page → search/filter → leave app.
   P.App?.addListener("backButton", () => {
     if (ui.locked) return P.App.minimizeApp();
+    if (modalOpen()) return closeModal();
     if (sheet.open) return closeSheet();
     if (drawer.open) return closeDrawer();
     if (ui.currentPage) return closePage();
@@ -92,6 +98,24 @@ export function initEvents() {
   });
 }
 
+/* ---------- pull to refresh ---------- */
+// New codes, a sync (when signed in) and an update check (within limits.manualUpdateChecksPerMinute).
+// Silent, unless the sync fails or a new version turns up.
+async function refresh() {
+  render();
+  await tick();
+  if (account.user && !account.needsPassword) {
+    await syncNow();
+    if (account.error) toast(t("sync.couldntSync"), "error");
+  }
+  if (FEATURES.updates && !takeManualUpdateCheck()) {
+    try {
+      const found = await checkForUpdate();
+      if (found) showUpdateModal(found);
+    } catch (error) { console.warn("Update check failed.", error); }
+  }
+}
+
 // ---------- start ----------
 document.querySelectorAll("[data-icon]").forEach(el => (el.outerHTML = icon(el.dataset.icon)));
 initDialogs();
@@ -99,6 +123,7 @@ initPages();
 initSecurity();
 initTransfer();
 initEvents();
+initPullToRefresh(refresh);
 init();
 
 if (!isNative && "serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

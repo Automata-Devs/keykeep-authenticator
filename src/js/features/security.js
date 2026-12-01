@@ -8,7 +8,7 @@ import { S, revealed, ui } from "../core/state.js";
 import { applySeasonalIcon } from "../pages/app-icons.js";
 import { render, tick } from "../ui/list.js";
 import { account, syncNow } from "./sync.js";
-import { autoCheckForUpdate } from "./updates.js";
+import { autoCheckForUpdate, showPendingUpdate } from "./updates.js";
 
 /* ---------- security: screenshots + biometric lock ---------- */
 export async function setScreenshotProtection(on) {
@@ -65,6 +65,7 @@ export async function unlock() {
     $("#lock").classList.add("leaving");
     document.body.classList.remove("is-locked");
     render(true); // play the cards' entrance animation now that they're visible
+    showPendingUpdate();
     setTimeout(() => { $("#lock").hidden = true; $("#lock").classList.remove("leaving"); }, 300);
   }
 }

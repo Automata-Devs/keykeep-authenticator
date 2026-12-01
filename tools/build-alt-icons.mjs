@@ -16,8 +16,10 @@ const icons = JSON.parse(fs.readFileSync("src/data/app-icons.json", "utf8"));
 const RES = "android/app/src/main/res";
 const S = 1024;                       // artwork canvas (= the full 108dp adaptive layer)
 const VIS = Math.round(S * 72 / 108); // the part a launcher actually shows (72dp of 108dp)
-// Same canvas as icon.svg, scaled to the visible area, so the shield is exactly as big as on the default icon.
-const MARK = VIS;   // shield size on the full canvas
+// Same canvas as icon.svg, scaled to the visible area and then by SHIELD_SCALE, the same for every icon.
+// Lower it to make the shield smaller on the home screen (1 = the shield fills the whole visible area).
+const SHIELD_SCALE = 0.86;
+const MARK = Math.round(VIS * SHIELD_SCALE); // shield size on the full canvas
 const DPI = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 
 /* ---------- helpers ---------- */

@@ -4,6 +4,7 @@ import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { reduceMotion } from "../core/platform.js";
 import { stopScan } from "../features/scan.js";
+import { openModal } from "./modal.js";
 
 /* ---------- dialogs: bottom sheet + side drawer ---------- */
 export const CLOSE_MS = 300;
@@ -97,12 +98,17 @@ export function enhanceSelects(root, onChange) {
   });
 }
 
-export function confirmSheet(title, text, onYes, yesLabel = t("common.delete")) {
-  openSheet(`<h2>${esc(title)}</h2><p class="sub" style="margin-top:-8px">${esc(text)}</p>
-    <div class="btns"><button class="btn" data-no>${esc(t("common.cancel"))}</button><button class="btn primary" data-yes>${esc(yesLabel)}</button></div>`, root => {
-    root.querySelector("[data-no]").onclick = closeSheet;
-    root.querySelector("[data-yes]").onclick = () => { onYes(); closeSheet(); };
-  });
+/**
+ * "Delete GitHub?" — a centered modal with Cancel and a confirm button (red when danger is true).
+ * Closes an open bottom sheet first, so the question stands on its own.
+ */
+export async function confirmSheet(title, text, onYes, yesLabel = t("common.delete"), { danger = true } = {}) {
+  if (sheet.open) closeSheet();
+  const confirmed = await openModal({
+    icon: danger ? "alert" : "info", tone: danger ? "danger" : "accent", title, text,
+    buttons: [{ label: t("common.cancel"), value: false }, { label: yesLabel, value: true, style: danger ? "danger" : "primary" }]
+  }).done;
+  if (confirmed) onYes();
 }
 
 export function initDialogs() {

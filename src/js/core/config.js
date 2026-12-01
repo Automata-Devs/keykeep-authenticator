@@ -21,7 +21,8 @@ const FALLBACK = {
     hideCodes: false,
     hideCodesWhenLeaving: true,
     blockScreenshots: true,
-    language: "system"
+    language: "system",
+    appIcon: "default"
   },
   features: {
     sync: true,
@@ -30,7 +31,8 @@ const FALLBACK = {
     import: true,
     export: true,
     appIcons: true,
-    updates: true
+    updates: true,
+    pullToRefresh: true
   },
   limits: {
     newAccountsPerMinute: 20,

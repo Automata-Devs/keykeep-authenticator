@@ -137,6 +137,7 @@ Used for new installs and after **Erase all data**. Existing users keep their ow
 | `hideCodesWhenLeaving` | `true` / `false` |
 | `blockScreenshots` | `true` / `false` |
 | `language` | `"system"` (follow the phone) or a language code such as `"nl"` |
+| `appIcon` | `"default"` (the classic icon), `"seasonal"`, or an icon ID from `src/data/app-icons.json` |
 
 Biometric unlock always starts off, because it must be confirmed with a fingerprint before it can be turned on.
 
@@ -153,6 +154,7 @@ Set to `false` to remove a feature completely, including its buttons in the menu
 | `export` | Export codes |
 | `appIcons` | The app icon picker; the classic icon is always used |
 | `updates` | Check for updates (menu, Settings and the automatic check) |
+| `pullToRefresh` | Pull the list down to refresh (new codes, sync and an update check) |
 
 ### `limits` — rate limits
 

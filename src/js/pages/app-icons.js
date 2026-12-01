@@ -1,12 +1,12 @@
 // App icon picker and automatic seasonal icons.
 //
 // The user chooses one of:
-//   "seasonal" – the Keykeep icon that changes with the seasons (default)
-//   "default"  – the classic Keykeep icon, all year
+//   "default"  – the classic Keykeep icon, all year (the default; see defaults.appIcon in app.config.json)
+//   "seasonal" – the Keykeep icon that changes with the seasons
 //   an extra icon (Holo, Chrome, …)
 // Seasonal icons themselves can't be picked by hand: icons with a "months" list in
 // data/app-icons.json (edited only by the developer) are shown during those months.
-import { APP, FEATURES } from "../core/config.js";
+import { APP, CONFIG, FEATURES } from "../core/config.js";
 import { esc, haptic, toast } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { P } from "../core/platform.js";
@@ -15,7 +15,9 @@ import { refreshPage } from "./router.js";
 
 export const SEASONAL = "seasonal";
 export let APP_ICONS = [{ id: "default", name: "Keykeep", group: "Classic", colors: ["#ff5a36", "#ff5a36"] }];
-export let currentIcon = SEASONAL; // the user's choice (see above)
+// The icon for new installs: defaults.appIcon in data/app.config.json ("default", "seasonal" or an icon ID).
+const START_ICON = () => CONFIG.defaults.appIcon;
+export let currentIcon = "default"; // the user's choice (see above)
 export const isSeasonal = ic => Array.isArray(ic?.months);
 export const selectableIcons = () => APP_ICONS.filter(ic => !isSeasonal(ic));
 
@@ -36,14 +38,16 @@ export function iconChoiceName() {
 
 export async function loadAppIcons() {
   try { APP_ICONS = await (await fetch("data/app-icons.json")).json(); } catch (error) { console.warn("Could not load app icons.", error); }
-  // Until 0.4.5 "default" meant "follow the seasons", so existing choices move to SEASONAL once.
+  const isChoice = id => id === SEASONAL || selectableIcons().some(ic => ic.id === id);
   if (!S.iconChoiceVersion) {
-    if (!S.appIcon || S.appIcon === "default" || isSeasonal(APP_ICONS.find(ic => ic.id === S.appIcon))) S.appIcon = SEASONAL;
+    // A new install starts with the icon from the config (the classic icon unless changed there).
+    // Until 0.4.5 a saved "default" meant "follow the seasons", so those existing choices move to SEASONAL once.
+    if (!S.appIcon) S.appIcon = isChoice(START_ICON()) ? START_ICON() : "default";
+    else if (S.appIcon === "default" || isSeasonal(APP_ICONS.find(ic => ic.id === S.appIcon))) S.appIcon = SEASONAL;
     S.iconChoiceVersion = 2;
     save();
   }
-  const valid = S.appIcon === SEASONAL || selectableIcons().some(ic => ic.id === S.appIcon);
-  currentIcon = valid ? S.appIcon : SEASONAL;
+  currentIcon = isChoice(S.appIcon) ? S.appIcon : "default";
   // features.appIcons off: always show the classic icon (the user's choice is kept for when it's back on).
   if (!FEATURES.appIcons) currentIcon = "default";
   await applySeasonalIcon();

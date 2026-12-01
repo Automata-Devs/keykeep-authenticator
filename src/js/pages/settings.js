@@ -2,12 +2,11 @@
 import { APP, FEATURES } from "../core/config.js";
 import { $, esc, haptic, toast } from "../core/dom.js";
 import { LANGUAGES, languageChoice, setLanguage, systemLanguage, t } from "../core/i18n.js";
-import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
-import { APP_VERSION, DEFAULTS, S, eraseStorage, revealed, save, secure, ui } from "../core/state.js";
+import { APP_VERSION, DEFAULTS, S, eraseStorage, revealed, save, ui } from "../core/state.js";
 import { applyScreenshotProtection, authenticate, biometricAvailable, maskCodes, setScreenshotProtection } from "../features/security.js";
 import { exportSheet, importSheet } from "../features/transfer.js";
-import { update, updateSheet } from "../features/updates.js";
+import { startUpdate, update, updateSheet } from "../features/updates.js";
 import { currentIconTile, iconChoiceName } from "./app-icons.js";
 import { accountRowHtml } from "./account.js";
 import { account, resetTracking, signOut } from "../features/sync.js";
@@ -36,8 +35,6 @@ export function settingsPage(root) {
       ${toggleRow("hidden", T("settings.hideCodes"), T("settings.hideCodesNote"))}
       ${toggleRow("autoHideOnBackground", T("settings.hideOnLeave"), T("settings.hideOnLeaveNote"))}
       ${show(FEATURES.blockScreenshots, toggleRow("screenshotProtection", T("settings.screenshots"), P.PrivacyScreen ? T("settings.screenshotsNote") : T("common.androidOnly"), { disabled: !P.PrivacyScreen }))}
-      <div class="setting-row info-row">${icon("lock")}<span><strong>${secure() ? T("settings.encrypted") : T("settings.encryption")}</strong>
-        <small>${secure() ? T("settings.encryptedNote") : T("settings.encryptionPreview")}</small></span></div>
     </div>
 
     <h3 class="settings-label">${T("settings.appearance")}</h3>
@@ -102,7 +99,7 @@ export function settingsPage(root) {
   root.querySelectorAll("[data-action]").forEach(b => b.addEventListener("click", () => {
     const action = b.dataset.action;
     if (["account", "categories", "icons", "about", "guide"].includes(action)) openPage(action);
-    if (action === "update") updateSheet();
+    if (action === "update") update.available ? startUpdate() : updateSheet();
     if (action === "import") importSheet();
     if (action === "export") exportSheet();
     if (action === "erase") confirmSheet(t("settings.eraseTitle"), t("settings.eraseText"), async () => {

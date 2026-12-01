@@ -183,7 +183,7 @@ function signedInView(root) {
 function doSignOut() {
   confirmSheet(t("sync.signOutTitle"), t("sync.signOutText"), async () => {
     await signOut(); toast(t("sync.signedOut")); refreshPage();
-  }, t("sync.signOut"));
+  }, t("sync.signOut"), { danger: false });
 }
 
 function deleteSheet() {
