@@ -34,8 +34,6 @@
 - A **quick guide** for new users, and limits on repeated password, unlock and import attempts.
 - Light and dark mode, a choice of 9 fonts, and **illustrated app icons** — the Keykeep icon changes with the seasons, and you can pick Holo, Chrome, Aurora and more.
 
-<p align="center"><img src="docs/app-icons.png" width="720" alt="Keykeep app icons" /></p>
-
 ## Install
 
 1. Download `keykeep-<version>.apk` from the [latest release](../../releases/latest) on your Android phone.
