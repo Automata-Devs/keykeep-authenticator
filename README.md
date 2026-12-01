@@ -178,7 +178,8 @@ Attempts are counted on the device, so restarting the app doesn't reset them.
 | Key | Default | What it does |
 | --- | --- | --- |
 | `githubRepo` | `"Automata-Devs/keykeep-authenticator"` | Where releases are published |
-| `checkEveryHours` | `6` | Minimum time between automatic checks |
+| `checkEveryMinutes` | `30` | Keykeep checks when it opens, when you return to it and while it's open, but asks GitHub at most this often |
+| `remindAfterHours` | `24` | After tapping **Later**, the Update available window opens again after this long |
 
 In-app updates download the `.apk` of the latest GitHub release, check it against the SHA-256 GitHub publishes, and open Android's installer. Android only accepts an update signed with the same key as the installed app, so publish releases built on the same machine (the debug key in `~/.android/debug.keystore`), or switch to a release key.
 

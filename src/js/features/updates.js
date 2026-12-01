@@ -8,16 +8,19 @@ import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
 import { takeManualUpdateCheck, waitText } from "../core/ratelimit.js";
 import { ui } from "../core/state.js";
-import { openModal } from "../ui/modal.js";
+import { modalOpen, openModal } from "../ui/modal.js";
 
 const T = (key, vars) => esc(t(key, vars));
 const CHECKED_AT = "keykeep.updateCheckedAt";
-const NOTIFIED = "keykeep.updateNotified";
+const FOUND = "keykeep.updateFound";     // the last release found, so it is known again after a restart
+const SNOOZED = "keykeep.updateSnoozed"; // { version, until }: "Later" was tapped
 
 /** The newest release found by the last check, if it is newer than this app. */
 export const update = { available: null };
 const listeners = new Set();
 export const onUpdateChange = fn => listeners.add(fn);
+const notifyListeners = () => listeners.forEach(fn => { try { fn(); } catch {} });
+const readJson = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 
 /** -1, 0 or 1, comparing "1.2.3" style versions (a leading "v" is ignored). */
 export function compareVersions(a, b) {
@@ -54,23 +57,54 @@ async function latestRelease() {
 export async function checkForUpdate() {
   const latest = await latestRelease();
   localStorage.setItem(CHECKED_AT, String(Date.now()));
-  update.available = latest.version && compareVersions(latest.version, APP.version) > 0 ? latest : null;
-  listeners.forEach(fn => { try { fn(); } catch {} });
+  setAvailable(latest.version && compareVersions(latest.version, APP.version) > 0 ? latest : null);
   return update.available;
 }
 
-/** Quietly checks at most every updates.checkEveryHours; shows a short notice once per new version. */
+function setAvailable(release) {
+  update.available = release;
+  if (release) localStorage.setItem(FOUND, JSON.stringify(release));
+  else localStorage.removeItem(FOUND);
+  notifyListeners();
+}
+
+/** At startup: an update found earlier (and not installed yet) is still available. */
+export function restoreFoundUpdate() {
+  const saved = readJson(FOUND);
+  if (saved?.version && compareVersions(saved.version, APP.version) > 0) setAvailable(saved);
+  else if (saved || update.available) setAvailable(null); // installed meanwhile
+}
+
+/**
+ * Automatic check: when the app opens, when you come back to it, and every updates.checkEveryMinutes
+ * while it is open (GitHub is asked at most that often). When an update is available, the
+ * "Update available" window opens — again after updates.remindAfterHours if you tapped Later.
+ */
 export async function autoCheckForUpdate() {
   if (!FEATURES.updates) return;
   const last = Number(localStorage.getItem(CHECKED_AT)) || 0;
-  if (Date.now() - last < CONFIG.updates.checkEveryHours * 3600 * 1000) return;
-  try {
-    const found = await checkForUpdate();
-    if (found && localStorage.getItem(NOTIFIED) !== found.version) {
-      localStorage.setItem(NOTIFIED, found.version);
-      showUpdateModal(found);
-    }
-  } catch (error) { console.warn("Update check failed.", error); }
+  if (Date.now() - last >= CONFIG.updates.checkEveryMinutes * 60 * 1000) {
+    try { await checkForUpdate(); }
+    catch (error) { console.warn("Update check failed.", error); }
+  }
+  remindAboutUpdate();
+}
+
+function remindAboutUpdate() {
+  const release = update.available;
+  if (!release) return;
+  const snoozed = readJson(SNOOZED);
+  if (snoozed?.version === release.version && Date.now() < snoozed.until) return;
+  if (modalOpen()) return; // don't replace a question that is open; the next check reminds again
+  showUpdateModal(release);
+}
+
+let timer = null;
+/** Keeps checking while the app is open. */
+export function startUpdateChecks() {
+  if (!FEATURES.updates || timer) return;
+  timer = setInterval(autoCheckForUpdate, CONFIG.updates.checkEveryMinutes * 60 * 1000);
+  autoCheckForUpdate();
 }
 
 /* ---------- release notes: the "What's new" part, as simple HTML ---------- */
@@ -107,7 +141,11 @@ export function showUpdateModal(release) {
       { label: t("update.later"), value: false },
       { label: installableInApp(release) ? t("update.action") : t("update.openPage"), value: true, style: "primary" }
     ]
-  }).done.then(go => { if (go) startUpdate(release); });
+  }).done.then(go => {
+    if (go) startUpdate(release);
+    // Later (or closing the window): remind again after updates.remindAfterHours.
+    else localStorage.setItem(SNOOZED, JSON.stringify({ version: release.version, until: Date.now() + CONFIG.updates.remindAfterHours * 3600 * 1000 }));
+  });
 }
 
 /** Called after unlocking (security.js): shows an update that was found while the app was locked. */

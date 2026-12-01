@@ -50,7 +50,8 @@ const FALLBACK = {
   },
   updates: {
     githubRepo: "Automata-Devs/keykeep-authenticator",
-    checkEveryHours: 6
+    checkEveryMinutes: 30,
+    remindAfterHours: 24
   }
 };
 

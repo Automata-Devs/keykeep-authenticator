@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- **Never miss an update:** Keykeep checks for updates when it opens, when you return to it and every 30 minutes while it is open. When one is available, the Update available window opens; if you tap Later it reminds you again after a day, and a dot on the menu button shows that an update is waiting.
+
 ## 0.6.1.1
 
 - **Smoother scrolling:** the stretch effect at the end of a list now only stretches the part that scrolls (your codes, a settings page or a sheet), instead of the whole screen including the search bar.

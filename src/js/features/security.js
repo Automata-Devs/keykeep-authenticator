@@ -89,7 +89,7 @@ export function onReturn() {
   }
   ui.backgroundedAt = 0;
   applySeasonalIcon();
-  autoCheckForUpdate(); // at most every updates.checkEveryHours
+  autoCheckForUpdate(); // asks GitHub at most every updates.checkEveryMinutes
   if (account.user && !account.needsPassword) syncNow();
   tick();
 }

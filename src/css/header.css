@@ -44,3 +44,10 @@
 .top { padding-top: calc(env(safe-area-inset-top) + 14px); }
 .top .search { margin-top: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Update waiting: a small dot on the menu button (features/updates.js) */
+.search-menu { position: relative; }
+.search-menu.has-update::after {
+  content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--soft);
+}
