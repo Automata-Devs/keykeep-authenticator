@@ -87,13 +87,12 @@ src/                    The app (plain HTML, CSS and JavaScript modules — no b
   assets/               logo, app-icon previews, fonts (one folder per family)
   data/app.config.json  App name, ID, version, timings, default settings and feature switches (see Configuration)
   data/app-icons.json   App icons, incl. the seasonal schedule ("months")
-  data/firebase.config.json  Firebase project settings for accounts & sync (see docs/FIREBASE-SETUP.md)
+  data/firebase.config.json  Firebase project settings for accounts & sync
   vendor/firebase.js    Bundled Firebase SDK (npm run vendor)
 firebase/               Firestore security rules
 design/                 Source artwork for the launcher icons and splash screens, and ui-icons.json (which Lucide icon the app uses where)
 tools/                  Build scripts (web, fonts, icons, APK packaging)
 android/                Native Android project (Capacitor), incl. the icon & screenshot plugins
-docs/                   Images for this README
 ```
 
 The app is wrapped with [Capacitor](https://capacitorjs.com/). Generated folders — `www/`, `build/` and `node_modules/` — are not committed.
@@ -195,7 +194,7 @@ The **App icon** row in Settings shows the app's current home-screen icon instea
 
 ## Privacy
 
-See the [Privacy Policy](PRIVACY.md) and the [Terms of Service](TERMS.md); both are also shown in the app, and signing in or creating an account means agreeing to them. In short: codes are generated on your phone. Without an account your keys never leave it; with an account they are synced end-to-end encrypted. Account setup for developers: [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md).
+See the [Privacy Policy](PRIVACY.md) and the [Terms of Service](TERMS.md); both are also shown in the app, and signing in or creating an account means agreeing to them. In short: codes are generated on your phone. Without an account your keys never leave it; with an account they are synced end-to-end encrypted.
 
 ## License
 
