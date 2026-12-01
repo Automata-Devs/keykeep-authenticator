@@ -14,9 +14,6 @@ const T = (key, vars) => esc(t(key, vars));
 const CHECKED_AT = "keykeep.updateCheckedAt";
 const FOUND = "keykeep.updateFound";     // the last release found, so it is known again after a restart
 const SNOOZED = "keykeep.updateSnoozed"; // { version, until }: "Later" was tapped
-const NOTIFIED = "keykeep.updateNotificationSent";
-const PERMISSION_REQUESTED = "keykeep.updateNotificationPermissionRequested";
-const UPDATE_NOTIFICATION_ID = 6622;
 
 /** The newest release found by the last check, if it is newer than this app. */
 export const update = { available: null };
@@ -61,54 +58,14 @@ export async function checkForUpdate() {
   const latest = await latestRelease();
   localStorage.setItem(CHECKED_AT, String(Date.now()));
   setAvailable(latest.version && compareVersions(latest.version, APP.version) > 0 ? latest : null);
-  if (update.available) await sendUpdateNotification(update.available);
   return update.available;
-}
-
-async function sendUpdateNotification(release) {
-  const notifications = P.LocalNotifications;
-  if (!notifications || localStorage.getItem(NOTIFIED) === release.version) return;
-  try {
-    let permission = await notifications.checkPermissions();
-    if (permission.display !== "granted" && localStorage.getItem(PERMISSION_REQUESTED) !== release.version) {
-      permission = await notifications.requestPermissions();
-      localStorage.setItem(PERMISSION_REQUESTED, release.version);
-    }
-    if (permission.display !== "granted") return;
-    await notifications.schedule({
-      notifications: [{
-        id: UPDATE_NOTIFICATION_ID,
-        title: t("update.available"),
-        body: t("update.versionInfo", { version: release.version, current: APP.version }),
-        schedule: { at: new Date(Date.now() + 1000) },
-        isExactNotification: false,
-        autoCancel: true,
-        extra: { type: "update-available", version: release.version }
-      }]
-    });
-    localStorage.setItem(NOTIFIED, release.version);
-  } catch (error) {
-    console.warn("Could not send update notification.", error);
-  }
 }
 
 function setAvailable(release) {
   update.available = release;
   if (release) localStorage.setItem(FOUND, JSON.stringify(release));
-  else {
-    localStorage.removeItem(FOUND);
-    clearUpdateNotification();
-  }
+  else localStorage.removeItem(FOUND);
   notifyListeners();
-}
-
-function clearUpdateNotification() {
-  const notifications = P.LocalNotifications;
-  if (!notifications) return;
-  Promise.all([
-    notifications.cancel({ notifications: [{ id: UPDATE_NOTIFICATION_ID }] }),
-    notifications.removeDeliveredNotificationsById({ ids: [UPDATE_NOTIFICATION_ID] })
-  ]).catch(error => console.warn("Could not clear the update notification.", error));
 }
 
 /** At startup: an update found earlier (and not installed yet) is still available. */
@@ -148,22 +105,6 @@ export function startUpdateChecks() {
   if (!FEATURES.updates || timer) return;
   timer = setInterval(autoCheckForUpdate, CONFIG.updates.checkEveryMinutes * 60 * 1000);
   autoCheckForUpdate();
-}
-
-let notificationActionsReady = false;
-export function initUpdateNotificationActions() {
-  const notifications = P.LocalNotifications;
-  if (!notifications || notificationActionsReady) return;
-  notificationActionsReady = true;
-  notifications.addListener("localNotificationActionPerformed", ({ notification }) => {
-    if (notification.extra?.type !== "update-available") return;
-    const version = notification.extra?.version;
-    const release = update.available?.version === version ? update.available : readJson(FOUND);
-    if (version && release?.version === version && !modalOpen()) showUpdateModal(release);
-  }).catch(error => {
-    notificationActionsReady = false;
-    console.warn("Could not listen for update notification actions.", error);
-  });
 }
 
 /* ---------- release notes: the "What's new" part, as simple HTML ---------- */

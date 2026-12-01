@@ -1,10 +1,5 @@
 # Changelog
 
-## 0.6.2.2
-
-- **Rounded timer bars:** the countdown keeps rounded ends as it shrinks.
-- **Update notifications:** Keykeep can send an Android notification when its update check finds a newer version (with notification permission).
-
 ## 0.6.2.1
 
 - **Nicer timer bar:** the countdown bar under each code is now a rounded bar on a subtle track, set slightly inside the card.

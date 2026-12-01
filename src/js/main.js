@@ -7,7 +7,7 @@ import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from 
 import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
 import { applyScreenshotProtection, biometricActive, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
-import { checkForUpdate, initUpdateNotificationActions, onUpdateChange, restoreFoundUpdate, showUpdateModal, startUpdateChecks, update } from "./features/updates.js";
+import { checkForUpdate, onUpdateChange, restoreFoundUpdate, showUpdateModal, startUpdateChecks, update } from "./features/updates.js";
 import { t } from "./core/i18n.js";
 import { FEATURES } from "./core/config.js";
 import { takeManualUpdateCheck } from "./core/ratelimit.js";
@@ -25,7 +25,6 @@ import { animateBars, copy, render, tick } from "./ui/list.js";
 /* ---------- events ---------- */
 
 export async function init() {
-  initUpdateNotificationActions();
   Object.assign(S, DEFAULTS, await loadState());
   if (!FONTS[S.font]) S.font = "system";
   applyAppearance();
