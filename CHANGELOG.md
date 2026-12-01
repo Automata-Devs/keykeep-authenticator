@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2.1
+
+- **Nicer timer bar:** the countdown bar under each code is now a rounded bar on a subtle track, set slightly inside the card.
+
 ## 0.6.2
 
 - **Never miss an update:** Keykeep checks for updates when it opens, when you return to it and every 30 minutes while it is open. When one is available, the Update available window opens; if you tap Later it reminds you again after a day, and a dot on the menu button shows that an update is waiting.
