@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2.2
+
+- The timer bar keeps its rounded ends all the way down to zero.
+
 ## 0.6.2.1
 
 - **Nicer timer bar:** the countdown bar under each code is now a rounded bar on a subtle track, set slightly inside the card.

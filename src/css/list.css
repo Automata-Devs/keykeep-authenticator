@@ -37,7 +37,7 @@ main { max-width: 640px; margin: 0 auto; padding: 4px 16px calc(110px + env(safe
 .bar {
   position: absolute; left: 16px; bottom: 10px; height: 4px; width: calc(100% - 32px); border-radius: 2px;
   background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffd2c4));
-  transform-origin: left; will-change: transform; transition: background .3s;
+  transition: background .3s;
 }
 .bar.ending { background: var(--warn); }
 

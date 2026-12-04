@@ -112,7 +112,8 @@ export function animateBars() {
   const now = Date.now() / 1000;
   for (const li of document.querySelectorAll(".card")) {
     const p = byId(li.dataset.id)?.period || 30;
-    li.querySelector("[data-bar]").style.transform = `scaleX(${1 - (now % p) / p})`;
+    // width, not scaleX: scaling would squash the rounded ends
+    li.querySelector("[data-bar]").style.width = `calc((100% - 32px) * ${1 - (now % p) / p})`;
   }
   requestAnimationFrame(animateBars);
 }
