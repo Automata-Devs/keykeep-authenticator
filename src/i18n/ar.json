@@ -380,5 +380,9 @@
   "legal.englishApplies": "الترجمات مقدَّمة للتيسير فقط. إذا اختلفت ترجمة عن النص الإنجليزي، يُعتمد النص الإنجليزي.",
   "legal.docEnglish": "هذه الوثيقة متاحة باللغة الإنجليزية فقط.",
   "legal.docUnavailable": "تعذّر تحميل هذه الوثيقة هنا. يمكنك قراءتها عبر الإنترنت:",
-  "legal.readOnline": "فتح على GitHub"
+  "legal.readOnline": "فتح على GitHub",
+  "legal.termsUpdated": "تم تحديث شروط الخدمة",
+  "legal.privacyUpdated": "تم تحديث سياسة الخصوصية",
+  "legal.updatedText": "لقد حدّثنا هذا المستند. يُرجى قراءته والموافقة عليه لمواصلة استخدام Keykeep.",
+  "legal.agree": "أوافق"
 }

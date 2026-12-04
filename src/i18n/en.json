@@ -380,5 +380,9 @@
   "legal.englishApplies": "Translations are provided for convenience. If a translation differs from the English text, the English text applies.",
   "legal.docEnglish": "This document is only available in English.",
   "legal.docUnavailable": "This document couldn't be loaded here. You can read it online:",
-  "legal.readOnline": "Open on GitHub"
+  "legal.readOnline": "Open on GitHub",
+  "legal.termsUpdated": "Terms of Service updated",
+  "legal.privacyUpdated": "Privacy Policy updated",
+  "legal.updatedText": "We've updated this document. Please read it and agree to keep using Keykeep.",
+  "legal.agree": "I agree"
 }

@@ -14,7 +14,7 @@ import { reduceMotion } from "../core/platform.js";
 let current = null;
 
 export const modalOpen = () => !!current;
-export const closeModal = () => current?.close(null);
+export const closeModal = () => { if (current?.dismissible) current.close(null); }; // Android back
 
 export function openModal({ icon: ico, tone = "accent", title, text, html = "", buttons, dismissible = true, onOpen } = {}) {
   current?.close(null, true); // one modal at a time: a new one replaces the old one
@@ -33,7 +33,7 @@ export function openModal({ icon: ico, tone = "accent", title, text, html = "", 
 
   let resolve;
   const controller = {
-    el,
+    el, dismissible,
     done: new Promise(r => { resolve = r; }),
     close(value = null, instant = false) {
       if (current === controller) current = null;

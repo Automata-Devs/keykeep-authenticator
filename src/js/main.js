@@ -7,6 +7,7 @@ import { DEFAULTS, S, STORE, byId, loadState, revealed, save, secure, ui } from 
 import { accountSheet, actionSheet, groupSheet } from "./features/accounts.js";
 import { applyScreenshotProtection, biometricActive, initSecurity, onLeave, onReturn, showLock, unlock } from "./features/security.js";
 import { initTransfer } from "./features/transfer.js";
+import { checkLegal } from "./features/legal.js";
 import { checkForUpdate, onUpdateChange, restoreFoundUpdate, showUpdateModal, startUpdateChecks, update } from "./features/updates.js";
 import { t } from "./core/i18n.js";
 import { FEATURES } from "./core/config.js";
@@ -49,6 +50,7 @@ export async function init() {
   // A dot on the menu button while an update is waiting.
   const showUpdateDot = () => $("#menuBtn").classList.toggle("has-update", !!update.available);
   onUpdateChange(() => { showUpdateDot(); if (ui.currentPage === "settings") refreshPage(); });
+  await checkLegal(); // before update checks, so an update window doesn't replace it
   restoreFoundUpdate();
   startUpdateChecks();
 }

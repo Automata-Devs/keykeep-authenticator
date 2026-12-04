@@ -380,5 +380,9 @@
   "legal.englishApplies": "翻译仅为方便提供。如翻译与英文文本不一致，以英文文本为准。",
   "legal.docEnglish": "本文件仅提供英文版本。",
   "legal.docUnavailable": "无法在此处加载本文件。您可以在线阅读：",
-  "legal.readOnline": "在 GitHub 上打开"
+  "legal.readOnline": "在 GitHub 上打开",
+  "legal.termsUpdated": "服务条款已更新",
+  "legal.privacyUpdated": "隐私政策已更新",
+  "legal.updatedText": "我们更新了此文档。请阅读并同意，以继续使用 Keykeep。",
+  "legal.agree": "我同意"
 }

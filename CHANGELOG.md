@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- **Notifications:** Keykeep sends a notification when an update is available, next to the Update available window.
+- **Updated terms:** when the Terms of Service or Privacy Policy change, you get a notification and the new version opens in a window. Tap **I agree** to keep using Keykeep.
+
 ## 0.6.2.2
 
 - The timer bar keeps its rounded ends all the way down to zero.

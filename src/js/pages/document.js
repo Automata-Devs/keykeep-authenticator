@@ -17,7 +17,7 @@ function inline(text) {
       ? `<button type="button" class="text-link inline" data-doc="${PAGE_FOR[href]}">${label}</button>`
       : /^https:\/\//.test(href) ? `<a href="${href}" target="_blank" rel="noopener">${label}</a>` : label);
 }
-function render(markdown) {
+export function renderDocument(markdown) {
   let html = "", list = false;
   for (const block of markdown.replace(/\r\n/g, "\n").split(/\n{2,}/)) {
     const lines = block.split("\n").filter(Boolean);
@@ -46,7 +46,7 @@ function documentPage(name) {
       const response = await fetch(file, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const note = lang !== "en" ? `<p class="page-intro small">${esc(t("legal.docEnglish"))}</p>` : "";
-      root.innerHTML = `${note}<article class="legal-doc" lang="en" dir="ltr">${render(await response.text())}</article>`;
+      root.innerHTML = `${note}<article class="legal-doc" lang="en" dir="ltr">${renderDocument(await response.text())}</article>`;
     } catch (error) {
       console.warn(`Could not load ${file}.`, error);
       root.innerHTML = `<p class="page-intro">${esc(t("legal.docUnavailable"))}</p>

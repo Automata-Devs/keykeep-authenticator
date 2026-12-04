@@ -7,6 +7,7 @@ import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { P } from "../core/platform.js";
 import { takeManualUpdateCheck, waitText } from "../core/ratelimit.js";
+import { notify } from "../core/notify.js";
 import { ui } from "../core/state.js";
 import { modalOpen, openModal } from "../ui/modal.js";
 
@@ -14,6 +15,7 @@ const T = (key, vars) => esc(t(key, vars));
 const CHECKED_AT = "keykeep.updateCheckedAt";
 const FOUND = "keykeep.updateFound";     // the last release found, so it is known again after a restart
 const SNOOZED = "keykeep.updateSnoozed"; // { version, until }: "Later" was tapped
+const NOTIFIED = "keykeep.updateNotified"; // the version a notification was sent for
 
 /** The newest release found by the last check, if it is newer than this app. */
 export const update = { available: null };
@@ -93,6 +95,10 @@ export async function autoCheckForUpdate() {
 function remindAboutUpdate() {
   const release = update.available;
   if (!release) return;
+  if (localStorage.getItem(NOTIFIED) !== release.version) {
+    localStorage.setItem(NOTIFIED, release.version);
+    notify(1, t("update.available"), t("update.versionInfo", { version: release.version, current: APP.version }));
+  }
   const snoozed = readJson(SNOOZED);
   if (snoozed?.version === release.version && Date.now() < snoozed.until) return;
   if (modalOpen()) return; // don't replace a question that is open; the next check reminds again
@@ -150,7 +156,7 @@ export function showUpdateModal(release) {
 
 /** Called after unlocking (security.js): shows an update that was found while the app was locked. */
 export function showPendingUpdate() {
-  if (pending) { const release = pending; pending = null; showUpdateModal(release); }
+  if (pending && !modalOpen()) { const release = pending; pending = null; showUpdateModal(release); }
 }
 
 /**

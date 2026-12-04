@@ -380,5 +380,9 @@
   "legal.englishApplies": "Vertalingen zijn bedoeld voor het gemak. Als een vertaling afwijkt van de Engelse tekst, geldt de Engelse tekst.",
   "legal.docEnglish": "Dit document is alleen in het Engels beschikbaar.",
   "legal.docUnavailable": "Dit document kon hier niet worden geladen. Je kunt het online lezen:",
-  "legal.readOnline": "Openen op GitHub"
+  "legal.readOnline": "Openen op GitHub",
+  "legal.termsUpdated": "Servicevoorwaarden bijgewerkt",
+  "legal.privacyUpdated": "Privacybeleid bijgewerkt",
+  "legal.updatedText": "We hebben dit document bijgewerkt. Lees het en ga akkoord om Keykeep te blijven gebruiken.",
+  "legal.agree": "Ik ga akkoord"
 }

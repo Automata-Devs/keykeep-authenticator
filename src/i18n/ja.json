@@ -380,5 +380,9 @@
   "legal.englishApplies": "翻訳は便宜上のものです。翻訳と英語の原文に違いがある場合は、英語の原文が優先されます。",
   "legal.docEnglish": "この文書は英語でのみ提供されています。",
   "legal.docUnavailable": "この文書をここで読み込めませんでした。オンラインで読むことができます：",
-  "legal.readOnline": "GitHub で開く"
+  "legal.readOnline": "GitHub で開く",
+  "legal.termsUpdated": "利用規約が更新されました",
+  "legal.privacyUpdated": "プライバシーポリシーが更新されました",
+  "legal.updatedText": "この文書を更新しました。Keykeep を引き続き使用するには、内容を読んで同意してください。",
+  "legal.agree": "同意する"
 }

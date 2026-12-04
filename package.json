@@ -1,6 +1,6 @@
 {
   "name": "keykeep",
-  "version": "0.6.2+2",
+  "version": "0.6.3",
   "private": true,
   "scripts": {
     "config": "node tools/apply-config.cjs",
@@ -25,6 +25,7 @@
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
     "@capgo/capacitor-social-login": "^8.7.13"
   },

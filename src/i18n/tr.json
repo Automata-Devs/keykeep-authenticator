@@ -380,5 +380,9 @@
   "legal.englishApplies": "Çeviriler kolaylık için sağlanmıştır. Bir çeviri İngilizce metinden farklıysa İngilizce metin geçerlidir.",
   "legal.docEnglish": "Bu belge yalnızca İngilizce olarak mevcuttur.",
   "legal.docUnavailable": "Bu belge burada yüklenemedi. Çevrimiçi okuyabilirsiniz:",
-  "legal.readOnline": "GitHub'da aç"
+  "legal.readOnline": "GitHub'da aç",
+  "legal.termsUpdated": "Hizmet Şartları güncellendi",
+  "legal.privacyUpdated": "Gizlilik Politikası güncellendi",
+  "legal.updatedText": "Bu belgeyi güncelledik. Keykeep'i kullanmaya devam etmek için lütfen okuyup kabul edin.",
+  "legal.agree": "Kabul ediyorum"
 }
