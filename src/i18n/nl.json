@@ -384,5 +384,9 @@
   "legal.termsUpdated": "Servicevoorwaarden bijgewerkt",
   "legal.privacyUpdated": "Privacybeleid bijgewerkt",
   "legal.updatedText": "We hebben dit document bijgewerkt. Lees het en ga akkoord om Keykeep te blijven gebruiken.",
-  "legal.agree": "Ik ga akkoord"
+  "legal.agree": "Ik ga akkoord",
+  "legal.agreeText": "Lees de servicevoorwaarden en het privacybeleid en ga ermee akkoord om Keykeep te gebruiken.",
+  "notify.title": "Meldingen toestaan?",
+  "notify.text": "Keykeep laat je weten wanneer er een update is of wanneer de voorwaarden veranderen.",
+  "notify.allow": "Toestaan"
 }

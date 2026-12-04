@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3.1
+
+- **Agree on first use:** a new install asks you to read and agree to the Terms of Service and Privacy Policy before you start.
+- **Notifications question:** after that, Keykeep asks once whether it may send notifications (for updates and changed terms).
+
 ## 0.6.3
 
 - **Notifications:** Keykeep sends a notification when an update is available, next to the Update available window.

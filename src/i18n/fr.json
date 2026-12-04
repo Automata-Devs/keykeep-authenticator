@@ -384,5 +384,9 @@
   "legal.termsUpdated": "Conditions d'utilisation mises à jour",
   "legal.privacyUpdated": "Politique de confidentialité mise à jour",
   "legal.updatedText": "Nous avons mis à jour ce document. Lisez-le et acceptez-le pour continuer à utiliser Keykeep.",
-  "legal.agree": "J'accepte"
+  "legal.agree": "J'accepte",
+  "legal.agreeText": "Lisez les conditions d’utilisation et la politique de confidentialité, puis acceptez-les pour utiliser Keykeep.",
+  "notify.title": "Autoriser les notifications ?",
+  "notify.text": "Keykeep vous prévient lorsqu’une mise à jour est disponible ou que les conditions changent.",
+  "notify.allow": "Autoriser"
 }

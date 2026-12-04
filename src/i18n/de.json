@@ -384,5 +384,9 @@
   "legal.termsUpdated": "Nutzungsbedingungen aktualisiert",
   "legal.privacyUpdated": "Datenschutzerklärung aktualisiert",
   "legal.updatedText": "Wir haben dieses Dokument aktualisiert. Bitte lies es und stimme zu, um Keykeep weiter zu nutzen.",
-  "legal.agree": "Ich stimme zu"
+  "legal.agree": "Ich stimme zu",
+  "legal.agreeText": "Bitte lies die Nutzungsbedingungen und die Datenschutzerklärung und stimme ihnen zu, um Keykeep zu nutzen.",
+  "notify.title": "Benachrichtigungen erlauben?",
+  "notify.text": "Keykeep informiert dich, wenn ein Update verfügbar ist oder sich die Bedingungen ändern.",
+  "notify.allow": "Erlauben"
 }

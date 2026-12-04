@@ -384,5 +384,9 @@
   "legal.termsUpdated": "Hizmet Şartları güncellendi",
   "legal.privacyUpdated": "Gizlilik Politikası güncellendi",
   "legal.updatedText": "Bu belgeyi güncelledik. Keykeep'i kullanmaya devam etmek için lütfen okuyup kabul edin.",
-  "legal.agree": "Kabul ediyorum"
+  "legal.agree": "Kabul ediyorum",
+  "legal.agreeText": "Keykeep’i kullanmak için Hizmet Şartları’nı ve Gizlilik Politikası’nı okuyup kabul edin.",
+  "notify.title": "Bildirimlere izin verilsin mi?",
+  "notify.text": "Keykeep, bir güncelleme olduğunda veya şartlar değiştiğinde size haber verir.",
+  "notify.allow": "İzin ver"
 }

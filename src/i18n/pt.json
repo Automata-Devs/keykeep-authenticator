@@ -384,5 +384,9 @@
   "legal.termsUpdated": "Termos de Serviço atualizados",
   "legal.privacyUpdated": "Política de Privacidade atualizada",
   "legal.updatedText": "Atualizámos este documento. Leia-o e aceite para continuar a usar o Keykeep.",
-  "legal.agree": "Aceito"
+  "legal.agree": "Aceito",
+  "legal.agreeText": "Leia os Termos de Serviço e a Política de Privacidade e aceite-os para usar o Keykeep.",
+  "notify.title": "Permitir notificações?",
+  "notify.text": "O Keykeep avisa quando há uma atualização ou quando os termos mudam.",
+  "notify.allow": "Permitir"
 }

@@ -384,5 +384,9 @@
   "legal.termsUpdated": "تم تحديث شروط الخدمة",
   "legal.privacyUpdated": "تم تحديث سياسة الخصوصية",
   "legal.updatedText": "لقد حدّثنا هذا المستند. يُرجى قراءته والموافقة عليه لمواصلة استخدام Keykeep.",
-  "legal.agree": "أوافق"
+  "legal.agree": "أوافق",
+  "legal.agreeText": "يُرجى قراءة شروط الخدمة وسياسة الخصوصية والموافقة عليهما لاستخدام Keykeep.",
+  "notify.title": "السماح بالإشعارات؟",
+  "notify.text": "يُعلمك Keykeep عند توفر تحديث أو عند تغيير الشروط.",
+  "notify.allow": "سماح"
 }

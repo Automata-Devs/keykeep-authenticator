@@ -384,5 +384,9 @@
   "legal.termsUpdated": "服务条款已更新",
   "legal.privacyUpdated": "隐私政策已更新",
   "legal.updatedText": "我们更新了此文档。请阅读并同意，以继续使用 Keykeep。",
-  "legal.agree": "我同意"
+  "legal.agree": "我同意",
+  "legal.agreeText": "请阅读并同意服务条款和隐私政策，以使用 Keykeep。",
+  "notify.title": "允许通知？",
+  "notify.text": "有可用更新或条款变更时，Keykeep 会通知你。",
+  "notify.allow": "允许"
 }

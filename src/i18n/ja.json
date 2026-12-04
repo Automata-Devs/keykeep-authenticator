@@ -384,5 +384,9 @@
   "legal.termsUpdated": "利用規約が更新されました",
   "legal.privacyUpdated": "プライバシーポリシーが更新されました",
   "legal.updatedText": "この文書を更新しました。Keykeep を引き続き使用するには、内容を読んで同意してください。",
-  "legal.agree": "同意する"
+  "legal.agree": "同意する",
+  "legal.agreeText": "Keykeep を使用するには、利用規約とプライバシーポリシーを読んで同意してください。",
+  "notify.title": "通知を許可しますか？",
+  "notify.text": "アップデートがあるときや規約が変わったときに Keykeep がお知らせします。",
+  "notify.allow": "許可"
 }
