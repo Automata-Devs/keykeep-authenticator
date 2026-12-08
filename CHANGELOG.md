@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- **A cleaner look:** more space in the account cards, softer card edges and shadows, quieter section headers and rounder category chips. Same colours and layout.
+- **Smoother animations:** cards, sheets and windows now open with a gentle spring (made with Motion).
+
 ## 0.6.3.1
 
 - **Agree on first use:** a new install asks you to read and agree to the Terms of Service and Privacy Policy before you start.

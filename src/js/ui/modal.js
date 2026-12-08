@@ -10,6 +10,7 @@ import { esc } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { reduceMotion } from "../core/platform.js";
+import { springIn } from "./motion.js";
 
 let current = null;
 
@@ -55,6 +56,7 @@ export function openModal({ icon: ico, tone = "accent", title, text, html = "", 
   el.addEventListener("click", e => { if (e.target === el && dismissible) controller.close(null); });
 
   el.showModal();
+  springIn(el, { opacity: [0, 1], transform: ["scale(.92)", "none"] }, { bounce: 0.25, duration: 0.4 });
   onOpen?.(el, controller);
   return controller;
 }

@@ -23,7 +23,7 @@
 
 /* Optional action button (e.g. "Update") */
 .toast-action {
-  flex: none; margin-inline-start: 4px; padding: 7px 14px; border: 0; border-radius: 10px;
+  flex: none; margin-inline-start: 4px; padding: 7px 14px; border: 0; border-radius: 12px;
   background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer;
 }
 .toast-action:active { transform: scale(.96); }

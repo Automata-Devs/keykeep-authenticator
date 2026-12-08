@@ -8,13 +8,13 @@
 }
 .title-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 0 12px; height: 52px; }
 .brand { margin: 0; display: flex; justify-content: center; }
-.logo { width: 36px; height: 36px; border-radius: 11px; display: block; }
+.logo { width: 36px; height: 36px; border-radius: 12px; display: block; }
 .title-spacer { width: 44px; }
 .icon-btn { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--ink); }
 .icon-btn:active { background: var(--soft); }
 .icon-btn.on { background: var(--ink); color: var(--bg); }
 
-.search { display: flex; align-items: center; gap: 10px; margin: 8px 20px 0; height: 46px; padding: 0 16px; border-radius: 14px; background: var(--soft); color: var(--muted); }
+.search { display: flex; align-items: center; gap: 10px; margin: 8px 20px 0; height: 48px; padding: 0 16px; border-radius: 16px; background: var(--soft); color: var(--muted); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15px; color: var(--ink); }
 .search input::placeholder { color: var(--muted); }
 /* Clear-search button: a Lucide "x" in the text colour instead of the browser's own button. */
@@ -27,8 +27,8 @@
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px 8px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; height: 36px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 6px;
-  border: 1.5px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
+  flex: none; height: 34px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
   transition: background .25s var(--ease), color .25s, border-color .25s, transform .15s;
 }
 .chip:active { transform: scale(.95); }
@@ -39,7 +39,7 @@
 
 /* Menu button sits inside the search bar, on the right */
 .search { padding-right: 4px; cursor: text; }
-.search-menu { width: 40px; height: 40px; border-radius: 11px; flex: none; color: var(--ink); }
+.search-menu { width: 40px; height: 40px; border-radius: 12px; flex: none; color: var(--ink); }
 .search-menu:active { background: var(--line); }
 .top { padding-top: calc(env(safe-area-inset-top) + 14px); }
 .top .search { margin-top: 0; }

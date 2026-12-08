@@ -5,6 +5,7 @@ import { icon } from "../core/icons.js";
 import { reduceMotion } from "../core/platform.js";
 import { stopScan } from "../features/scan.js";
 import { openModal } from "./modal.js";
+import { springIn } from "./motion.js";
 
 /* ---------- dialogs: bottom sheet + side drawer ---------- */
 export const CLOSE_MS = 300;
@@ -14,7 +15,7 @@ export function openSheet(html, bind) {
   sheetBody.innerHTML = html;
   bind?.(sheetBody);
   if (swapping) { sheetBody.classList.remove("swap"); void sheetBody.offsetWidth; sheetBody.classList.add("swap"); }
-  if (!sheet.open) { resetDrag(sheet); sheet.showModal(); sheet.scrollTop = 0; }
+  if (!sheet.open) { resetDrag(sheet); sheet.showModal(); sheet.scrollTop = 0; springIn(sheet, { transform: ["translateY(100%)", "none"] }, { bounce: 0.12 }); }
 }
 export function closeDialog(d) {
   if (!d.open || d.classList.contains("closing")) return;

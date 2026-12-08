@@ -9,6 +9,7 @@ import { fmt, totp } from "../core/totp.js";
 import { importSheet } from "../features/transfer.js";
 import { openPage } from "../pages/router.js";
 import { applyAppearance } from "./appearance.js";
+import { springIn } from "./motion.js";
 
 /* ---------- render ---------- */
 export function visible() {
@@ -48,7 +49,6 @@ export function card(a) {
 
 export function render(enter = false) {
   renderChips();
-  $("#list").classList.toggle("enter", enter);
   applyAppearance();
   const items = visible();
   // "All" view (not searching): foldable sections — Favorites, each group, then ungrouped.
@@ -63,7 +63,9 @@ export function render(enter = false) {
       <button class="folder-head" aria-expanded="${open}">${icon("chevron")}<span class="folder-name">${esc(s.name)}</span><span class="folder-count">${s.items.length}</span></button>
       <div class="folder-body"><ul class="folder-list">${s.items.map(card).join("")}</ul></div></li>`;
   }).join("") : items.map(card).join("");
-  document.querySelectorAll("#list .card, #list .folder").forEach((el, i) => el.style.setProperty("--i", Math.min(i, 10)));
+  // Entrance: cards and sections spring up one after the other.
+  if (enter) document.querySelectorAll("#list > .card, #list > .folder").forEach((el, i) =>
+    springIn(el, { opacity: [0, 1], transform: ["translateY(16px)", "none"] }, { delay: Math.min(i, 10) * 0.04, bounce: 0.15 }));
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   empty.innerHTML = !S.accounts.length
@@ -113,7 +115,7 @@ export function animateBars() {
   for (const li of document.querySelectorAll(".card")) {
     const p = byId(li.dataset.id)?.period || 30;
     // width, not scaleX: scaling would squash the rounded ends
-    li.querySelector("[data-bar]").style.width = `calc((100% - 32px) * ${1 - (now % p) / p})`;
+    li.querySelector("[data-bar]").style.width = `calc((100% - 36px) * ${1 - (now % p) / p})`;
   }
   requestAnimationFrame(animateBars);
 }
