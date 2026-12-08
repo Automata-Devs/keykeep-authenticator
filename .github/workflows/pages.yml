@@ -29,6 +29,10 @@ jobs:
         env:
           FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
         run: npm ci && npm run build && rm -rf node_modules
+      # Browsers keep files for 10 minutes; a version tag makes them load the new CSS and JS right after a deploy.
+      - name: Add version tags to CSS and JS links
+        working-directory: website
+        run: sed -i -E "s/(href=\"site\.css|src=\"js\/[a-z]+\.js)\"/\1?v=${GITHUB_SHA::7}\"/g" *.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
