@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keykeep Authenticator: all your 2FA codes in one private app</title>
+  <meta name="description" content="Keykeep is a free, private authenticator for Android. Your two-factor codes stay on your phone, encrypted, with optional end-to-end encrypted sync." />
+  <meta name="theme-color" content="#f4f2ee" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="site.css" />
+  <!-- Animate.style (MIT): entrance animations. It respects "reduce motion" by itself. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" />
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+
+  <!-- Header -->
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+    <a href="#" class="flex items-center gap-3 font-bold">
+      <img src="assets/icon.png" alt="" width="36" height="36" class="rounded-xl" />
+      Keykeep
+    </a>
+    <nav class="flex items-center gap-1 text-sm font-semibold text-muted sm:gap-4">
+      <a href="#features" class="hidden rounded-full px-3 py-2 hover:text-ink sm:inline">Features</a>
+      <a href="#install" class="hidden rounded-full px-3 py-2 hover:text-ink sm:inline">Install</a>
+      <a href="#faq" class="hidden rounded-full px-3 py-2 hover:text-ink sm:inline">FAQ</a>
+      <a href="https://github.com/Automata-Devs/keykeep-authenticator" class="rounded-full px-3 py-2 hover:text-ink">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-8 pb-20 lg:grid-cols-2 lg:pt-16">
+      <div class="animate__animated animate__fadeInUp">
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent">Free · No ads · No tracking</p>
+        <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">All your 2FA codes in one private app.</h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+          Keykeep keeps the two-factor codes for Google, Microsoft, GitHub and everything else on your phone, encrypted.
+          Sync between devices if you like, end-to-end encrypted so only you can read it.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="https://github.com/Automata-Devs/keykeep-authenticator/releases/latest"
+             class="inline-flex items-center gap-2 rounded-2xl bg-accent px-6 py-4 font-bold text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+            Download for Android
+          </a>
+          <a href="#install" class="rounded-2xl px-5 py-4 font-semibold text-muted transition hover:text-ink">How to install</a>
+        </div>
+        <p class="mt-4 text-sm text-muted">Android 7 or later · APK from GitHub · Updates itself</p>
+      </div>
+      <div class="relative mx-auto flex w-full max-w-md justify-center animate__animated animate__fadeInUp animate__delay-1s">
+        <img src="assets/app-light.jpg" alt="Keykeep showing four accounts with their codes and countdown bars, in light mode" width="281" height="609"
+             class="w-56 rounded-[2rem] border-8 border-ink shadow-2xl sm:w-64" />
+        <img src="assets/app-dark.jpg" alt="The same screen in dark mode" width="281" height="609"
+             class="absolute top-10 -right-2 hidden w-48 rotate-3 rounded-[2rem] border-8 border-ink shadow-2xl sm:block sm:right-0" />
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="bg-card py-20">
+      <div class="mx-auto max-w-6xl px-5">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Everything an authenticator needs</h2>
+        <p class="mt-3 max-w-2xl text-muted">And nothing it doesn't: no ads, no analytics and no account required.</p>
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Private by design</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Your secret keys are encrypted on the phone with a key from the Android Keystore. Keykeep works fully offline.</p>
+          </article>
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Locked when you want</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Unlock with your fingerprint, face or screen lock. Screenshots are blocked and codes can stay hidden until you tap them.</p>
+          </article>
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Optional encrypted sync</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Create a Keykeep account to sync your codes between devices, end-to-end encrypted with your password.</p>
+          </article>
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Bring your codes</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Scan a QR code, or import from Google Authenticator, Aegis, 2FAS, Bitwarden Authenticator, Ente Auth and andOTP.</p>
+          </article>
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Neatly organised</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Favorites, categories you can fold away, search and A–Z sorting, with a preview of the next code.</p>
+          </article>
+          <article class="rounded-3xl bg-paper p-6">
+            <h3 class="text-lg font-bold">Made for you</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Light and dark mode, 12 languages, a choice of fonts and app icons, and updates straight from the app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" class="mx-auto max-w-6xl px-5 py-20">
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Install in a minute</h2>
+      <ol class="mt-10 grid gap-5 lg:grid-cols-3">
+        <li class="rounded-3xl bg-card p-6 shadow-sm">
+          <span class="grid size-10 place-items-center rounded-full bg-accent-soft font-bold text-accent">1</span>
+          <h3 class="mt-4 font-bold">Download the APK</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Open this page on your Android phone and tap <b>Download for Android</b>. Then tap the <code>.apk</code> file on the release page.</p>
+        </li>
+        <li class="rounded-3xl bg-card p-6 shadow-sm">
+          <span class="grid size-10 place-items-center rounded-full bg-accent-soft font-bold text-accent">2</span>
+          <h3 class="mt-4 font-bold">Allow the install</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Android asks whether your browser may install apps: allow it. If Play Protect warns you, choose <b>Install anyway</b>.</p>
+        </li>
+        <li class="rounded-3xl bg-card p-6 shadow-sm">
+          <span class="grid size-10 place-items-center rounded-full bg-accent-soft font-bold text-accent">3</span>
+          <h3 class="mt-4 font-bold">Add your first code</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Open Keykeep, agree to the terms and tap <b>+</b> to scan a QR code. New versions are offered in the app.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="bg-card py-20">
+      <div class="mx-auto max-w-3xl px-5">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Questions</h2>
+        <div class="mt-10 divide-y divide-line">
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">Is Keykeep free?<span class="faq-icon text-2xl leading-none text-muted transition">+</span></summary>
+            <p class="mt-3 text-muted">Yes. No ads, no subscriptions and no limits on accounts or categories.</p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">Can anyone else read my codes?<span class="faq-icon text-2xl leading-none text-muted transition">+</span></summary>
+            <p class="mt-3 text-muted">No. Codes are encrypted on your phone. If you turn on sync, they are encrypted with your password before they leave the phone, so the server can't read them either.</p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">Why isn't it on Google Play?<span class="faq-icon text-2xl leading-none text-muted transition">+</span></summary>
+            <p class="mt-3 text-muted">Keykeep is still in development (version 0.x) and is shared as an APK on GitHub. Each download has a published SHA-256 checksum, and the app checks it before installing an update.</p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">How do I move my codes from another app?<span class="faq-icon text-2xl leading-none text-muted transition">+</span></summary>
+            <p class="mt-3 text-muted">Export from your old app (in Google Authenticator: Transfer accounts), then in Keykeep tap the menu and Import codes to scan the QR code or pick the export file.</p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold">What if I lose my phone?<span class="faq-icon text-2xl leading-none text-muted transition">+</span></summary>
+            <p class="mt-3 text-muted">With a Keykeep account your codes come back when you sign in on a new phone. Without one, keep an export or your services' recovery codes somewhere safe.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <p>Copyright © 2026 Automata Devs. All rights reserved.</p>
+    <nav class="flex flex-wrap gap-5">
+      <a href="https://github.com/Automata-Devs/keykeep-authenticator/blob/main/TERMS.md" class="hover:text-ink">Terms of Service</a>
+      <a href="https://github.com/Automata-Devs/keykeep-authenticator/blob/main/PRIVACY.md" class="hover:text-ink">Privacy Policy</a>
+      <a href="https://github.com/Automata-Devs/keykeep-authenticator" class="hover:text-ink">GitHub</a>
+    </nav>
+  </footer>
+</body>
+</html>

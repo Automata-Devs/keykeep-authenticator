@@ -1,0 +1,13 @@
+{
+  "name": "keykeep-website",
+  "private": true,
+  "description": "The Keykeep website, published on GitHub Pages by .github/workflows/pages.yml.",
+  "scripts": {
+    "build": "tailwindcss -i input.css -o site.css --minify",
+    "preview": "npx http-server . -p 5174 -c-1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
