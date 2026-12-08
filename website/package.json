@@ -3,7 +3,7 @@
   "private": true,
   "description": "The Keykeep website, published on GitHub Pages by .github/workflows/pages.yml.",
   "scripts": {
-    "build": "tailwindcss -i input.css -o site.css --minify",
+    "build": "node make-config.mjs && node make-preview.mjs && tailwindcss -i input.css -o site.css --minify",
     "preview": "npx http-server . -p 5174 -c-1"
   },
   "devDependencies": {

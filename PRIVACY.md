@@ -1,6 +1,6 @@
 # Keykeep Privacy Policy
 
-**Last updated: 30 November 2026**
+**Last updated: 8 December 2026**
 
 Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. Keykeep has no analytics, tracking or advertising.
 
@@ -35,31 +35,42 @@ To find new versions, the app contacts the GitHub API (api.github.com) when you 
 
 **Legal basis:** our legitimate interest in keeping the app secure and up to date (Article 6(1)(f) GDPR).
 
-## 5. Who processes data for us
+## 5. Website and contact form
 
-- **Google (Firebase Authentication and Cloud Firestore)** — only if you create a Keykeep account. Google may process data outside your country, including in the United States, under its standard contractual safeguards.
-- **GitHub** — for update checks and downloads.
+The Keykeep website is hosted on GitHub Pages and loads a few files from jsDelivr and Google (gstatic.com). Like any website, these services see your IP address and browser details. The website has no analytics, tracking or advertising. The account page uses the same Firebase Authentication as the app.
+
+If you send a message with the contact form, we store your email address, the topic, your message and, if you give them, your name and app version in Google Cloud Firestore, with the time it was sent. We use this only to read and answer your message. Please don't include secret keys, codes or passwords.
+
+**Legal basis:** our legitimate interest in answering your questions and reports (Article 6(1)(f) GDPR).
+
+**Retention:** we delete messages within 12 months after we have handled them, or sooner if you ask.
+
+## 6. Who processes data for us
+
+- **Google (Firebase Authentication and Cloud Firestore)** — only if you create a Keykeep account or send a message with the contact form. Google may process data outside your country, including in the United States, under its standard contractual safeguards.
+- **GitHub** — for update checks, downloads and hosting the website.
+- **jsDelivr** — delivers some of the website's files.
 
 We do not sell your data or share it with anyone else, and we don't use it for advertising or profiling.
 
-## 6. Your rights
+## 7. Your rights
 
 Depending on where you live (for example under the EU/UK GDPR), you can ask to access, correct, delete or export your personal data, object to or restrict its processing, and complain to your data protection authority. Most of this you can do yourself in the app: export your codes, erase all data, or delete your Keykeep account. Because synced data is end-to-end encrypted, we can't read it or hand it over in readable form.
 
-## 7. Security controls
+## 8. Security controls
 
 You can mask codes, automatically mask them when the app is backgrounded, and (on Android) block screenshots and app-switcher previews. You can also require biometric unlock. The app limits repeated password, unlock and import attempts. These protections reduce exposure; they cannot protect a rooted or otherwise compromised device.
 
 Use **Settings → Erase all data** to remove Keykeep's stored accounts, categories, and preferences from the device. Uninstalling or clearing the app's storage also removes them. Export a backup first if you need to keep your keys.
 
-## 8. Children
+## 9. Children
 
 Keykeep is not directed at children. You need to be at least 16 (in the EU) or the age of digital consent where you live to create a Keykeep account.
 
-## 9. Changes and contact
+## 10. Changes and contact
 
 We may update this policy; the date at the top shows the latest version, and we will point out important changes in the app or on the GitHub repository.
 
-Questions or privacy requests: open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues). Please don't include secret keys or codes in an issue.
+Questions or privacy requests: use the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues). Please don't include secret keys or codes in an issue.
 
 See also the [Terms of Service](TERMS.md).

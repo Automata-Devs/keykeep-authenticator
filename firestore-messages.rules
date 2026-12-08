@@ -1,0 +1,15 @@
+// Add this match block inside "match /databases/{database}/documents { ... }" in the Firestore rules
+// (Firebase console → Firestore Database → Rules), next to the existing "vaults" rule, then Publish.
+// Anyone may send a contact-form message; nobody can read, change or delete messages from a client.
+// Read them in the Firebase console (Firestore Database → Data → messages).
+match /messages/{id} {
+  allow create: if request.resource.data.keys().hasOnly(["topic", "email", "name", "version", "message", "createdAt"])
+    && request.resource.data.topic in ["question", "bug", "idea", "security", "privacy", "other"]
+    && request.resource.data.email is string && request.resource.data.email.size() <= 254
+    && request.resource.data.email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && request.resource.data.version is string && request.resource.data.version.size() <= 20
+    && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 5000
+    && request.resource.data.createdAt == request.time;
+  allow read, update, delete: if false;
+}

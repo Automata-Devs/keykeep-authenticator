@@ -1,7 +1,12 @@
 /* Tailwind CSS for the website (built to site.css by .github/workflows/pages.yml):
    cd website && npm ci && npm run build */
 @import "tailwindcss";
+@import "./preview.css"; /* the app's own styles for the hero phones (make-preview.mjs) */
 @source "./index.html";
+@source "./account.html";
+@source "./legal.html";
+@source "./contact.html";
+@source "./js/*.js";
 
 /* The same colours as the app (src/css/base.css). */
 @theme {
@@ -21,3 +26,60 @@ details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] .faq-icon { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Terms and privacy (legal.html): Markdown rendered by js/legal.js. */
+.legal-doc { line-height: 1.7; color: var(--color-muted); }
+.legal-doc h1 { margin-bottom: 1rem; font-size: 1.875rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; color: var(--color-ink); }
+.legal-doc h2 { margin: 2rem 0 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--color-ink); }
+.legal-doc p { margin: 0.75rem 0; }
+.legal-doc ul { margin: 0.75rem 0; padding-left: 1.25rem; list-style: disc; }
+.legal-doc li { margin: 0.375rem 0; }
+.legal-doc strong { color: var(--color-ink); }
+.legal-doc a { font-weight: 600; color: var(--color-accent); }
+.legal-doc a:hover { text-decoration: underline; }
+.legal-doc code { border-radius: 0.375rem; background: var(--color-soft); padding: 0.1em 0.35em; font-size: 0.9em; }
+
+/* Entrance animations (replaces Animate.css: no extra download). */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.rise { animation: rise .8s cubic-bezier(.22, 1, .36, 1) both; }
+.rise-late { animation-delay: .25s; }
+
+/* Hero phones (index.html): a device frame around the real app list (.app-screen, styled by preview.css),
+   laid out at the app's 390 x 844 px and scaled with --s. js/site.js fills it in. */
+.device {
+  --s: .62; --b: 9px; position: relative; width: calc(390px * var(--s) + 2 * var(--b)); height: calc(844px * var(--s) + 2 * var(--b));
+  padding: var(--b); border-radius: calc(54px * var(--s) + var(--b));
+  background: linear-gradient(150deg, #3a3b41, #111215 30%, #0b0c0e 70%, #2c2d32);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .14), inset 0 0 0 4px #0b0c0e, 0 50px 90px -40px rgb(23 24 28 / .55), 0 20px 40px -22px rgb(23 24 28 / .4);
+}
+.device::before, .device::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #26272c; }
+.device::before { left: -3px; top: 20%; height: 9%; box-shadow: 0 calc(844px * var(--s) * .12) 0 #26272c; }
+.device::after { right: -3px; top: 26%; height: 13%; }
+.device .glass { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(54px * var(--s)); background: #000; isolation: isolate; }
+.device .glass::after { content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / .09), transparent 32%); }
+.device .glass::before { content: ""; position: absolute; z-index: 21; top: calc(12px * var(--s)); left: 50%; width: calc(12px * var(--s)); height: calc(12px * var(--s)); margin-left: calc(-6px * var(--s)); border-radius: 50%; background: #0b0c0e; box-shadow: 0 0 0 1px rgb(255 255 255 / .06); }
+.device noscript img { width: 100%; height: 100%; object-fit: cover; }
+
+.app-screen {
+  position: relative; width: 390px; height: 844px; overflow: hidden; transform: scale(var(--s)); transform-origin: 0 0;
+  padding-top: 40px; font-family: var(--font); line-height: normal; text-align: left; cursor: default;
+}
+.app-screen .top { position: relative; }
+.app-screen main { transform: none; }
+.app-screen .fab { right: 18px; bottom: 22px; box-shadow: 0 12px 28px -10px var(--accent); }
+.app-screen .search .placeholder { flex: 1; font-size: 15px; }
+.app-screen .chip, .app-screen .card { cursor: pointer; }
+.app-screen .status { position: absolute; inset: 0 0 auto; height: 40px; padding: 14px 30px 0 34px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; color: var(--ink); }
+.app-screen .status-icons { display: flex; align-items: center; gap: 6px; }
+.app-screen .status-icons svg { height: 12px; width: auto; fill: currentColor; }
+.app-screen .battery { position: relative; width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 4px; opacity: .9; }
+.app-screen .battery span { position: absolute; inset: 1.5px; right: 5px; border-radius: 1.5px; background: currentColor; }
+.app-screen .battery::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
+/* Countdown bars drain with CSS (site.js only sets the start), and stop while off screen. */
+@keyframes drain { from { width: calc(100% - 36px); } to { width: 0; } }
+.app-screen .bar { animation: drain 30s linear infinite; }
+.app-screen.paused .bar { animation-play-state: paused; }
+/* Cards and sections spring up, like the app's entrance. */
+@keyframes kk-rise { from { opacity: 0; transform: translateY(16px); } }
+.app-screen.enter .list > li { animation: kk-rise .55s cubic-bezier(.22, 1.25, .36, 1) both; animation-delay: calc(var(--i) * 60ms + 150ms); }
+@media (prefers-reduced-motion: reduce) { .rise, .app-screen.enter .list > li { animation: none; } }

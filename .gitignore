@@ -34,3 +34,6 @@ docs/
 .claude/
 website/site.css
 commercial/
+website/js/firebase-config.js
+website/preview.css
+website/js/app-icons.js

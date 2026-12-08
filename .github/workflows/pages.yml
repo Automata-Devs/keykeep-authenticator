@@ -24,8 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build CSS
+      - name: Build CSS and Firebase settings
         working-directory: website
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
         run: npm ci && npm run build && rm -rf node_modules
       - uses: actions/upload-pages-artifact@v3
         with:
