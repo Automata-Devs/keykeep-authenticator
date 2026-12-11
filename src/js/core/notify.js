@@ -6,13 +6,28 @@ import { modalOpen, openModal } from "../ui/modal.js";
 
 const ASKED = "keykeep.notificationsAsked";
 
-export async function notify(id, title, body) {
+/** `key` (such as "update:0.7.2") makes sure the same notification is shown only once, also by the background check. */
+export async function notify(id, title, body, key) {
   const N = P.Notify;
   if (!N) return;
   try {
     if ((await N.checkPermissions()).display !== "granted") return;
-    await N.show({ id, title, body, channel: t("notify.channel") });
+    await N.show({ id, title, body, key });
   } catch (error) { console.warn("Notification failed.", error); }
+}
+
+/**
+ * Gives the background check (BackgroundCheckWorker.java) the dates of the terms you agreed to and the
+ * notification texts in your language, so it can notify you while Keykeep is closed.
+ */
+export function rememberForBackground(accepted) {
+  P.Notify?.remember({
+    accepted: accepted || {},
+    texts: {
+      channel: t("notify.channel"), update: t("update.available"), updateInfo: t("update.versionInfo"),
+      terms: t("legal.termsUpdated"), privacy: t("legal.privacyUpdated"), legal: t("legal.updatedText")
+    }
+  }).catch(() => {});
 }
 
 /** Asks once (after agreeing to the terms) whether Keykeep may send notifications. */

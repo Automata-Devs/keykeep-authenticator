@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -21,7 +22,8 @@ import com.getcapacitor.annotation.PermissionCallback;
 /**
  * Shows a normal notification right away (an update is available, the terms changed) on Keykeep's own
  * "Updates and terms" channel. Nothing is scheduled, so Keykeep needs no alarm or reminder permission.
- * Tapping the notification opens Keykeep.
+ * Tapping the notification opens Keykeep. While the app is closed, BackgroundCheckWorker checks for the
+ * same things; each notification has a key (such as "update:0.7.2"), so it is shown only once.
  */
 @CapacitorPlugin(
     name = "Notify",
@@ -29,6 +31,21 @@ import com.getcapacitor.annotation.PermissionCallback;
 )
 public class NotifyPlugin extends Plugin {
     private static final String CHANNEL = "updates";
+
+    static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("keykeep.notify", Context.MODE_PRIVATE);
+    }
+
+    static boolean allowed(Context context) {
+        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+            && (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+    }
+
+    @Override
+    public void load() {
+        BackgroundCheckWorker.schedule(getContext());
+    }
 
     /** "granted", "denied", "prompt" or "prompt-with-rationale", like Capacitor's other plugins. */
     private String state() {
@@ -64,23 +81,54 @@ public class NotifyPlugin extends Plugin {
 
     @PluginMethod
     public void show(PluginCall call) {
-        Context context = getContext();
         if (!"granted".equals(state())) {
             call.reject("Notifications are not allowed.");
             return;
         }
+        String key = call.getString("key");
+        try {
+            post(getContext(), call.getInt("id", 1), key, call.getString("title", ""), call.getString("body", ""));
+            call.resolve();
+        } catch (SecurityException e) {
+            call.reject("Notifications are not allowed.", e);
+        }
+    }
+
+    /**
+     * Saves what the background check needs: the dates of the terms the user agreed to, the
+     * notification texts and the channel name in the user's language.
+     */
+    @PluginMethod
+    public void remember(PluginCall call) {
+        SharedPreferences.Editor edit = prefs(getContext()).edit();
+        JSObject accepted = call.getObject("accepted", new JSObject());
+        for (String name : new String[] { "terms", "privacy" }) {
+            String date = accepted.getString(name);
+            if (date != null) edit.putString("accepted." + name, date);
+        }
+        JSObject texts = call.getObject("texts", new JSObject());
+        for (String name : new String[] { "channel", "update", "updateInfo", "terms", "privacy", "legal" }) {
+            String text = texts.getString(name);
+            if (text != null) edit.putString("text." + name, text);
+        }
+        edit.apply();
+        call.resolve();
+    }
+
+    /** Shows the notification, unless one with the same key was shown before. */
+    static void post(Context context, int id, String key, String title, String body) {
+        SharedPreferences prefs = prefs(context);
+        if (key != null && key.equals(prefs.getString("sent." + id, null))) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, call.getString("channel", "Updates"), NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel channel = new NotificationChannel(CHANNEL, prefs.getString("text.channel", "Updates and terms"), NotificationManager.IMPORTANCE_DEFAULT);
             context.getSystemService(NotificationManager.class).createNotificationChannel(channel); // also renames it after a language change
         }
         Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (open != null) open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        int id = call.getInt("id", 1);
-        String body = call.getString("body", "");
         NotificationCompat.Builder notification = new NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_keykeep)
             .setColor(0xFFFF5A36)
-            .setContentTitle(call.getString("title", ""))
+            .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -88,11 +136,7 @@ public class NotifyPlugin extends Plugin {
         if (open != null) {
             notification.setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         }
-        try {
-            NotificationManagerCompat.from(context).notify(id, notification.build());
-            call.resolve();
-        } catch (SecurityException e) {
-            call.reject("Notifications are not allowed.", e);
-        }
+        NotificationManagerCompat.from(context).notify(id, notification.build());
+        if (key != null) prefs.edit().putString("sent." + id, key).apply();
     }
 }

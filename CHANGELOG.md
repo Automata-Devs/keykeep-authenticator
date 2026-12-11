@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1.1
+
+- **Notifications while Keykeep is closed:** Keykeep now checks for updates and changed terms in the background (about every 6 hours, only with internet), so the notification arrives without opening the app. Each notification is shown once.
+- **Terms stay current:** the Terms of Service and Privacy Policy are read from GitHub, so a change reaches you without an app update. Offline, the copy in the app is used.
+
 ## 0.7.1
 
 - **Drag to reorder categories:** in Categories, hold a category and drag it to a new place. With a keyboard, focus its grip and use the arrow keys.

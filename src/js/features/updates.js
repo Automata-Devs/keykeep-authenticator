@@ -97,7 +97,7 @@ function remindAboutUpdate() {
   if (!release) return;
   if (localStorage.getItem(NOTIFIED) !== release.version) {
     localStorage.setItem(NOTIFIED, release.version);
-    notify(1, t("update.available"), t("update.versionInfo", { version: release.version, current: APP.version }));
+    notify(1, t("update.available"), t("update.versionInfo", { version: release.version, current: APP.version }), `update:${release.version}`);
   }
   const snoozed = readJson(SNOOZED);
   if (snoozed?.version === release.version && Date.now() < snoozed.until) return;
