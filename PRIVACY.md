@@ -1,8 +1,10 @@
 # Keykeep Privacy Policy
 
-**Last updated: 8 December 2026**
+**Last updated: 11 December 2026**
 
 Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. Keykeep has no analytics, tracking or advertising.
+
+**Who is responsible:** Automata Devs, based in the Netherlands, is the controller for the personal data described here. Automata Devs is a non-commercial project and is not registered with the Dutch Chamber of Commerce (KVK). You can reach us through the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html).
 
 ## 1. Data on your device
 
@@ -29,15 +31,17 @@ You can use Keykeep without an account. If you create one to sync between device
 
 **Retention and deletion:** your account and encrypted copy are kept until you delete them. **Settings → Keykeep account → Delete account** permanently deletes your account and your synced data. Signing out keeps your codes on the device.
 
-## 4. Update checks
+## 4. Update checks and terms
 
-To find new versions, the app contacts the GitHub API (api.github.com) when you tap **Check for updates** and automatically at most every few hours. No personal data is sent with these requests, but GitHub can see your IP address and device's user agent, as with any website. When you choose to update, the new APK is downloaded from GitHub and checked against the SHA-256 checksum GitHub publishes before Android installs it. GitHub's handling of this data is described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+To find new versions, the app contacts the GitHub API (api.github.com) when you tap **Check for updates** and automatically at most every few hours, also while the app is closed. To check whether these terms or this policy changed, it reads them from GitHub (raw.githubusercontent.com) in the same way. No personal data is sent with these requests, but GitHub can see your IP address and device's user agent, as with any website. When you choose to update, the new APK is downloaded from GitHub and checked against the SHA-256 checksum GitHub publishes before Android installs it. GitHub's handling of this data is described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 **Legal basis:** our legitimate interest in keeping the app secure and up to date (Article 6(1)(f) GDPR).
 
 ## 5. Website and contact form
 
-The Keykeep website is hosted on GitHub Pages and loads a few files from jsDelivr and Google (gstatic.com). Like any website, these services see your IP address and browser details. The website has no analytics, tracking or advertising. The account page uses the same Firebase Authentication as the app.
+The Keykeep website is hosted on GitHub Pages and Cloudflare Pages and loads a few files from jsDelivr and Google (gstatic.com). Like any website, these services see your IP address and browser details. The website has no analytics, tracking or advertising.
+
+**Cookies:** the website sets no cookies for tracking, analytics or advertising, so it doesn't ask for cookie consent. It only stores what it needs to work, in your browser: the account page keeps you signed in (Firebase Authentication, in your browser's storage), and the contact form remembers when you last sent a message, to limit spam. These are strictly necessary, which the Dutch Telecommunications Act (Article 11.7a) allows without consent. You can clear them at any time in your browser.
 
 If you send a message with the contact form, we store your email address, the topic, your message and, if you give them, your name and app version in Google Cloud Firestore, with the time it was sent. We use this only to read and answer your message. Please don't include secret keys, codes or passwords.
 
@@ -49,13 +53,14 @@ If you send a message with the contact form, we store your email address, the to
 
 - **Google (Firebase Authentication and Cloud Firestore)** — only if you create a Keykeep account or send a message with the contact form. Google may process data outside your country, including in the United States, under its standard contractual safeguards.
 - **GitHub** — for update checks, downloads and hosting the website.
+- **Cloudflare** — hosts a copy of the website (Cloudflare Pages).
 - **jsDelivr** — delivers some of the website's files.
 
 We do not sell your data or share it with anyone else, and we don't use it for advertising or profiling.
 
 ## 7. Your rights
 
-Depending on where you live (for example under the EU/UK GDPR), you can ask to access, correct, delete or export your personal data, object to or restrict its processing, and complain to your data protection authority. Most of this you can do yourself in the app: export your codes, erase all data, or delete your Keykeep account. Because synced data is end-to-end encrypted, we can't read it or hand it over in readable form.
+Depending on where you live (for example under the EU/UK GDPR), you can ask to access, correct, delete or export your personal data, object to or restrict its processing, and complain to your data protection authority (in the Netherlands: the [Autoriteit Persoonsgegevens](https://www.autoriteitpersoonsgegevens.nl)). Send requests through the contact form; we answer within one month. Most of this you can do yourself in the app: export your codes, erase all data, or delete your Keykeep account. Because synced data is end-to-end encrypted, we can't read it or hand it over in readable form.
 
 ## 8. Security controls
 

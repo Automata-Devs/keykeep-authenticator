@@ -1,6 +1,6 @@
 # Keykeep Terms of Service
 
-**Last updated: 30 November 2026**
+**Last updated: 11 December 2026**
 
 These terms apply to the Keykeep Authenticator app ("Keykeep", "the app") and to the optional Keykeep account and sync service ("the service"), both provided by Automata Devs ("we", "us"). By installing or using the app, or by creating or signing in to a Keykeep account, you agree to these terms and to the [Privacy Policy](PRIVACY.md). If you don't agree, don't use the app or the service.
 
@@ -52,10 +52,10 @@ You can stop using Keykeep at any time by deleting your account (if you have one
 
 We may update these terms. The date at the top shows the latest version; for important changes we will tell you in the app or on the GitHub repository before they take effect. If you keep using Keykeep after a change, you accept the new terms.
 
-These terms are governed by the laws of the country where Automata Devs is established, without prejudice to the mandatory consumer protection rules of the country where you live.
+These terms are governed by Dutch law, as Automata Devs is based in the Netherlands, without prejudice to the mandatory consumer protection rules of the country where you live.
 
 ## 11. Contact
 
-Questions about these terms: open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues).
+Questions about these terms: use the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues).
 
 Translations of the app are provided for convenience. These terms are written in English; if a translation differs, the English text applies.
