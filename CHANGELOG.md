@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1.2
+
+- **Small maintenance update:** this release checks that the "Update available" notification arrives while Keykeep is closed. Nothing else changes.
+
 ## 0.7.1.1
 
 - **Notifications while Keykeep is closed:** Keykeep now checks for updates and changed terms in the background (about every 6 hours, only with internet), so the notification arrives without opening the app. Each notification is shown once.
