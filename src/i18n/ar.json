@@ -163,10 +163,9 @@
   "categories.deleteTitle": "حذف «{name}»؟",
   "categories.deleteText": "تبقى الحسابات الموجودة في هذه الفئة وتصبح بلا فئة.",
   "categories.deleted": "تم حذف الفئة",
-  "categories.intro": "تجمع الفئات حساباتك على الشاشة الرئيسية. استخدم الأسهم لتغيير ترتيبها.",
+  "categories.intro": "تجمع الفئات حساباتك على الشاشة الرئيسية. اضغط مطولًا على فئة واسحبها لتغيير الترتيب.",
   "categories.accountCount": { "zero": "لا توجد حسابات", "one": "حساب واحد", "two": "حسابان", "few": "{count} حسابات", "many": "{count} حسابًا", "other": "{count} حساب" },
-  "categories.moveUp": "نقل {name} لأعلى",
-  "categories.moveDown": "نقل {name} لأسفل",
+  "categories.reorder": "إعادة ترتيب {name}: اضغط مطولًا واسحب، أو استخدم مفاتيح الأسهم",
   "categories.deleteLabel": "حذف {name}",
   "categories.none": "لا توجد فئات بعد",
   "categories.noneHint": "أنشئ فئة لتنظيم حساباتك.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "يُرجى قراءة شروط الخدمة وسياسة الخصوصية والموافقة عليهما لاستخدام Keykeep.",
   "notify.title": "السماح بالإشعارات؟",
   "notify.text": "يُعلمك Keykeep عند توفر تحديث أو عند تغيير الشروط.",
-  "notify.allow": "سماح"
+  "notify.allow": "سماح",
+  "notify.channel": "التحديثات والشروط"
 }

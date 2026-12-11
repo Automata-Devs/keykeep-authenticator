@@ -163,10 +163,9 @@
   "categories.deleteTitle": "「{name}」を削除しますか？",
   "categories.deleteText": "このカテゴリのアカウントは残り、未分類になります。",
   "categories.deleted": "カテゴリを削除しました",
-  "categories.intro": "カテゴリでホーム画面のアカウントをまとめられます。矢印で順番を変更できます。",
+  "categories.intro": "カテゴリでホーム画面のアカウントをまとめられます。カテゴリを長押ししてドラッグすると、順番を変更できます。",
   "categories.accountCount": { "other": "{count} 件のアカウント" },
-  "categories.moveUp": "{name} を上へ",
-  "categories.moveDown": "{name} を下へ",
+  "categories.reorder": "{name}を並べ替え：長押ししてドラッグするか、矢印キーを使います",
   "categories.deleteLabel": "{name} を削除",
   "categories.none": "カテゴリはまだありません",
   "categories.noneHint": "カテゴリを作成してアカウントを整理しましょう。",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Keykeep を使用するには、利用規約とプライバシーポリシーを読んで同意してください。",
   "notify.title": "通知を許可しますか？",
   "notify.text": "アップデートがあるときや規約が変わったときに Keykeep がお知らせします。",
-  "notify.allow": "許可"
+  "notify.allow": "許可",
+  "notify.channel": "アップデートと規約"
 }

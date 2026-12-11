@@ -163,10 +163,9 @@
   "categories.deleteTitle": "Excluir “{name}”?",
   "categories.deleteText": "As contas desta categoria são mantidas e ficam sem categoria.",
   "categories.deleted": "Categoria excluída",
-  "categories.intro": "As categorias agrupam suas contas na tela inicial. Use as setas para mudar a ordem.",
+  "categories.intro": "As categorias agrupam suas contas na tela inicial. Toque e segure uma categoria e arraste para mudar a ordem.",
   "categories.accountCount": { "one": "{count} conta", "other": "{count} contas" },
-  "categories.moveUp": "Mover {name} para cima",
-  "categories.moveDown": "Mover {name} para baixo",
+  "categories.reorder": "Reordenar {name}: toque e segure e arraste, ou use as teclas de seta",
   "categories.deleteLabel": "Excluir {name}",
   "categories.none": "Ainda não há categorias",
   "categories.noneHint": "Crie uma para organizar suas contas.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Leia os Termos de Serviço e a Política de Privacidade e aceite-os para usar o Keykeep.",
   "notify.title": "Permitir notificações?",
   "notify.text": "O Keykeep avisa quando há uma atualização ou quando os termos mudam.",
-  "notify.allow": "Permitir"
+  "notify.allow": "Permitir",
+  "notify.channel": "Atualizações e termos"
 }

@@ -25,4 +25,9 @@ for (const [name, bg] of [["splash", "#f4f2ee"], ["splash-dark", "#111214"]]) {
   await sharp({ create: { width: 2732, height: 2732, channels: 4, background: bg } })
     .composite([{ input: rounded, gravity: "center" }]).png().toFile(`design/${name}.png`);
 }
+// Notification icon (status bar): the white mark on transparent, so Android shows the shield with the key cut out.
+for (const [dpi, size] of [["mdpi", 24], ["hdpi", 36], ["xhdpi", 48], ["xxhdpi", 72], ["xxxhdpi", 96]]) {
+  fs.mkdirSync(`android/app/src/main/res/drawable-${dpi}`, { recursive: true });
+  await png("design/keykeep-mark.svg", size).toFile(`android/app/src/main/res/drawable-${dpi}/ic_stat_keykeep.png`);
+}
 console.log("icons ok");

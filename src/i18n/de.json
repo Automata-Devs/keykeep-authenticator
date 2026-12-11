@@ -163,10 +163,9 @@
   "categories.deleteTitle": "„{name}“ löschen?",
   "categories.deleteText": "Konten in dieser Kategorie bleiben erhalten und haben danach keine Kategorie mehr.",
   "categories.deleted": "Kategorie gelöscht",
-  "categories.intro": "Kategorien gruppieren deine Konten auf dem Startbildschirm. Ändere die Reihenfolge mit den Pfeilen.",
+  "categories.intro": "Kategorien gruppieren deine Konten auf dem Startbildschirm. Halte eine Kategorie gedrückt und ziehe sie, um die Reihenfolge zu ändern.",
   "categories.accountCount": { "one": "{count} Konto", "other": "{count} Konten" },
-  "categories.moveUp": "{name} nach oben",
-  "categories.moveDown": "{name} nach unten",
+  "categories.reorder": "{name} verschieben: gedrückt halten und ziehen oder die Pfeiltasten verwenden",
   "categories.deleteLabel": "{name} löschen",
   "categories.none": "Noch keine Kategorien",
   "categories.noneHint": "Erstelle eine, um deine Konten zu ordnen.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Bitte lies die Nutzungsbedingungen und die Datenschutzerklärung und stimme ihnen zu, um Keykeep zu nutzen.",
   "notify.title": "Benachrichtigungen erlauben?",
   "notify.text": "Keykeep informiert dich, wenn ein Update verfügbar ist oder sich die Bedingungen ändern.",
-  "notify.allow": "Erlauben"
+  "notify.allow": "Erlauben",
+  "notify.channel": "Updates und Bedingungen"
 }

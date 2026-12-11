@@ -163,10 +163,9 @@
   "categories.deleteTitle": "‘{name}’ verwijderen?",
   "categories.deleteText": "Accounts in deze categorie blijven bewaard en krijgen geen categorie meer.",
   "categories.deleted": "Categorie verwijderd",
-  "categories.intro": "Categorieën groeperen je accounts op het startscherm. Gebruik de pijlen om de volgorde te wijzigen.",
+  "categories.intro": "Categorieën groeperen je accounts op het startscherm. Houd een categorie vast en sleep om de volgorde te wijzigen.",
   "categories.accountCount": { "one": "{count} account", "other": "{count} accounts" },
-  "categories.moveUp": "{name} omhoog",
-  "categories.moveDown": "{name} omlaag",
+  "categories.reorder": "{name} verplaatsen: vasthouden en slepen, of gebruik de pijltjestoetsen",
   "categories.deleteLabel": "{name} verwijderen",
   "categories.none": "Nog geen categorieën",
   "categories.noneHint": "Maak er een om je accounts te ordenen.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Lees de servicevoorwaarden en het privacybeleid en ga ermee akkoord om Keykeep te gebruiken.",
   "notify.title": "Meldingen toestaan?",
   "notify.text": "Keykeep laat je weten wanneer er een update is of wanneer de voorwaarden veranderen.",
-  "notify.allow": "Toestaan"
+  "notify.allow": "Toestaan",
+  "notify.channel": "Updates en voorwaarden"
 }

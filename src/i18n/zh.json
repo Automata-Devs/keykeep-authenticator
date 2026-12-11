@@ -163,10 +163,9 @@
   "categories.deleteTitle": "删除“{name}”？",
   "categories.deleteText": "此分类中的账户会保留，并变为未分类。",
   "categories.deleted": "已删除分类",
-  "categories.intro": "分类可在主屏幕上为账户分组。使用箭头调整顺序。",
+  "categories.intro": "分类可在主屏幕上为账户分组。长按分类并拖动即可调整顺序。",
   "categories.accountCount": { "other": "{count} 个账户" },
-  "categories.moveUp": "上移 {name}",
-  "categories.moveDown": "下移 {name}",
+  "categories.reorder": "调整 {name} 的顺序：长按并拖动，或使用方向键",
   "categories.deleteLabel": "删除 {name}",
   "categories.none": "还没有分类",
   "categories.noneHint": "创建一个分类来整理您的账户。",
@@ -388,5 +387,6 @@
   "legal.agreeText": "请阅读并同意服务条款和隐私政策，以使用 Keykeep。",
   "notify.title": "允许通知？",
   "notify.text": "有可用更新或条款变更时，Keykeep 会通知你。",
-  "notify.allow": "允许"
+  "notify.allow": "允许",
+  "notify.channel": "更新和条款"
 }

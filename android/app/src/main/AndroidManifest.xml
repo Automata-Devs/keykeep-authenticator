@@ -189,4 +189,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- In-app updates: lets Keykeep open Android's installer for a downloaded update (AppUpdatePlugin) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Update and terms notifications (NotifyPlugin); asked for once, after agreeing to the terms -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

@@ -163,10 +163,9 @@
   "categories.deleteTitle": "“{name}” silinsin mi?",
   "categories.deleteText": "Bu kategorideki hesaplar korunur ve kategorisiz olur.",
   "categories.deleted": "Kategori silindi",
-  "categories.intro": "Kategoriler, hesaplarınızı ana ekranda gruplar. Sıralarını değiştirmek için okları kullanın.",
+  "categories.intro": "Kategoriler, hesaplarınızı ana ekranda gruplar. Sırayı değiştirmek için bir kategoriye basılı tutup sürükleyin.",
   "categories.accountCount": { "one": "{count} hesap", "other": "{count} hesap" },
-  "categories.moveUp": "{name} yukarı taşı",
-  "categories.moveDown": "{name} aşağı taşı",
+  "categories.reorder": "{name} sırasını değiştir: basılı tutup sürükleyin veya ok tuşlarını kullanın",
   "categories.deleteLabel": "{name} sil",
   "categories.none": "Henüz kategori yok",
   "categories.noneHint": "Hesaplarınızı düzenlemek için bir kategori oluşturun.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Keykeep’i kullanmak için Hizmet Şartları’nı ve Gizlilik Politikası’nı okuyup kabul edin.",
   "notify.title": "Bildirimlere izin verilsin mi?",
   "notify.text": "Keykeep, bir güncelleme olduğunda veya şartlar değiştiğinde size haber verir.",
-  "notify.allow": "İzin ver"
+  "notify.allow": "İzin ver",
+  "notify.channel": "Güncellemeler ve koşullar"
 }

@@ -163,10 +163,9 @@
   "categories.deleteTitle": "Supprimer « {name} » ?",
   "categories.deleteText": "Les comptes de cette catégorie sont conservés et n’ont plus de catégorie.",
   "categories.deleted": "Catégorie supprimée",
-  "categories.intro": "Les catégories regroupent vos comptes sur l’écran d’accueil. Utilisez les flèches pour changer leur ordre.",
+  "categories.intro": "Les catégories regroupent vos comptes sur l’écran d’accueil. Maintenez une catégorie et faites-la glisser pour changer l’ordre.",
   "categories.accountCount": { "one": "{count} compte", "other": "{count} comptes" },
-  "categories.moveUp": "Monter {name}",
-  "categories.moveDown": "Descendre {name}",
+  "categories.reorder": "Déplacer {name} : maintenez et faites glisser, ou utilisez les touches fléchées",
   "categories.deleteLabel": "Supprimer {name}",
   "categories.none": "Aucune catégorie pour l’instant",
   "categories.noneHint": "Créez-en une pour organiser vos comptes.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Lisez les conditions d’utilisation et la politique de confidentialité, puis acceptez-les pour utiliser Keykeep.",
   "notify.title": "Autoriser les notifications ?",
   "notify.text": "Keykeep vous prévient lorsqu’une mise à jour est disponible ou que les conditions changent.",
-  "notify.allow": "Autoriser"
+  "notify.allow": "Autoriser",
+  "notify.channel": "Mises à jour et conditions"
 }

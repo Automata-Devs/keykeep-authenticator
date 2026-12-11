@@ -163,10 +163,9 @@
   "categories.deleteTitle": "Delete “{name}”?",
   "categories.deleteText": "Accounts in this category are kept and become uncategorized.",
   "categories.deleted": "Category deleted",
-  "categories.intro": "Categories group your accounts on the home screen. Use the arrows to change their order.",
+  "categories.intro": "Categories group your accounts on the home screen. Hold a category and drag it to change the order.",
   "categories.accountCount": { "one": "{count} account", "other": "{count} accounts" },
-  "categories.moveUp": "Move {name} up",
-  "categories.moveDown": "Move {name} down",
+  "categories.reorder": "Reorder {name}: hold and drag, or use the arrow keys",
   "categories.deleteLabel": "Delete {name}",
   "categories.none": "No categories yet",
   "categories.noneHint": "Create one to organise your accounts.",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Please read the Terms of Service and Privacy Policy and agree to them to use Keykeep.",
   "notify.title": "Allow notifications?",
   "notify.text": "Keykeep lets you know when an update is available or when the terms change.",
-  "notify.allow": "Allow"
+  "notify.allow": "Allow",
+  "notify.channel": "Updates and terms"
 }

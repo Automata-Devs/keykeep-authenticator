@@ -1,6 +1,6 @@
-// Bundles the parts of the Firebase JS SDK and of Motion (animations) that Keykeep uses into local
+// Bundles the parts of the Firebase JS SDK, Motion (animations) and SortableJS (drag to reorder) that Keykeep uses into local
 // ES modules in src/vendor/, so the app needs no bundler and never loads code from the internet.
-// Run after updating the `firebase` or `motion` package:  npm run vendor
+// Run after updating the `firebase`, `motion` or `sortablejs` package:  npm run vendor
 const path = require("node:path");
 const fs = require("node:fs");
 const esbuild = require("esbuild");
@@ -23,7 +23,10 @@ export { animate } from "motion/mini";
 export { spring } from "motion";
 `;
 
-for (const [name, contents] of Object.entries({ firebase, motion })) {
+// SortableJS: drag to reorder (the category manager). Its MIT licence comment is kept at the end of the file.
+const sortable = `export { default as Sortable } from "sortablejs/modular/sortable.core.esm.js";`;
+
+for (const [name, contents] of Object.entries({ firebase, motion, sortable })) {
   esbuild.build({
     stdin: { contents, resolveDir: root, sourcefile: `${name}-entry.js` },
     bundle: true,

@@ -163,10 +163,9 @@
   "categories.deleteTitle": "“{name}” हटाएँ?",
   "categories.deleteText": "इस श्रेणी के खाते बने रहेंगे और बिना श्रेणी के हो जाएँगे।",
   "categories.deleted": "श्रेणी हटाई गई",
-  "categories.intro": "श्रेणियाँ होम स्क्रीन पर आपके खातों को समूहों में रखती हैं। क्रम बदलने के लिए तीरों का इस्तेमाल करें।",
+  "categories.intro": "श्रेणियाँ होम स्क्रीन पर आपके खातों को समूहों में रखती हैं। क्रम बदलने के लिए किसी श्रेणी को दबाकर रखें और खींचें।",
   "categories.accountCount": { "one": "{count} खाता", "other": "{count} खाते" },
-  "categories.moveUp": "{name} को ऊपर ले जाएँ",
-  "categories.moveDown": "{name} को नीचे ले जाएँ",
+  "categories.reorder": "{name} का क्रम बदलें: दबाकर रखें और खींचें, या तीर कुंजियों का इस्तेमाल करें",
   "categories.deleteLabel": "{name} हटाएँ",
   "categories.none": "अभी कोई श्रेणी नहीं है",
   "categories.noneHint": "अपने खाते व्यवस्थित करने के लिए एक श्रेणी बनाएँ।",
@@ -388,5 +387,6 @@
   "legal.agreeText": "Keykeep का उपयोग करने के लिए सेवा की शर्तें और गोपनीयता नीति पढ़ें और उनसे सहमत हों।",
   "notify.title": "सूचनाओं की अनुमति दें?",
   "notify.text": "अपडेट उपलब्ध होने या शर्तें बदलने पर Keykeep आपको बताता है।",
-  "notify.allow": "अनुमति दें"
+  "notify.allow": "अनुमति दें",
+  "notify.channel": "अपडेट और शर्तें"
 }

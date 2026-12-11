@@ -32,6 +32,10 @@ The Firebase JavaScript SDK (Authentication and Cloud Firestore) is bundled in `
 
 Parts of Motion (animate and spring) are bundled in `src/vendor/motion.js`. Copyright (c) 2024 Motion B.V., licensed under the MIT License; the licence text is at the top of that file.
 
+## SortableJS
+
+SortableJS (drag to reorder in the category manager) is bundled in `src/vendor/sortable.js`. Copyright (c) 2019 All contributors to Sortable, licensed under the MIT License; its licence comment is at the end of that file.
+
 ## Capacitor and plugins
 
 The Android application uses Capacitor and its app, clipboard, filesystem, haptics, share, privacy-screen and ML Kit barcode-scanning plugins, plus @aparajita/capacitor-biometric-auth, @aparajita/capacitor-secure-storage and @capgo/capacitor-social-login (MIT). These packages and their Android dependencies are distributed under their respective upstream open-source licenses. Their notices are included in the package sources under `node_modules`; review those package licenses and the Android dependency notices before redistributing a release.

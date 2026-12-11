@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PrivacyScreenPlugin.class);
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(NotifyPlugin.class);
         super.onCreate(savedInstanceState);
         // No stretch/glow for the whole screen; the scrolling areas get their own (ui/overscroll.js).
         if (getBridge() != null && getBridge().getWebView() != null) {
