@@ -2,7 +2,7 @@
 
 **Last updated: 11 December 2026**
 
-Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. Keykeep has no analytics, tracking or advertising.
+Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. The Keykeep app has no analytics, tracking or advertising. The website shows ads (see section 5).
 
 **Who is responsible:** Automata Devs, based in the Netherlands, is the controller for the personal data described here. Automata Devs is a non-commercial project and is not registered with the Dutch Chamber of Commerce (KVK). You can reach us through the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html).
 
@@ -39,9 +39,13 @@ To find new versions, the app contacts the GitHub API (api.github.com) when you 
 
 ## 5. Website and contact form
 
-The Keykeep website is hosted on GitHub Pages and Cloudflare Pages and loads a few files from jsDelivr and Google (gstatic.com). Like any website, these services see your IP address and browser details. The website has no analytics, tracking or advertising.
+The Keykeep website is hosted on GitHub Pages and Cloudflare Pages and loads a few files from jsDelivr and Google (gstatic.com). Like any website, these services see your IP address and browser details. The website has no analytics.
 
-**Cookies:** the website sets no cookies for tracking, analytics or advertising, so it doesn't ask for cookie consent. It only stores what it needs to work, in your browser: the account page keeps you signed in (Firebase Authentication, in your browser's storage), and the contact form remembers when you last sent a message, to limit spam. These are strictly necessary, which the Dutch Telecommunications Act (Article 11.7a) allows without consent. You can clear them at any time in your browser.
+**Ads:** the home page and the Terms and Privacy page show ads from Google AdSense. Google and its advertising partners may use cookies and similar technologies to show ads, measure them and, if you agree, personalise them based on your visits to this and other websites. In the EU, EEA, UK and Switzerland, Google's consent message asks for your permission before these cookies are used; without it, Google shows only limited, non-personalised ads. You can change your choice at any time with the "Privacy and cookie settings" link that Google shows on these pages, and manage personalised ads at [Google My Ad Center](https://myadcenter.google.com). How Google uses this data is described at [How Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites). The account and contact pages show no ads.
+
+**Legal basis for ads:** your consent (Article 6(1)(a) GDPR), which you can withdraw at any time.
+
+**Other storage:** apart from ads, the website only stores what it needs to work, in your browser: the account page keeps you signed in (Firebase Authentication, in your browser's storage), and the contact form remembers when you last sent a message, to limit spam. These are strictly necessary, which the Dutch Telecommunications Act (Article 11.7a) allows without consent. You can clear them at any time in your browser.
 
 If you send a message with the contact form, we store your email address, the topic, your message and, if you give them, your name and app version in Google Cloud Firestore, with the time it was sent. We use this only to read and answer your message. Please don't include secret keys, codes or passwords.
 
@@ -54,9 +58,10 @@ If you send a message with the contact form, we store your email address, the to
 - **Google (Firebase Authentication and Cloud Firestore)** — only if you create a Keykeep account or send a message with the contact form. Google may process data outside your country, including in the United States, under its standard contractual safeguards.
 - **GitHub** — for update checks, downloads and hosting the website.
 - **Cloudflare** — hosts a copy of the website (Cloudflare Pages).
+- **Google AdSense** — shows ads on the website (not in the app). With your consent, Google and its advertising partners act as independent controllers for ad personalisation.
 - **jsDelivr** — delivers some of the website's files.
 
-We do not sell your data or share it with anyone else, and we don't use it for advertising or profiling.
+We do not sell your data. Apart from the website ads described above, we don't share it with anyone else, and we don't use your app or account data for advertising or profiling.
 
 ## 7. Your rights
 
