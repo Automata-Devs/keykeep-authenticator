@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- **Drag to reorder categories:** in Categories, hold a category and drag it to a new place. With a keyboard, focus its grip and use the arrow keys.
+- **Proper notifications:** update and terms notifications now appear as normal notifications on their own "Updates and terms" channel, with the Keykeep shield as the icon. Keykeep no longer needs the "Alarms & reminders" access.
+
 ## 0.7.0
 
 - **A cleaner look:** more space in the account cards, softer card edges and shadows, quieter section headers and rounder category chips. Same colours and layout.

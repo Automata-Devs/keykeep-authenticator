@@ -2,8 +2,8 @@
   "app": {
     "name": "Keykeep",
     "id": "com.keykeep.authenticator",
-    "version": "0.7.0",
-    "versionCode": 24
+    "version": "0.7.1",
+    "versionCode": 25
   },
   "timings": {
     "autoLockAfterSeconds": 10,
