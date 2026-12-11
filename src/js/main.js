@@ -19,6 +19,7 @@ import { closePage, initPages, openPage, refreshPage } from "./pages/router.js";
 import { account, initSync, onAccountChange, syncNow } from "./features/sync.js";
 import { FONTS, applyAppearance } from "./ui/appearance.js";
 import { closeDrawer, closeSheet, initDialogs } from "./ui/dialogs.js";
+import { scanOpen, stopScan } from "./features/scan.js";
 import { openDrawer } from "./ui/drawer.js";
 import { closeModal, modalOpen } from "./ui/modal.js";
 import { animateBars, copy, render, tick } from "./ui/list.js";
@@ -89,11 +90,13 @@ export function initEvents() {
   $("#fab").addEventListener("click", () => accountSheet());
   $("#menuBtn").addEventListener("click", openDrawer);
   $("#searchBar").addEventListener("click", e => { if (!e.target.closest("button")) $("#search").focus(); });
-  document.addEventListener("visibilitychange", () => document.hidden ? onLeave() : onReturn());
+  // Leaving the app also closes the scanner, so it never stays open over the lock screen.
+  document.addEventListener("visibilitychange", () => document.hidden ? (stopScan(), onLeave()) : onReturn());
 
   // Android back button: close dialog → page → search/filter → leave app.
   P.App?.addListener("backButton", () => {
     if (ui.locked) return P.App.minimizeApp();
+    if (scanOpen()) return stopScan();
     if (modalOpen()) return closeModal();
     if (sheet.open) return closeSheet();
     if (drawer.open) return closeDrawer();

@@ -1,6 +1,6 @@
 {
   "name": "keykeep",
-  "version": "0.7.1+2",
+  "version": "0.7.2",
   "private": true,
   "scripts": {
     "config": "node tools/apply-config.cjs",

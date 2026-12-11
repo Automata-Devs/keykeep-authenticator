@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+
+- **Keykeep's own QR scanner:** scanning now opens Keykeep's own camera screen with a frame, a flashlight button and Cancel, instead of Google's scanner. QR codes are read on your phone by a model built into the app, so nothing is downloaded from Google. Keykeep asks for camera access the first time you scan.
+- **Faster transfers from Google Authenticator:** with several transfer QR codes, the camera stays open and shows your progress, so you can scan them one after another.
+- **Fixed:** the Expand all / Collapse all icon in the menu now changes with its label.
+
 ## 0.7.1.2
 
 - **Small maintenance update:** this release checks that the "Update available" notification arrives while Keykeep is closed. Nothing else changes.

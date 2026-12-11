@@ -16,7 +16,7 @@ We do not receive any of this data unless you turn on sync (section 3).
 
 ## 2. QR scanning
 
-QR scanning starts only after you choose the scan action. Android uses Google's code-scanner module, which may be downloaded from Google Play services. Scanned setup data is processed on the device and is not sent to us.
+QR scanning starts only after you choose the scan action. Keykeep asks for camera access the first time you scan, and uses the camera only while the scanner is open. The QR code is read on the device by a barcode model that is part of the app (Google ML Kit, running offline); the camera image and the scanned setup data are not sent to us or to Google.
 
 ## 3. Keykeep account and sync (optional)
 

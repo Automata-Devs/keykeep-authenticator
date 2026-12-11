@@ -20,7 +20,7 @@ export function openDrawer() {
   drawer.innerHTML = `<div class="drawer-head"><button class="icon-btn" data-close aria-label="${T("menu.close")}">${icon("close")}</button></div>
     <ul class="menu">
       ${item("categories", "category", T("menu.categories"), T("menu.categoriesNote"))}
-      ${item("fold", "fold", S.collapsed.length ? T("menu.expandAll") : T("menu.collapseAll"), T("menu.foldNote"))}
+      ${item("fold", S.collapsed.length ? "expand" : "collapse", S.collapsed.length ? T("menu.expandAll") : T("menu.collapseAll"), T("menu.foldNote"))}
       ${FEATURES.import ? item("import", "import", T("menu.import"), T("menu.importNote")) : ""}
       ${FEATURES.export ? item("export", "export", T("menu.export"), T("menu.exportNote")) : ""}
     </ul>

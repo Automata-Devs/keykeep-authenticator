@@ -191,4 +191,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Update and terms notifications (NotifyPlugin); asked for once, after agreeing to the terms -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Keykeep's own QR scanner (scan.js); asked for the first time you scan -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
