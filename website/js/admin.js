@@ -284,8 +284,9 @@ const PAGES = {
             run(f.querySelector("[type=submit]"), () => api("announcement", "PUT", { text: f.text.value, url: f.url.value.trim() }), "Announcement published");
         });
         $("#remove", root)?.addEventListener("click", async e => {
+          const btn = e.currentTarget; // currentTarget is null again once the dialog has been awaited
           if (await confirmDialog({ title: "Remove the announcement?", html: "It disappears from the website. Apps that already showed it aren't affected.", confirm: "Remove", danger: true }))
-            run(e.currentTarget, () => api("announcement", "PUT", { text: "" }), "Announcement removed");
+            run(btn, () => api("announcement", "PUT", { text: "" }), "Announcement removed");
         });
       }
     };
