@@ -43,16 +43,23 @@ async function signedInUser(request, env) {
 }
 
 /** A Google OAuth access token for the service account (signed JWT, no SDK needed). */
-async function accessToken(sa) {
+/** A JWT signed with the service account's private key. */
+async function signJwt(sa, claims) {
   const now = Math.floor(Date.now() / 1000);
   const enc = o => b64url(new TextEncoder().encode(JSON.stringify(o)));
-  const unsigned = `${enc({ alg: "RS256", typ: "JWT" })}.${enc({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })}`;
+  const unsigned = `${enc({ alg: "RS256", typ: "JWT" })}.${enc({ iss: sa.client_email, iat: now, exp: now + 3600, ...claims })}`;
   const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, "")), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+  return `${unsigned}.${b64url(sig)}`;
+}
+
+/** A Google OAuth access token for the service account (signed JWT, no SDK needed). */
+async function accessToken(sa) {
+  const assertion = await signJwt(sa, { scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token" });
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${unsigned}.${b64url(sig)}`
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${assertion}`
   });
   if (!res.ok) throw new Error(`Service account sign-in failed (${res.status}).`);
   return (await res.json()).access_token;
@@ -246,7 +253,20 @@ export async function onRequest({ request, env, params }) {
         if (!type || !target.email) return json({ error: "Unknown email type, or the account has no email." }, 400);
         if (type === "PASSWORD_RESET" && !(target.providerUserInfo || []).some(p => p.providerId === "password")) return json({ error: "This account signs in with Google only: it has no password to reset." }, 400);
         if (type === "VERIFY_EMAIL" && target.emailVerified) return json({ error: "This email is already verified." }, 400);
-        await call(`${auth}/accounts:sendOobCode`, "POST", { requestType: type, email: target.email });
+        if (type === "VERIFY_EMAIL") {
+          // Firebase only sends a verification email with the user's own ID token (admin calls get INVALID_ID_TOKEN),
+          // so sign in as them with a custom token first. This adds one sign-in to their account's history.
+          const key = `key=${env.FIREBASE_API_KEY}`, gitk = "https://identitytoolkit.googleapis.com/v1/accounts";
+          const post = async (url, body) => {
+            const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+            return data;
+          };
+          const token = await signJwt(sa, { sub: sa.client_email, uid: id, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit" });
+          const { idToken } = await post(`${gitk}:signInWithCustomToken?${key}`, { token, returnSecureToken: true });
+          await post(`${gitk}:sendOobCode?${key}`, { requestType: type, idToken });
+        } else await call(`${auth}/accounts:sendOobCode`, "POST", { requestType: type, email: target.email });
         await audit(`user.email.${body.type}`, id, target.email);
         return json({ ok: true });
       }
