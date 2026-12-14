@@ -1,25 +1,44 @@
 // The admin API behind website/admin.html (a Cloudflare Pages Function; GitHub Pages has no functions).
-// Admin rights stay here on the server: the browser only sends the signed-in user's Firebase ID token.
+// Admin rights stay here on the server: the browser only sends the signed-in user's Firebase ID token,
+// and every route checks the caller's role before it runs. Every change is written to the audit log.
 // Set these in Cloudflare Pages → keykeep → Settings → Variables and secrets (as secrets):
 //   FIREBASE_SERVICE_ACCOUNT  the JSON key of a Firebase service account (Firebase console → Project settings → Service accounts)
 //   FIREBASE_API_KEY          the web API key (same as in src/data/firebase.config.json)
-//   ADMIN_EMAILS              comma-separated emails that may use the console, e.g. "me@example.com,you@example.com"
+//   ADMIN_EMAILS              comma-separated owner emails: always owners, can't be removed from the console
+// Firestore (written only here, closed to clients by firebase/firestore.rules):
+//   admins/{email}  { role, addedBy, addedAt }   more admins, added by an owner in the console
+//   auditLog/{id}   { at, actor, action, target, detail, ip }
+//   public/announcement { text, url, id }        readable by everyone (app and website)
+const REPO = "Automata-Devs/keykeep-authenticator";
+const ROLES = { viewer: 0, support: 1, admin: 2, owner: 3 };
+// The lowest role allowed to do each action.
+const CAN = {
+  read: "viewer",
+  "users.disable": "support", "users.revoke": "support", "messages.delete": "support",
+  "users.delete": "admin", "announcement.write": "admin",
+  "admins.manage": "owner"
+};
+const allowed = (role, action) => role in ROLES && ROLES[role] >= ROLES[CAN[action]];
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const ID = /^[\w-]{1,128}$/; // Firebase uids and Firestore auto-ids
+const EMAIL = /^[^@\s/]{1,64}@[^@\s/]{1,190}\.[^@\s/]{2,}$/;
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const value = v => v && (v.stringValue ?? v.integerValue ?? v.doubleValue ?? v.timestampValue ?? v.booleanValue ?? null);
 const fields = doc => Object.fromEntries(Object.entries(doc.fields || {}).map(([k, v]) => [k, value(v)]));
+const strings = obj => ({ fields: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, { stringValue: String(v ?? "") }])) });
+class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
+const lower = s => String(s || "").trim().toLowerCase();
 
-/** The signed-in user if their verified email is in ADMIN_EMAILS. Google checks the ID token (signature, expiry). */
-async function checkAdmin(request, env) {
+/** The signed-in Firebase user. Google checks the ID token (signature, expiry, disabled accounts). */
+async function signedInUser(request, env) {
   const idToken = request.headers.get("authorization")?.replace(/^Bearer /, "");
   if (!idToken) return null;
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_API_KEY}`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken })
   });
   const user = res.ok && (await res.json()).users?.[0];
-  const admins = (env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-  return user?.emailVerified && !user.disabled && admins.includes(user.email?.toLowerCase()) ? user : null;
+  return user?.email && user.emailVerified && !user.disabled ? user : null;
 }
 
 /** A Google OAuth access token for the service account (signed JWT, no SDK needed). */
@@ -41,8 +60,8 @@ async function accessToken(sa) {
 export async function onRequest({ request, env, params }) {
   try {
     if (!env.FIREBASE_SERVICE_ACCOUNT || !env.FIREBASE_API_KEY) return json({ error: "The admin API isn't set up on this server." }, 503);
-    const admin = await checkAdmin(request, env);
-    if (!admin) return json({ error: "This account isn't an admin." }, 403);
+    const user = await signedInUser(request, env);
+    if (!user) return json({ error: "This account isn't an admin." }, 403);
 
     const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
     const token = await accessToken(sa);
@@ -55,56 +74,226 @@ export async function onRequest({ request, env, params }) {
     };
     const auth = `https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}`;
     const store = `https://firestore.googleapis.com/v1/projects/${sa.project_id}/databases/(default)/documents`;
-    const [section, id, action] = params.path || [];
-    if (id && !ID.test(id)) return json({ error: "Bad id." }, 400);
+    const owners = (env.ADMIN_EMAILS || "").split(",").map(lower).filter(Boolean);
+    const email = lower(user.email);
+    const ip = request.headers.get("cf-connecting-ip") || "";
+    const audit = (action, target = "", detail = "") =>
+      call(`${store}/auditLog`, "POST", { fields: { ...strings({ actor: email, action, target, detail, ip }).fields, at: { timestampValue: new Date().toISOString() } } });
+
+    const roleOf = async address => owners.includes(address) ? "owner" : fields(await call(`${store}/admins/${encodeURIComponent(address)}`) || {}).role || null;
+    const role = await roleOf(email);
+    if (!role) {
+      // shortcut: any verified Keykeep account can add one log line per request here; add rate limiting if that gets abused
+      await audit("access.denied", email, `${request.method} ${new URL(request.url).pathname}`);
+      return json({ error: "This account isn't an admin." }, 403);
+    }
+    const need = action => { if (!allowed(role, action)) throw new HttpError(403, `Your role (${role}) can't do this.`); };
+
+    // Data used by several routes.
+    const listUsers = async () => {
+      // shortcut: first 1000 accounts and vaults only, add paging when there are more
+      const [list, vaults] = await Promise.all([
+        call(`${auth}/accounts:batchGet?maxResults=1000`),
+        call(`${store}/vaults?pageSize=1000&mask.fieldPaths=updatedAt`)
+      ]);
+      const synced = new Map((vaults?.documents || []).map(d => [d.name.split("/").pop(), Number(value(d.fields?.updatedAt)) || Date.parse(d.updateTime)]));
+      return (list?.users || []).map(u => ({
+        uid: u.localId, email: u.email || "", verified: !!u.emailVerified, disabled: !!u.disabled,
+        providers: (u.providerUserInfo || []).map(p => p.providerId),
+        created: Number(u.createdAt) || null, lastSignIn: Number(u.lastLoginAt) || null,
+        lastActive: Math.max(Number(u.lastLoginAt) || 0, Date.parse(u.lastRefreshAt) || 0) || null,
+        signedOutBefore: Number(u.validSince) * 1000 || null,
+        vault: synced.has(u.localId), vaultUpdated: synced.get(u.localId) || null
+      }));
+    };
+    const listAudit = async () => {
+      // shortcut: newest 500 entries only, add paging when the log is searched further back
+      const list = await call(`${store}/auditLog?pageSize=500&orderBy=at%20desc`);
+      return (list?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fields(d) }));
+    };
+    const listMessages = async () => {
+      const list = await call(`${store}/messages?pageSize=200&orderBy=createdAt%20desc`);
+      return (list?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fields(d) }));
+    };
+    const listAdmins = async () => {
+      const list = await call(`${store}/admins?pageSize=200`);
+      const added = (list?.documents || []).map(d => ({ email: decodeURIComponent(d.name.split("/").pop()), ...fields(d), fixed: false }));
+      return [...owners.map(e => ({ email: e, role: "owner", fixed: true })), ...added.filter(a => !owners.includes(a.email))];
+    };
+    /** Actions on another admin's account need the owner role, and nobody acts on their own account here. */
+    const guardTarget = async target => {
+      if (lower(target.email) === email) throw new HttpError(400, "Use the account page for your own account.");
+      if (target.email && await roleOf(lower(target.email))) need("admins.manage");
+    };
+    const getUser = async uid => {
+      const u = (await call(`${auth}/accounts:lookup`, "POST", { localId: [uid] }))?.users?.[0];
+      if (!u) throw new HttpError(404, "No such user.");
+      return u;
+    };
+
+    const [section, id, action] = (params.path || []).map(decodeURIComponent);
+    if (id && !(section === "admins" ? EMAIL.test(id) : ID.test(id))) return json({ error: "Bad id." }, 400);
     const route = `${request.method} ${section || ""}${id ? "/:id" : ""}${action ? "/" + action : ""}`;
+    const body = ["PUT", "POST"].includes(request.method) ? await request.json().catch(() => ({})) : {};
 
     switch (route) {
-      case "GET users": {
-        // shortcut: first 1000 accounts and vaults only, add paging when there are more
-        const [list, vaults] = await Promise.all([
-          call(`${auth}/accounts:batchGet?maxResults=1000`),
-          call(`${store}/vaults?pageSize=1000&mask.fieldPaths=updatedAt`)
-        ]);
-        const synced = new Map((vaults?.documents || []).map(d => [d.name.split("/").pop(), value(d.fields?.updatedAt) || d.updateTime]));
-        return json((list?.users || []).map(u => ({
+      case "GET me":
+        return json({ email, role, permissions: Object.keys(CAN).filter(a => allowed(role, a)) });
+
+      case "GET overview": {
+        need("read");
+        const [users, log, messages] = await Promise.all([listUsers(), listAudit(), listMessages()]);
+        const now = Date.now(), day = 864e5, within = (t, days) => t && t > now - days * day;
+        const signups = Array.from({ length: 30 }, (_, i) => {
+          const start = new Date(now - (29 - i) * day).setUTCHours(0, 0, 0, 0);
+          return { day: new Date(start).toISOString().slice(0, 10), count: users.filter(u => u.created >= start && u.created < start + day).length };
+        });
+        return json({
+          users: {
+            total: users.length, verified: users.filter(u => u.verified).length, disabled: users.filter(u => u.disabled).length,
+            google: users.filter(u => u.providers.includes("google.com")).length, password: users.filter(u => u.providers.includes("password")).length,
+            synced: users.filter(u => u.vault).length,
+            new7: users.filter(u => within(u.created, 7)).length, new30: users.filter(u => within(u.created, 30)).length,
+            active7: users.filter(u => within(u.lastActive, 7)).length, active30: users.filter(u => within(u.lastActive, 30)).length
+          },
+          signups,
+          messages: { total: messages.length, new7: messages.filter(m => within(Date.parse(m.createdAt), 7)).length },
+          security: {
+            unverified: users.filter(u => !u.verified).length,
+            deniedAttempts7: log.filter(e => e.action === "access.denied" && within(Date.parse(e.at), 7)).length,
+            recentDenied: log.filter(e => e.action === "access.denied").slice(0, 5)
+          },
+          activity: log.slice(0, 12),
+          newestUsers: [...users].sort((a, b) => b.created - a.created).slice(0, 5).map(({ uid, email, created }) => ({ uid, email, created }))
+        });
+      }
+
+      case "GET users":
+        need("read");
+        return json(await listUsers());
+      case "GET users/:id": {
+        need("read");
+        const [u, vault, log] = await Promise.all([getUser(id), call(`${store}/vaults/${id}?mask.fieldPaths=updatedAt`), listAudit()]);
+        return json({
           uid: u.localId, email: u.email || "", verified: !!u.emailVerified, disabled: !!u.disabled,
-          providers: (u.providerUserInfo || []).map(p => p.providerId),
+          providers: (u.providerUserInfo || []).map(p => ({ id: p.providerId, email: p.email || "" })),
           created: Number(u.createdAt) || null, lastSignIn: Number(u.lastLoginAt) || null,
-          vault: synced.has(u.localId), vaultUpdated: synced.get(u.localId) || null
-        })));
+          lastActive: Date.parse(u.lastRefreshAt) || null, signedOutBefore: Number(u.validSince) * 1000 || null,
+          vault: vault ? { created: vault.createTime, updated: Number(value(vault.fields?.updatedAt)) || vault.updateTime } : null,
+          history: log.filter(e => e.target === u.localId || lower(e.target) === lower(u.email)).slice(0, 50)
+        });
       }
       case "POST users/:id/disable":
-      case "POST users/:id/enable":
+      case "POST users/:id/enable": {
+        need("users.disable");
+        const target = await getUser(id);
+        await guardTarget(target);
         await call(`${auth}/accounts:update`, "POST", { localId: id, disableUser: action === "disable" });
+        await audit(`user.${action}`, id, target.email || "");
         return json({ ok: true });
-      case "DELETE users/:id": // the synced vault first, then the sign-in (same order as the account page)
+      }
+      case "POST users/:id/revoke": { // signs the account out on every device: refresh tokens issued before now stop working
+        need("users.revoke");
+        const target = await getUser(id);
+        await guardTarget(target);
+        await call(`${auth}/accounts:update`, "POST", { localId: id, validSince: String(Math.floor(Date.now() / 1000)) });
+        await audit("user.revokeSessions", id, target.email || "");
+        return json({ ok: true });
+      }
+      case "DELETE users/:id": { // the synced vault first, then the sign-in (same order as the account page)
+        need("users.delete");
+        const target = await getUser(id);
+        await guardTarget(target);
         await call(`${store}/vaults/${id}`, "DELETE");
         await call(`${auth}/accounts:delete`, "POST", { localId: id });
+        await audit("user.delete", id, target.email || "");
         return json({ ok: true });
-      case "GET messages": {
-        const list = await call(`${store}/messages?pageSize=200&orderBy=createdAt%20desc`);
-        return json((list?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fields(d) })));
       }
-      case "DELETE messages/:id":
+
+      case "GET messages":
+        need("read");
+        return json(await listMessages());
+      case "DELETE messages/:id": {
+        need("messages.delete");
+        const doc = await call(`${store}/messages/${id}`);
         await call(`${store}/messages/${id}`, "DELETE");
+        await audit("message.delete", id, doc ? `${fields(doc).topic} from ${fields(doc).email}` : "");
         return json({ ok: true });
+      }
+
       case "GET announcement": {
+        need("read");
         const doc = await call(`${store}/public/announcement`);
         return json(doc ? fields(doc) : null);
       }
       case "PUT announcement": {
-        const { text = "", url = "" } = await request.json();
+        need("announcement.write");
+        const { text = "", url = "" } = body;
         if (typeof text !== "string" || text.length > 1000 || typeof url !== "string" || (url && !/^https:\/\/\S{1,300}$/.test(url))) return json({ error: "Text up to 1000 characters; link must start with https://." }, 400);
-        if (!text.trim()) { await call(`${store}/public/announcement`, "DELETE"); return json(null); }
+        if (!text.trim()) { await call(`${store}/public/announcement`, "DELETE"); await audit("announcement.remove"); return json(null); }
         // id changes on every save, so apps and the website show an edited announcement again
-        const doc = await call(`${store}/public/announcement`, "PATCH", { fields: { text: { stringValue: text.trim() }, url: { stringValue: url }, id: { stringValue: String(Date.now()) } } });
+        const doc = await call(`${store}/public/announcement`, "PATCH", strings({ text: text.trim(), url, id: Date.now() }));
+        await audit("announcement.publish", "", text.trim().slice(0, 200));
         return json(fields(doc));
       }
+
+      case "GET audit":
+        need("read");
+        return json(await listAudit());
+
+      case "GET admins":
+        need("read");
+        return json({ admins: await listAdmins(), roles: Object.keys(ROLES), can: CAN });
+      case "PUT admins/:id": {
+        need("admins.manage");
+        const target = lower(id), newRole = body.role;
+        if (!["viewer", "support", "admin"].includes(newRole)) return json({ error: "Role must be viewer, support or admin. Owners are set in ADMIN_EMAILS." }, 400);
+        if (owners.includes(target)) return json({ error: "Owners are set in ADMIN_EMAILS on Cloudflare." }, 400);
+        await call(`${store}/admins/${encodeURIComponent(target)}`, "PATCH", strings({ role: newRole, addedBy: email, addedAt: new Date().toISOString() }));
+        await audit("admin.setRole", target, newRole);
+        return json({ ok: true });
+      }
+      case "DELETE admins/:id": {
+        need("admins.manage");
+        const target = lower(id);
+        if (owners.includes(target)) return json({ error: "Owners are set in ADMIN_EMAILS on Cloudflare." }, 400);
+        await call(`${store}/admins/${encodeURIComponent(target)}`, "DELETE");
+        await audit("admin.remove", target);
+        return json({ ok: true });
+      }
+
+      case "GET health": {
+        need("read");
+        const probe = async (name, fn) => {
+          const start = Date.now();
+          try { return { name, ok: true, detail: await fn(), ms: Date.now() - start }; }
+          catch (error) { return { name, ok: false, detail: error.message, ms: Date.now() - start }; }
+        };
+        return json(await Promise.all([
+          probe("Firebase Authentication", async () => { await call(`${auth}/accounts:batchGet?maxResults=1`); return "Reachable"; }),
+          probe("Firestore", async () => { await call(`${store}/vaults?pageSize=1&mask.fieldPaths=updatedAt`); return "Reachable"; }),
+          probe("Firestore rules published", async () => {
+            // Without a token, as the app reads it: 200 or 404 means public/* is open to read, 403 means old rules.
+            const res = await fetch(`${store}/public/announcement?key=${env.FIREBASE_API_KEY}`);
+            if (res.status === 403) throw new Error("public/announcement isn't readable: publish firebase/firestore.rules.");
+            return "public/announcement is readable";
+          }),
+          probe("GitHub releases", async () => {
+            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { "user-agent": "keykeep-admin", accept: "application/vnd.github+json" } });
+            if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+            return `Latest: ${(await res.json()).tag_name}`;
+          }),
+          probe("Admin settings", async () => {
+            if (!owners.length) throw new Error("ADMIN_EMAILS is empty.");
+            return `${owners.length} owner(s); service account ${sa.client_email}`;
+          })
+        ]));
+      }
+
       default:
         return json({ error: "Not found." }, 404);
     }
   } catch (error) {
-    return json({ error: error.message }, 500);
+    return json({ error: error.message }, error.status || 500);
   }
 }
