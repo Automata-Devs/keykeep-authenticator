@@ -4,6 +4,8 @@
   "common.delete": "删除",
   "common.close": "关闭",
   "common.ok": "好",
+  "announcement.title": "来自 Keykeep 的消息",
+  "announcement.open": "了解更多",
   "common.create": "创建",
   "common.import": "导入",
   "common.loading": "正在加载…",

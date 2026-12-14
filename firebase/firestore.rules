@@ -11,6 +11,11 @@ service cloud.firestore {
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000;
     }
+    // public/announcement: set from the admin console (functions/api/admin), readable by everyone.
+    match /public/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Keykeep admin</title>
+  <meta name="theme-color" content="#f4f2ee" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+    <a href="./" class="flex items-center gap-3 font-bold">
+      <img src="assets/icon.png" alt="" width="36" height="36" class="rounded-xl" />
+      Keykeep admin
+    </a>
+    <button id="sign-out" type="button" class="hidden rounded-2xl bg-card px-4 py-2 text-sm font-semibold shadow-sm hover:bg-soft">Sign out</button>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-5 pt-6 pb-20">
+    <p id="loading" class="text-muted">Loading…</p>
+    <p id="error" class="mb-6 hidden rounded-2xl bg-red-50 p-3 text-sm text-red-700" role="alert"></p>
+
+    <!-- Signed out: sign in with a Keykeep account -->
+    <section id="signed-out" class="mx-auto hidden max-w-md">
+      <h1 class="text-3xl font-extrabold tracking-tight">Admin sign-in</h1>
+      <p class="mt-2 text-muted">Sign in with your Keykeep account. Only admin accounts get in.</p>
+      <form id="sign-in" class="mt-6 space-y-3" novalidate>
+        <input name="email" type="email" autocomplete="email" placeholder="Email" required class="w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-accent" />
+        <input name="password" type="password" autocomplete="current-password" placeholder="Password" required class="w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-accent" />
+        <button type="submit" class="w-full rounded-2xl bg-accent px-6 py-3.5 font-bold text-white disabled:opacity-60">Sign in</button>
+        <button id="google" type="button" class="w-full rounded-2xl border border-line bg-card px-6 py-3.5 font-semibold hover:bg-paper">Continue with Google</button>
+      </form>
+    </section>
+
+    <!-- Signed in as admin -->
+    <section id="console" class="hidden space-y-10">
+      <p class="text-sm text-muted">Signed in as <b id="who"></b></p>
+
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <h2 class="text-2xl font-extrabold tracking-tight">Users <span id="user-count" class="text-muted"></span></h2>
+          <input id="user-search" type="search" placeholder="Search email or uid" class="rounded-2xl border border-line bg-card px-4 py-2 text-sm outline-none focus:border-accent" />
+        </div>
+        <div class="mt-4 overflow-x-auto rounded-3xl bg-card shadow-sm">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted"><tr><th class="p-3">Email</th><th class="p-3">Sign-in</th><th class="p-3">Created</th><th class="p-3">Last sign-in</th><th class="p-3">Synced vault</th><th class="p-3"></th></tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Announcement</h2>
+          <p class="mt-1 text-sm text-muted">Shown once in the app and as a banner on the website. Leave the text empty and save to remove it.</p>
+          <form id="announcement" class="mt-4 space-y-3 rounded-3xl bg-card p-6 shadow-sm">
+            <textarea name="text" rows="4" maxlength="1000" placeholder="Message to all users" class="w-full rounded-2xl border border-line bg-paper px-4 py-3 outline-none focus:border-accent"></textarea>
+            <input name="url" type="url" placeholder="Optional link (https://…)" class="w-full rounded-2xl border border-line bg-paper px-4 py-3 outline-none focus:border-accent" />
+            <div class="flex items-center gap-3">
+              <button type="submit" class="rounded-2xl bg-accent px-5 py-3 text-sm font-bold text-white disabled:opacity-60">Save</button>
+              <span id="announcement-status" class="text-sm text-muted" role="status"></span>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Terms and privacy</h2>
+          <p class="mt-1 text-sm text-muted">The app asks everyone to agree again when the "Last updated" date in a document changes on GitHub.</p>
+          <ul id="legal" class="mt-4 space-y-3 rounded-3xl bg-card p-6 text-sm shadow-sm"></ul>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Releases</h2>
+        <div class="mt-4 overflow-x-auto rounded-3xl bg-card shadow-sm">
+          <table class="w-full text-left text-sm">
+            <thead class="text-muted"><tr><th class="p-3">Version</th><th class="p-3">Published</th><th class="p-3">APK downloads</th><th class="p-3"></th></tr></thead>
+            <tbody id="releases"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Contact messages</h2>
+        <ul id="messages" class="mt-4 space-y-3"></ul>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

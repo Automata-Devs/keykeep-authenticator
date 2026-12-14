@@ -6,7 +6,7 @@ name: Website (Cloudflare)
 on:
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/cloudflare.yml"]
+    paths: ["website/**", "functions/**", ".github/workflows/cloudflare.yml"]
   workflow_dispatch:
 
 permissions:

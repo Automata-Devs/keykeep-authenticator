@@ -190,3 +190,19 @@ if (screens.length && crypto.subtle) {
   for (const s of screens) io.observe(s);
   document.addEventListener("visibilitychange", setRunning);
 }
+
+/* ---------- announcement ---------- */
+// Set in the admin console (admin.html); Firestore public/announcement is readable without signing in.
+(async () => {
+  try {
+    const { default: config } = await import("./firebase-config.js");
+    const res = await fetch(`https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/public/announcement?key=${config.apiKey}`);
+    if (!res.ok) return;
+    const { text, url } = Object.fromEntries(Object.entries((await res.json()).fields || {}).map(([k, v]) => [k, v.stringValue]));
+    if (!text) return;
+    const bar = Object.assign(document.createElement("p"), { className: "bg-accent-soft px-5 py-3 text-center text-sm", role: "status" });
+    bar.textContent = text + " ";
+    if (/^https:\/\//.test(url || "")) bar.append(Object.assign(document.createElement("a"), { href: url, textContent: "Read more", className: "font-semibold text-accent hover:underline" }));
+    document.body.prepend(bar);
+  } catch {}
+})();

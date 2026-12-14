@@ -4,6 +4,8 @@
   "common.delete": "Delete",
   "common.close": "Close",
   "common.ok": "OK",
+  "announcement.title": "Message from Keykeep",
+  "announcement.open": "Read more",
   "common.create": "Create",
   "common.import": "Import",
   "common.loading": "Loading…",

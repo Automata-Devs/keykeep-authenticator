@@ -4,6 +4,8 @@
   "common.delete": "Удалить",
   "common.close": "Закрыть",
   "common.ok": "ОК",
+  "announcement.title": "Сообщение от Keykeep",
+  "announcement.open": "Подробнее",
   "common.create": "Создать",
   "common.import": "Импортировать",
   "common.loading": "Загрузка…",

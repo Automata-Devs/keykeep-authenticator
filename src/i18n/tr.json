@@ -4,6 +4,8 @@
   "common.delete": "Sil",
   "common.close": "Kapat",
   "common.ok": "Tamam",
+  "announcement.title": "Keykeep'ten mesaj",
+  "announcement.open": "Devamını oku",
   "common.create": "Oluştur",
   "common.import": "İçe aktar",
   "common.loading": "Yükleniyor…",
