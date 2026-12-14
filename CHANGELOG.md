@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+
+- **Announcements:** Keykeep can now show a short message from the team, once per announcement. The website shows it as a banner on the home page.
+- **Website:** a "Page not found" page, robots.txt and a sitemap, and an admin console for the team.
+
 ## 0.7.2.1
 
 - **Fixed:** the QR scanner closed itself half a second after opening.
