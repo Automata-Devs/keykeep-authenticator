@@ -347,9 +347,12 @@ export async function onRequest({ request, env, params }) {
             return "public/announcement is readable";
           }),
           probe("GitHub releases", async () => {
-            const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { "user-agent": "keykeep-admin", accept: "application/vnd.github+json" } });
-            if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-            return `Latest: ${(await res.json()).tag_name}`;
+            // Not api.github.com: its limit without a token is per IP, and Cloudflare shares IPs, so it answered 403.
+            // github.com/…/releases/latest redirects to the newest release's tag instead.
+            const res = await fetch(`https://github.com/${REPO}/releases/latest`, { redirect: "manual", headers: { "user-agent": "keykeep-admin" } });
+            const tag = (res.headers.get("location") || "").split("/tag/")[1];
+            if (!tag) throw new Error(`GitHub ${res.status}`);
+            return `Latest: ${decodeURIComponent(tag)}`;
           }),
           probe("Admin settings", async () => {
             if (!owners.length) throw new Error("ADMIN_EMAILS is empty.");
