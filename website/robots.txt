@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keykeep-7om.pages.dev/sitemap.xml
