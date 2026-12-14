@@ -130,10 +130,16 @@ export async function nativeScan() {
   }
 }
 
-export function stopScan() {
+/** Stops the browser camera, which lives in the sheet (closing the sheet calls this). */
+export function stopWebScan() {
   clearInterval(scanTimer);
   scanStream?.getTracks().forEach(t => t.stop());
   scanStream = null;
+}
+
+/** Stops whichever scanner is open. */
+export function stopScan() {
+  stopWebScan();
   if (!overlay) return;
   overlay.remove();
   overlay = null;

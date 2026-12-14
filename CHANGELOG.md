@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2.1
+
+- **Fixed:** the QR scanner closed itself half a second after opening.
+- **Update notifications arrive sooner:** Keykeep now checks for updates and changed terms about once an hour in the background (was every 6 hours), so you don't have to open the app to hear about a new version. Android may still delay this to save battery.
+
 ## 0.7.2
 
 - **Keykeep's own QR scanner:** scanning now opens Keykeep's own camera screen with a frame, a flashlight button and Cancel, instead of Google's scanner. QR codes are read on your phone by a model built into the app, so nothing is downloaded from Google. Keykeep asks for camera access the first time you scan.

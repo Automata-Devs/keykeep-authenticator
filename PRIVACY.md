@@ -33,7 +33,7 @@ You can use Keykeep without an account. If you create one to sync between device
 
 ## 4. Update checks and terms
 
-To find new versions, the app contacts the GitHub API (api.github.com) when you tap **Check for updates** and automatically at most every few hours, also while the app is closed. To check whether these terms or this policy changed, it reads them from GitHub (raw.githubusercontent.com) in the same way. No personal data is sent with these requests, but GitHub can see your IP address and device's user agent, as with any website. When you choose to update, the new APK is downloaded from GitHub and checked against the SHA-256 checksum GitHub publishes before Android installs it. GitHub's handling of this data is described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+To find new versions, the app contacts the GitHub API (api.github.com) when you tap **Check for updates** and automatically about once an hour, also while the app is closed. To check whether these terms or this policy changed, it reads them from GitHub (raw.githubusercontent.com) in the same way. No personal data is sent with these requests, but GitHub can see your IP address and device's user agent, as with any website. When you choose to update, the new APK is downloaded from GitHub and checked against the SHA-256 checksum GitHub publishes before Android installs it. GitHub's handling of this data is described in the [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 **Legal basis:** our legitimate interest in keeping the app secure and up to date (Article 6(1)(f) GDPR).
 

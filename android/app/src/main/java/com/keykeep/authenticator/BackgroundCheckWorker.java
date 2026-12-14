@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 /**
- * Checks GitHub every few hours while Keykeep is closed, so the "Update available" and "Terms updated"
+ * Checks GitHub about every hour while Keykeep is closed, so the "Update available" and "Terms updated"
  * notifications arrive without opening the app. Android runs it only with a network connection and
  * may delay it to save battery. The app passes the notification texts (in the user's language) and
  * the dates of the terms the user agreed to (NotifyPlugin.remember); nothing else is read or sent.
@@ -34,13 +34,13 @@ public class BackgroundCheckWorker extends Worker {
         super(context, params);
     }
 
-    /** Called at every app start; keeps the existing schedule if there is one. */
+    /** Called at every app start; UPDATE keeps the timing of a running schedule but applies a new interval (installs from 0.7.1.1 ran every 6 hours). */
     public static void schedule(Context context) {
         Constraints constraints = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();
-        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(BackgroundCheckWorker.class, 6, TimeUnit.HOURS)
+        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(BackgroundCheckWorker.class, 1, TimeUnit.HOURS)
             .setConstraints(constraints)
             .build();
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request);
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request);
     }
 
     @NonNull

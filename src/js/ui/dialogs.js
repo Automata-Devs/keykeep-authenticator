@@ -3,7 +3,7 @@ import { $, drawer, esc, sheet, sheetBody } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { reduceMotion } from "../core/platform.js";
-import { stopScan } from "../features/scan.js";
+import { stopWebScan } from "../features/scan.js";
 import { openModal } from "./modal.js";
 import { springIn } from "./motion.js";
 
@@ -24,7 +24,7 @@ export function closeDialog(d) {
   d.classList.add("closing");
   setTimeout(() => { if (d.classList.contains("closing")) { d.classList.remove("closing"); d.close(); resetDrag(d); } }, CLOSE_MS);
 }
-export function closeSheet() { stopScan(); closeDialog(sheet); }
+export function closeSheet() { stopWebScan(); closeDialog(sheet); }
 export function closeDrawer() { closeDialog(drawer); }
 export function resetDrag(d) { d.classList.remove("dragging"); d.style.removeProperty("--drag"); d.style.removeProperty("--bd"); }
 
@@ -118,7 +118,7 @@ export function initDialogs() {
     d.addEventListener("cancel", e => { e.preventDefault(); d === sheet ? closeSheet() : closeDrawer(); });
     d.addEventListener("click", e => { if (e.target === d) d === sheet ? closeSheet() : closeDrawer(); });
   }
-  sheet.addEventListener("close", stopScan);
+  sheet.addEventListener("close", stopWebScan); // not Keykeep's own scanner: it closes the sheet when it opens
   enableSwipe(sheet, "y", closeSheet);
   enableSwipe(drawer, "x", closeDrawer);
   document.addEventListener("click", e => {
