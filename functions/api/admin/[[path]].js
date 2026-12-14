@@ -8,13 +8,14 @@
 // Firestore (written only here, closed to clients by firebase/firestore.rules):
 //   admins/{email}  { role, addedBy, addedAt }   more admins, added by an owner in the console
 //   auditLog/{id}   { at, actor, action, target, detail, ip }
+//   moderation/{uid} { note, reason, suspendedUntil, by, at }  private admin note and why an account is disabled
 //   public/announcement { text, url, id }        readable by everyone (app and website)
 const REPO = "Automata-Devs/keykeep-authenticator";
 const ROLES = { viewer: 0, support: 1, admin: 2, owner: 3 };
 // The lowest role allowed to do each action.
 const CAN = {
   read: "viewer",
-  "users.disable": "support", "users.revoke": "support", "messages.delete": "support",
+  "users.disable": "support", "users.revoke": "support", "users.note": "support", "users.email": "support", "messages.delete": "support",
   "users.delete": "admin", "announcement.write": "admin",
   "admins.manage": "owner"
 };
@@ -77,8 +78,8 @@ export async function onRequest({ request, env, params }) {
     const owners = (env.ADMIN_EMAILS || "").split(",").map(lower).filter(Boolean);
     const email = lower(user.email);
     const ip = request.headers.get("cf-connecting-ip") || "";
-    const audit = (action, target = "", detail = "") =>
-      call(`${store}/auditLog`, "POST", { fields: { ...strings({ actor: email, action, target, detail, ip }).fields, at: { timestampValue: new Date().toISOString() } } });
+    const audit = (action, target = "", detail = "", actor = email) =>
+      call(`${store}/auditLog`, "POST", { fields: { ...strings({ actor, action, target, detail, ip }).fields, at: { timestampValue: new Date().toISOString() } } });
 
     const roleOf = async address => owners.includes(address) ? "owner" : fields(await call(`${store}/admins/${encodeURIComponent(address)}`) || {}).role || null;
     const role = await roleOf(email);
@@ -90,12 +91,33 @@ export async function onRequest({ request, env, params }) {
     const need = action => { if (!allowed(role, action)) throw new HttpError(403, `Your role (${role}) can't do this.`); };
 
     // Data used by several routes.
+    const saveModeration = (uid, mod) => call(`${store}/moderation/${uid}`, "PATCH", strings({ note: mod.note, reason: mod.reason, suspendedUntil: mod.suspendedUntil, by: email, at: new Date().toISOString() }));
+    /** Ends a suspension whose end date has passed. shortcut: runs when an admin opens Users or the account (Pages has no cron); add a scheduled Worker to lift suspensions on time without that. */
+    const liftIfExpired = async (uid, mod, mail) => {
+      if (!mod?.suspendedUntil || Date.parse(mod.suspendedUntil) > Date.now()) return mod;
+      await call(`${auth}/accounts:update`, "POST", { localId: uid, disableUser: false });
+      const lifted = { ...mod, reason: "", suspendedUntil: "" };
+      await saveModeration(uid, lifted);
+      await audit("user.unsuspend", uid, `${mail} · suspension ended`, "system");
+      return lifted;
+    };
+    const reasonOf = () => {
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (reason.length < 3 || reason.length > 500) throw new HttpError(400, "Give a reason (3 to 500 characters).");
+      return reason;
+    };
     const listUsers = async () => {
       // shortcut: first 1000 accounts and vaults only, add paging when there are more
-      const [list, vaults] = await Promise.all([
+      const [list, vaults, mods] = await Promise.all([
         call(`${auth}/accounts:batchGet?maxResults=1000`),
-        call(`${store}/vaults?pageSize=1000&mask.fieldPaths=updatedAt`)
+        call(`${store}/vaults?pageSize=1000&mask.fieldPaths=updatedAt`),
+        call(`${store}/moderation?pageSize=1000`)
       ]);
+      const moderation = new Map((mods?.documents || []).map(d => [d.name.split("/").pop(), fields(d)]));
+      for (const u of list?.users || []) {
+        const mod = moderation.get(u.localId);
+        if (u.disabled && mod?.suspendedUntil && Date.parse(mod.suspendedUntil) <= Date.now()) { moderation.set(u.localId, await liftIfExpired(u.localId, mod, u.email || "")); u.disabled = false; }
+      }
       const synced = new Map((vaults?.documents || []).map(d => [d.name.split("/").pop(), Number(value(d.fields?.updatedAt)) || Date.parse(d.updateTime)]));
       return (list?.users || []).map(u => ({
         uid: u.localId, email: u.email || "", verified: !!u.emailVerified, disabled: !!u.disabled,
@@ -103,7 +125,8 @@ export async function onRequest({ request, env, params }) {
         created: Number(u.createdAt) || null, lastSignIn: Number(u.lastLoginAt) || null,
         lastActive: Math.max(Number(u.lastLoginAt) || 0, Date.parse(u.lastRefreshAt) || 0) || null,
         signedOutBefore: Number(u.validSince) * 1000 || null,
-        vault: synced.has(u.localId), vaultUpdated: synced.get(u.localId) || null
+        vault: synced.has(u.localId), vaultUpdated: synced.get(u.localId) || null,
+        suspendedUntil: moderation.get(u.localId)?.suspendedUntil || null, hasNote: !!moderation.get(u.localId)?.note
       }));
     };
     const listAudit = async () => {
@@ -134,7 +157,7 @@ export async function onRequest({ request, env, params }) {
     const [section, id, action] = (params.path || []).map(decodeURIComponent);
     if (id && !(section === "admins" ? EMAIL.test(id) : ID.test(id))) return json({ error: "Bad id." }, 400);
     const route = `${request.method} ${section || ""}${id ? "/:id" : ""}${action ? "/" + action : ""}`;
-    const body = ["PUT", "POST"].includes(request.method) ? await request.json().catch(() => ({})) : {};
+    const body = ["PUT", "POST", "DELETE"].includes(request.method) ? await request.json().catch(() => ({})) : {};
 
     switch (route) {
       case "GET me":
@@ -173,8 +196,11 @@ export async function onRequest({ request, env, params }) {
         return json(await listUsers());
       case "GET users/:id": {
         need("read");
-        const [u, vault, log] = await Promise.all([getUser(id), call(`${store}/vaults/${id}?mask.fieldPaths=updatedAt`), listAudit()]);
+        const [u, vault, log, modDoc] = await Promise.all([getUser(id), call(`${store}/vaults/${id}?mask.fieldPaths=updatedAt`), listAudit(), call(`${store}/moderation/${id}`)]);
+        let mod = modDoc && fields(modDoc);
+        if (u.disabled && mod?.suspendedUntil && Date.parse(mod.suspendedUntil) <= Date.now()) { mod = await liftIfExpired(id, mod, u.email || ""); u.disabled = false; }
         return json({
+          moderation: { note: mod?.note || "", reason: mod?.reason || "", suspendedUntil: mod?.suspendedUntil || "", by: mod?.by || "", at: mod?.at || "" },
           uid: u.localId, email: u.email || "", verified: !!u.emailVerified, disabled: !!u.disabled,
           providers: (u.providerUserInfo || []).map(p => ({ id: p.providerId, email: p.email || "" })),
           created: Number(u.createdAt) || null, lastSignIn: Number(u.lastLoginAt) || null,
@@ -184,12 +210,52 @@ export async function onRequest({ request, env, params }) {
         });
       }
       case "POST users/:id/disable":
+      case "POST users/:id/suspend":
       case "POST users/:id/enable": {
         need("users.disable");
         const target = await getUser(id);
         await guardTarget(target);
-        await call(`${auth}/accounts:update`, "POST", { localId: id, disableUser: action === "disable" });
-        await audit(`user.${action}`, id, target.email || "");
+        const reason = action === "enable" ? "" : reasonOf();
+        let until = "";
+        if (action === "suspend") {
+          const end = Date.parse(body.until);
+          if (!(end > Date.now() + 36e5 && end < Date.now() + 366 * 864e5)) return json({ error: "The end date must be between 1 hour and 1 year from now." }, 400);
+          until = new Date(end).toISOString();
+        }
+        await call(`${auth}/accounts:update`, "POST", { localId: id, disableUser: action !== "enable" });
+        const mod = fields(await call(`${store}/moderation/${id}`) || {});
+        await saveModeration(id, { note: mod.note, reason, suspendedUntil: until });
+        await audit(`user.${action}`, id, [target.email || "", reason, until && `until ${until}`].filter(Boolean).join(" · "));
+        return json({ ok: true });
+      }
+      case "PUT users/:id/note": {
+        need("users.note");
+        const note = typeof body.note === "string" ? body.note.trim() : "";
+        if (note.length > 2000) return json({ error: "Notes are up to 2000 characters." }, 400);
+        const target = await getUser(id);
+        const mod = fields(await call(`${store}/moderation/${id}`) || {});
+        await saveModeration(id, { ...mod, note });
+        await audit("user.note", id, target.email || "");
+        return json({ ok: true });
+      }
+      case "POST users/:id/email": { // Firebase sends its own email template (Authentication → Templates)
+        need("users.email");
+        const target = await getUser(id);
+        await guardTarget(target);
+        const type = { reset: "PASSWORD_RESET", verify: "VERIFY_EMAIL" }[body.type];
+        if (!type || !target.email) return json({ error: "Unknown email type, or the account has no email." }, 400);
+        if (type === "PASSWORD_RESET" && !(target.providerUserInfo || []).some(p => p.providerId === "password")) return json({ error: "This account signs in with Google only: it has no password to reset." }, 400);
+        if (type === "VERIFY_EMAIL" && target.emailVerified) return json({ error: "This email is already verified." }, 400);
+        await call(`${auth}/accounts:sendOobCode`, "POST", { requestType: type, email: target.email });
+        await audit(`user.email.${body.type}`, id, target.email);
+        return json({ ok: true });
+      }
+      case "POST users/:id/verify": {
+        need("users.email");
+        const target = await getUser(id);
+        await guardTarget(target);
+        await call(`${auth}/accounts:update`, "POST", { localId: id, emailVerified: true });
+        await audit("user.markVerified", id, target.email || "");
         return json({ ok: true });
       }
       case "POST users/:id/revoke": { // signs the account out on every device: refresh tokens issued before now stop working
@@ -204,9 +270,11 @@ export async function onRequest({ request, env, params }) {
         need("users.delete");
         const target = await getUser(id);
         await guardTarget(target);
+        const reason = reasonOf();
         await call(`${store}/vaults/${id}`, "DELETE");
         await call(`${auth}/accounts:delete`, "POST", { localId: id });
-        await audit("user.delete", id, target.email || "");
+        await call(`${store}/moderation/${id}`, "DELETE");
+        await audit("user.delete", id, `${target.email || ""} · ${reason}`);
         return json({ ok: true });
       }
 

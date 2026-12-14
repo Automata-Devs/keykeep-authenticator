@@ -21,6 +21,7 @@ const button = (label, attrs, tone = "bg-soft hover:bg-line") => `<button type="
 const DANGER = "bg-red-50 text-red-700 hover:bg-red-100";
 const card = (inner, extra = "") => `<div class="rounded-3xl bg-card p-6 shadow-sm ${extra}">${inner}</div>`;
 const badge = (text, tone = "bg-soft text-ink") => `<span class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${tone}">${esc(text)}</span>`;
+const localInput = t => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }; // for datetime-local
 const empty = text => `<p class="rounded-3xl bg-card p-6 text-sm text-muted shadow-sm">${esc(text)}</p>`;
 
 let fb, me, page = 0;
@@ -44,7 +45,8 @@ function toast(text) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.style.opacity = 0), 3000);
 }
 
-/** A confirmation dialog. With `word`, the confirm button stays off until that word is typed. */
+/** A confirmation dialog. With `word`, the confirm button stays off until that word is typed.
+ *  Resolves to false, or to the values of the named fields in `html` (an object, so truthy). */
 function confirmDialog({ title, html, confirm = "Confirm", danger = false, word = "" }) {
   const dialog = $("#dialog"), input = $("#dialog-confirm");
   $("#dialog-title").textContent = title;
@@ -53,7 +55,7 @@ function confirmDialog({ title, html, confirm = "Confirm", danger = false, word 
   $("#dialog-confirm-label").textContent = `Type ${word} to confirm`;
   input.value = "";
   $("#dialog-buttons").innerHTML = `
-    <button value="" class="rounded-2xl bg-soft px-5 py-3 text-sm font-semibold hover:bg-line">Cancel</button>
+    <button value="" formnovalidate class="rounded-2xl bg-soft px-5 py-3 text-sm font-semibold hover:bg-line">Cancel</button>
     <button value="yes" id="dialog-ok" class="rounded-2xl px-5 py-3 text-sm font-bold text-white disabled:opacity-50 ${danger ? "bg-red-600 hover:bg-red-700" : "bg-accent"}">${esc(confirm)}</button>`;
   const ok = $("#dialog-ok");
   ok.disabled = !!word;
@@ -61,7 +63,7 @@ function confirmDialog({ title, html, confirm = "Confirm", danger = false, word 
   dialog.returnValue = "";
   dialog.showModal();
   (word ? input : ok).focus();
-  return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes"), { once: true }));
+  return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes" && Object.fromEntries(new FormData($("#dialog-form")))), { once: true }));
 }
 
 /** Runs an action from a button: disables it, reports the result, then re-renders the page. */
@@ -74,6 +76,8 @@ async function run(btn, fn, done, next) {
 /* ---------- pages ---------- */
 const LABELS = {
   "user.disable": "disabled", "user.enable": "enabled", "user.delete": "deleted", "user.revokeSessions": "signed out everywhere",
+  "user.suspend": "suspended", "user.unsuspend": "ended the suspension of", "user.note": "edited the note on", "user.markVerified": "marked as verified",
+  "user.email.reset": "sent a password reset to", "user.email.verify": "sent a verification email to",
   "message.delete": "deleted a contact message", "announcement.publish": "published an announcement", "announcement.remove": "removed the announcement",
   "admin.setRole": "set an admin role", "admin.remove": "removed an admin", "access.denied": "was refused admin access"
 };
@@ -81,8 +85,8 @@ const activityItem = e => `
   <li class="flex gap-3 border-t border-line py-3 first:border-0">
     <span class="mt-1.5 size-2 shrink-0 rounded-full ${e.action === "access.denied" ? "bg-red-500" : "bg-accent"}"></span>
     <span class="min-w-0 flex-1"><b>${esc(e.actor)}</b> ${esc(LABELS[e.action] || e.action)}
-      ${e.target && e.action !== "access.denied" ? `<span class="break-all">${userLink(e.target, e.detail)}</span>` : ""}
-      ${e.detail && !e.action.startsWith("user.") ? `<span class="block truncate text-muted">${esc(e.detail)}</span>` : ""}</span>
+      ${e.target && e.action !== "access.denied" ? `<span class="break-all">${userLink(e.target, e.detail.split(" · ")[0])}</span>` : ""}
+      ${(e.action.startsWith("user.") ? e.detail.split(" · ").slice(1).join(" · ") : e.detail) ? `<span class="block truncate text-muted">${esc(e.action.startsWith("user.") ? e.detail.split(" · ").slice(1).join(" · ") : e.detail)}</span>` : ""}</span>
     <time class="shrink-0 text-xs text-muted" datetime="${esc(e.at)}" title="${esc(date(e.at))}">${ago(e.at)}</time>
   </li>`;
 const userLink = (target, label) => /^[\w-]{20,128}$/.test(target) ? `<a href="#users/${esc(target)}" class="font-semibold text-accent hover:underline">${esc(label || target)}</a>` : `<b>${esc(target)}</b>`;
@@ -165,7 +169,7 @@ const PAGES = {
           $("#rows", root).innerHTML = list.map(u => `
             <tr class="border-t border-line hover:bg-paper">
               <td class="p-3 break-all"><a href="#users/${esc(u.uid)}" class="font-semibold hover:text-accent">${esc(u.email || "(no email)")}</a>
-                ${u.disabled ? badge("disabled", "bg-red-50 text-red-700") : ""} ${u.verified ? "" : badge("unverified")}</td>
+                ${u.disabled ? badge(u.suspendedUntil ? "suspended" : "disabled", "bg-red-50 text-red-700") : ""} ${u.hasNote ? badge("note") : ""} ${u.verified ? "" : badge("unverified")}</td>
               <td class="p-3">${esc(u.providers.map(p => p.replace(".com", "")).join(", ") || "—")}</td>
               <td class="p-3 whitespace-nowrap" title="${esc(date(u.created))}">${ago(u.created)}</td>
               <td class="p-3 whitespace-nowrap" title="${esc(date(u.lastActive))}">${ago(u.lastActive)}</td>
@@ -180,7 +184,8 @@ const PAGES = {
 
   async user(uid) {
     const u = await api(`users/${uid}`);
-    const self = u.email.toLowerCase() === me.email;
+    const self = u.email.toLowerCase() === me.email, m = u.moderation;
+    const password = u.providers.some(p => p.id === "password");
     return {
       title: u.email || u.uid,
       html: `
@@ -189,7 +194,7 @@ const PAGES = {
           ${card(`<h2 class="font-bold">Account</h2>
             <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div><dt class="text-muted">Email</dt><dd class="font-semibold break-all">${esc(u.email || "—")} ${u.verified ? badge("verified", "bg-accent-soft text-ink") : badge("unverified")}</dd></div>
-              <div><dt class="text-muted">Status</dt><dd class="font-semibold">${u.disabled ? badge("disabled", "bg-red-50 text-red-700") : "Active"}</dd></div>
+              <div><dt class="text-muted">Status</dt><dd class="font-semibold">${u.disabled ? badge(m.suspendedUntil ? `suspended until ${date(m.suspendedUntil)}` : "disabled", "bg-red-50 text-red-700") : "Active"}${u.disabled && m.reason ? `<span class="block font-normal text-muted">${esc(m.reason)}</span>` : ""}</dd></div>
               <div><dt class="text-muted">User id</dt><dd class="font-mono text-xs break-all">${esc(u.uid)}</dd></div>
               <div><dt class="text-muted">Sign-in methods</dt><dd>${u.providers.map(p => esc(p.id.replace(".com", ""))).join(", ") || "—"}</dd></div>
               <div><dt class="text-muted">Created</dt><dd>${date(u.created)}</dd></div>
@@ -206,23 +211,42 @@ const PAGES = {
         ${self ? `<p class="mt-4 rounded-2xl bg-accent-soft p-3 text-sm">This is your own account. Manage it on the <a href="account.html" class="font-semibold underline">account page</a>.</p>` : `
         <div class="mt-4 flex flex-wrap gap-3">
           ${can("users.revoke") ? button("Sign out everywhere", `data-do="revoke"`) : ""}
-          ${can("users.disable") ? button(u.disabled ? "Enable account" : "Disable account", `data-do="${u.disabled ? "enable" : "disable"}"`) : ""}
+          ${can("users.disable") ? (u.disabled ? button("Enable account", `data-do="enable"`) : button("Suspend", `data-do="suspend"`) + button("Disable account", `data-do="disable"`)) : ""}
+          ${can("users.email") && password ? button("Send password reset", `data-do="reset"`) : ""}
+          ${can("users.email") && !u.verified ? button("Send verification email", `data-do="verifyMail"`) + button("Mark as verified", `data-do="markVerified"`) : ""}
           ${can("users.delete") ? button("Delete account", `data-do="delete"`, DANGER) : ""}
         </div>`}
+        ${card(`<form id="note"><label class="block"><span class="font-bold">Private admin note</span>
+            <span class="block text-sm text-muted">Only admins see this. ${m.note ? `Last changed ${ago(m.at)} by ${esc(m.by)}.` : ""}</span>
+            <textarea name="note" rows="3" maxlength="2000" ${can("users.note") ? "" : "disabled"} class="mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-sm outline-none focus:border-accent">${esc(m.note)}</textarea></label>
+          ${can("users.note") ? `<button class="mt-2 rounded-2xl bg-accent px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">Save note</button>` : ""}</form>`, "mt-4")}
         <h2 class="mt-8 text-lg font-bold">Admin history for this account</h2>
         ${u.history.length ? card(`<ul class="text-sm">${u.history.map(activityItem).join("")}</ul>`, "mt-3") : `<div class="mt-3">${empty("No admin actions on this account.")}</div>`}`,
       mount(root) {
         const who = `<b class="text-ink">${esc(u.email || u.uid)}</b>`;
+        const REASON = `<label class="mt-4 block"><span class="font-semibold text-ink">Reason (kept in the audit log)</span><input name="reason" required minlength="3" maxlength="500" class="mt-1.5 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-ink" /></label>`;
+        $("#note", root).addEventListener("submit", e => {
+          e.preventDefault();
+          const f = e.currentTarget;
+          if (f.querySelector("button")) run(f.querySelector("button"), () => api(`users/${uid}/note`, "PUT", { note: f.note.value }), "Note saved");
+        });
         const ACTIONS = {
           revoke: { title: "Sign out everywhere?", html: `${who} is signed out on every phone and browser and has to sign in again. Their codes stay on their phones.`, confirm: "Sign out everywhere", path: `users/${uid}/revoke`, method: "POST", done: "Signed out everywhere" },
-          disable: { title: "Disable this account?", html: `${who} can't sign in or sync until you enable the account again. Codes on their phones keep working.`, confirm: "Disable", danger: true, path: `users/${uid}/disable`, method: "POST", done: "Account disabled" },
-          enable: { title: "Enable this account?", html: `${who} can sign in and sync again.`, confirm: "Enable", path: `users/${uid}/enable`, method: "POST", done: "Account enabled" },
-          delete: { title: "Delete this account?", html: `Deletes ${who} and the encrypted vault synced to it. Codes on their phones stay there. This can't be undone.`, confirm: "Delete account", danger: true, word: "DELETE", path: `users/${uid}`, method: "DELETE", done: "Account deleted" }
+          suspend: { title: "Suspend this account?", html: `${who} can't sign in or sync until the end date. Codes on their phones keep working. The app shows its usual "account disabled" error.
+            <label class="mt-4 block"><span class="font-semibold text-ink">Until</span><input name="until" type="datetime-local" required min="${localInput(Date.now() + 36e5)}" max="${localInput(Date.now() + 365 * 864e5)}" value="${localInput(Date.now() + 7 * 864e5)}" class="mt-1.5 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-ink" /></label>${REASON}`,
+            confirm: "Suspend", danger: true, path: `users/${uid}/suspend`, method: "POST", body: v => ({ until: new Date(v.until).toISOString(), reason: v.reason }), done: "Account suspended" },
+          disable: { title: "Disable this account?", html: `${who} can't sign in or sync until you enable the account again. Codes on their phones keep working.${REASON}`, confirm: "Disable", danger: true, path: `users/${uid}/disable`, method: "POST", body: v => ({ reason: v.reason }), done: "Account disabled" },
+          reset: { title: "Send a password reset?", html: `Firebase emails ${who} a link to choose a new password. Their synced vault needs the new password the next time they sign in on a phone.`, confirm: "Send email", path: `users/${uid}/email`, method: "POST", body: () => ({ type: "reset" }), done: "Password reset sent" },
+          verifyMail: { title: "Send a verification email?", html: `Firebase emails ${who} a link to verify their address.`, confirm: "Send email", path: `users/${uid}/email`, method: "POST", body: () => ({ type: "verify" }), done: "Verification email sent" },
+          markVerified: { title: "Mark this email as verified?", html: `Only do this if you know ${who} owns this address.`, confirm: "Mark as verified", path: `users/${uid}/verify`, method: "POST", done: "Marked as verified" },
+          enable: { title: "Enable this account?", html: `${who} can sign in and sync again.${m.suspendedUntil ? " This ends the suspension early." : ""}`, confirm: "Enable", path: `users/${uid}/enable`, method: "POST", done: "Account enabled" },
+          delete: { title: "Delete this account?", html: `Deletes ${who} and the encrypted vault synced to it. Codes on their phones stay there. This can't be undone.${REASON}`, confirm: "Delete account", danger: true, word: "DELETE", path: `users/${uid}`, method: "DELETE", body: v => ({ reason: v.reason }), done: "Account deleted" }
         };
         root.addEventListener("click", async e => {
           const b = e.target.closest("[data-do]"), a = b && ACTIONS[b.dataset.do];
-          if (!a || !(await confirmDialog(a))) return;
-          run(b, () => api(a.path, a.method), a.done, b.dataset.do === "delete" ? "users" : "");
+          const values = a && await confirmDialog(a);
+          if (!values) return;
+          run(b, () => api(a.path, a.method, a.body?.(values)), a.done, b.dataset.do === "delete" ? "users" : "");
         });
       }
     };
