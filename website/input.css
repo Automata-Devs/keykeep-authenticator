@@ -7,6 +7,7 @@
 @source "./legal.html";
 @source "./contact.html";
 @source "./admin.html";
+@source "./dashboard.html";
 @source "./js/*.js";
 
 /* The same colours as the app (src/css/base.css). */
