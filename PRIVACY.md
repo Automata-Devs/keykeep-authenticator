@@ -4,7 +4,7 @@
 
 Keykeep is an independent, local-first authenticator made by Automata Devs ("we", "us"). This policy explains what data the Keykeep app and the optional Keykeep account and sync service handle, and why. In short: your codes stay on your phone, and if you choose to sync them, they are encrypted with your password before they leave it. The Keykeep app has no analytics, tracking or advertising. The website shows ads (see section 5).
 
-**Who is responsible:** Automata Devs, based in the Netherlands, is the controller for the personal data described here. Automata Devs is a non-commercial project and is not registered with the Dutch Chamber of Commerce (KVK). You can reach us through the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html).
+**Who is responsible:** Automata Devs, based in the Netherlands, is the controller for the personal data described here. Automata Devs is a non-commercial project and is not registered with the Dutch Chamber of Commerce (KVK). You can reach us through the [contact form](https://keykeepapp.com/contact.html).
 
 ## 1. Data on your device
 
@@ -81,6 +81,6 @@ Keykeep is not directed at children. You need to be at least 16 (in the EU) or t
 
 We may update this policy; the date at the top shows the latest version, and we will point out important changes in the app or on the GitHub repository.
 
-Questions or privacy requests: use the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues). Please don't include secret keys or codes in an issue.
+Questions or privacy requests: use the [contact form](https://keykeepapp.com/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues). Please don't include secret keys or codes in an issue.
 
 See also the [Terms of Service](TERMS.md).

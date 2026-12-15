@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /dashboard.html
 
-Sitemap: https://keykeep-7om.pages.dev/sitemap.xml
+Sitemap: https://keykeepapp.com/sitemap.xml

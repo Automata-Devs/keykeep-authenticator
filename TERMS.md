@@ -56,6 +56,6 @@ These terms are governed by Dutch law, as Automata Devs is based in the Netherla
 
 ## 11. Contact
 
-Questions about these terms: use the [contact form](https://automata-devs.github.io/keykeep-authenticator/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues).
+Questions about these terms: use the [contact form](https://keykeepapp.com/contact.html) on the website, or open an issue on the [Keykeep GitHub repository](https://github.com/Automata-Devs/keykeep-authenticator/issues).
 
 Translations of the app are provided for convenience. These terms are written in English; if a translation differs, the English text applies.
