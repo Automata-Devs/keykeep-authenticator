@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Source of website/assets/og-image.png, the link preview image (1200×630) for Discord, WhatsApp, X, etc.
+     Rebuild: chrome --headless --screenshot=website/assets/og-image.png --window-size=1200,630 design/og-image.html -->
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #f4f2ee; font-family: "Segoe UI", system-ui, sans-serif; color: #17181c; position: relative; }
+  .glow { position: absolute; right: -120px; top: -160px; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(#ffe7e0, transparent 70%); }
+  .text { position: absolute; left: 80px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 20px; font-size: 40px; font-weight: 700; }
+  .brand img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { margin: 44px 0 20px; font-size: 68px; line-height: 1.05; font-weight: 800; letter-spacing: -2px; }
+  p { margin: 0; font-size: 28px; line-height: 1.4; color: #6e6f76; }
+  .pill { margin-top: 36px; align-self: flex-start; background: #ff5a36; color: #fff; font-size: 24px; font-weight: 700; padding: 14px 28px; border-radius: 999px; }
+  .phone { position: absolute; right: 90px; top: 60px; width: 300px; border-radius: 40px; border: 10px solid #17181c; overflow: hidden; box-shadow: 0 30px 60px rgb(0 0 0 / .18); transform: rotate(4deg); }
+  .phone img { display: block; width: 100%; }
+</style></head><body>
+  <div class="glow"></div>
+  <div class="text">
+    <div class="brand"><img src="../website/assets/icon.png" alt="">Keykeep</div>
+    <h1>All your 2FA codes in one private app.</h1>
+    <p>Encrypted on your phone. Optional end-to-end encrypted sync.</p>
+    <div class="pill">Free for Android</div>
+  </div>
+  <div class="phone"><img src="../website/assets/app-light.jpg" alt=""></div>
+</body></html>
