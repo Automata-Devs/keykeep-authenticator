@@ -1,5 +1,5 @@
 // Screenshot blocking, biometric lock and hiding codes when leaving the app.
-import { APP, FEATURES, TIMINGS } from "../core/config.js";
+import { FEATURES, TIMINGS } from "../core/config.js";
 import { $, sheet, toast } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { unlockLimit, waitText } from "../core/ratelimit.js";
@@ -34,7 +34,8 @@ export async function authenticate(reason) {
       return false;
     }
     ui.authenticating = true;
-    await B.internalAuthenticate({ reason, androidTitle: APP.name, allowDeviceCredential: true });
+    // Android already shows the app icon and name above the title.
+    await B.internalAuthenticate({ reason, androidTitle: t("security.verifyTitle"), allowDeviceCredential: true });
     limit.reset();
     return true;
   } catch (error) {

@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Te veel mislukte pogingen. Probeer het over {wait} opnieuw",
   "security.setUpLock": "Stel eerst een vingerafdruk, gezicht of schermvergrendeling in op je telefoon",
   "security.notVerified": "Kon niet bevestigen dat jij het bent",
-  "security.unlockReason": "{app} ontgrendelen",
+  "security.verifyTitle": "Identiteit bevestigen",
+  "security.unlockReason": "Gebruik je vingerafdruk of pincode om verder te gaan",
 
   "accounts.add": "Account toevoegen",
   "accounts.edit": "Account bewerken",

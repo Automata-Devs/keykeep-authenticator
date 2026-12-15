@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Çok fazla başarısız deneme. {wait} sonra tekrar deneyin",
   "security.setUpLock": "Önce telefonunuzda parmak izi, yüz veya ekran kilidi ayarlayın",
   "security.notVerified": "Kimliğiniz doğrulanamadı",
-  "security.unlockReason": "{app} kilidini aç",
+  "security.verifyTitle": "Kimliğinizi doğrulayın",
+  "security.unlockReason": "Devam etmek için parmak izinizi veya PIN'inizi kullanın",
 
   "accounts.add": "Hesap ekle",
   "accounts.edit": "Hesabı düzenle",

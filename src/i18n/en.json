@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Too many failed attempts. Try again in {wait}",
   "security.setUpLock": "Set up a fingerprint, face or screen lock on your phone first",
   "security.notVerified": "Couldn't verify it's you",
-  "security.unlockReason": "Unlock {app}",
+  "security.verifyTitle": "Verify identity",
+  "security.unlockReason": "Use your fingerprint or PIN to continue",
 
   "accounts.add": "Add account",
   "accounts.edit": "Edit account",

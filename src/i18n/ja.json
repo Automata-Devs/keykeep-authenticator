@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "失敗が多すぎます。{wait}後にもう一度お試しください",
   "security.setUpLock": "まずスマートフォンで指紋、顔認証、または画面ロックを設定してください",
   "security.notVerified": "本人確認ができませんでした",
-  "security.unlockReason": "{app} のロックを解除",
+  "security.verifyTitle": "本人確認",
+  "security.unlockReason": "続行するには指紋または PIN を使用してください",
 
   "accounts.add": "アカウントを追加",
   "accounts.edit": "アカウントを編集",

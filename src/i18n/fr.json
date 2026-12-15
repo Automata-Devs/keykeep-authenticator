@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Trop de tentatives échouées. Réessayez dans {wait}",
   "security.setUpLock": "Configurez d’abord une empreinte, un visage ou un verrouillage de l’écran sur votre téléphone",
   "security.notVerified": "Impossible de vérifier votre identité",
-  "security.unlockReason": "Déverrouiller {app}",
+  "security.verifyTitle": "Vérifier votre identité",
+  "security.unlockReason": "Utilisez votre empreinte digitale ou votre code PIN pour continuer",
 
   "accounts.add": "Ajouter un compte",
   "accounts.edit": "Modifier le compte",

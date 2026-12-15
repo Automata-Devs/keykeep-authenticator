@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Zu viele Fehlversuche. Versuche es in {wait} erneut",
   "security.setUpLock": "Richte zuerst Fingerabdruck, Gesichtserkennung oder eine Displaysperre auf deinem Telefon ein",
   "security.notVerified": "Deine Identität konnte nicht bestätigt werden",
-  "security.unlockReason": "{app} entsperren",
+  "security.verifyTitle": "Identität bestätigen",
+  "security.unlockReason": "Verwende deinen Fingerabdruck oder deine PIN, um fortzufahren",
 
   "accounts.add": "Konto hinzufügen",
   "accounts.edit": "Konto bearbeiten",

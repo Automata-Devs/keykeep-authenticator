@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Слишком много неудачных попыток. Повторите через {wait}",
   "security.setUpLock": "Сначала настройте на телефоне отпечаток пальца, распознавание лица или блокировку экрана",
   "security.notVerified": "Не удалось подтвердить вашу личность",
-  "security.unlockReason": "Разблокировать {app}",
+  "security.verifyTitle": "Подтвердите личность",
+  "security.unlockReason": "Используйте отпечаток пальца или PIN-код, чтобы продолжить",
 
   "accounts.add": "Добавить аккаунт",
   "accounts.edit": "Изменить аккаунт",

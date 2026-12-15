@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3.1
+
+- **Clearer unlock prompt:** the fingerprint and PIN prompt now says "Verify identity" and "Use your fingerprint or PIN to continue", instead of repeating "Keykeep".
+
 ## 0.7.3
 
 - **Announcements:** Keykeep can now show a short message from the team, once per announcement. The website shows it as a banner on the home page.

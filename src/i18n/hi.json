@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "बहुत सारे असफल प्रयास। {wait} बाद फिर से कोशिश करें",
   "security.setUpLock": "पहले अपने फ़ोन पर फ़िंगरप्रिंट, चेहरा या स्क्रीन लॉक सेट करें",
   "security.notVerified": "आपकी पहचान की पुष्टि नहीं हो सकी",
-  "security.unlockReason": "{app} अनलॉक करें",
+  "security.verifyTitle": "पहचान सत्यापित करें",
+  "security.unlockReason": "जारी रखने के लिए अपने फ़िंगरप्रिंट या PIN का इस्तेमाल करें",
 
   "accounts.add": "खाता जोड़ें",
   "accounts.edit": "खाता बदलें",

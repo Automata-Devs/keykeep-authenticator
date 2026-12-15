@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Demasiados intentos fallidos. Vuelve a intentarlo en {wait}",
   "security.setUpLock": "Primero configura una huella, la cara o un bloqueo de pantalla en tu teléfono",
   "security.notVerified": "No se pudo verificar tu identidad",
-  "security.unlockReason": "Desbloquear {app}",
+  "security.verifyTitle": "Verificar identidad",
+  "security.unlockReason": "Usa tu huella digital o tu PIN para continuar",
 
   "accounts.add": "Añadir cuenta",
   "accounts.edit": "Editar cuenta",

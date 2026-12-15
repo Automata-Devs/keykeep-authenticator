@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "محاولات فاشلة كثيرة. حاول مرة أخرى بعد {wait}",
   "security.setUpLock": "اضبط أولًا بصمة إصبع أو وجهًا أو قفل شاشة على هاتفك",
   "security.notVerified": "تعذّر التحقق من هويتك",
-  "security.unlockReason": "فتح قفل {app}",
+  "security.verifyTitle": "تأكيد الهوية",
+  "security.unlockReason": "استخدم بصمة إصبعك أو رمز PIN للمتابعة",
 
   "accounts.add": "إضافة حساب",
   "accounts.edit": "تعديل الحساب",

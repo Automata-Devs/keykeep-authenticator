@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "Muitas tentativas sem sucesso. Tente de novo em {wait}",
   "security.setUpLock": "Primeiro configure uma digital, o reconhecimento facial ou um bloqueio de tela no seu celular",
   "security.notVerified": "Não foi possível confirmar sua identidade",
-  "security.unlockReason": "Desbloquear o {app}",
+  "security.verifyTitle": "Verificar identidade",
+  "security.unlockReason": "Use sua impressão digital ou PIN para continuar",
 
   "accounts.add": "Adicionar conta",
   "accounts.edit": "Editar conta",

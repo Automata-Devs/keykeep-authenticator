@@ -128,7 +128,8 @@
   "security.tooManyAttempts": "失败次数过多。请在 {wait} 后重试",
   "security.setUpLock": "请先在手机上设置指纹、面容或屏幕锁",
   "security.notVerified": "无法验证您的身份",
-  "security.unlockReason": "解锁 {app}",
+  "security.verifyTitle": "验证身份",
+  "security.unlockReason": "使用指纹或 PIN 码继续",
 
   "accounts.add": "添加账户",
   "accounts.edit": "编辑账户",
