@@ -1,5 +1,5 @@
 // The contact form: saves the message to Firestore "messages" (anyone may add one; nobody can read them
-// from the website, see firestore-messages.rules in the repository root). Light spam protection: a hidden trap field,
+// from the website, see the messages rule in firebase/firestore.rules). Light spam protection: a hidden trap field,
 // a minimum time on the page and at most 3 messages an hour from this browser.
 import { loadFirebase } from "./firebase.js";
 
