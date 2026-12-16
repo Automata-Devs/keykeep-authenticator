@@ -1,10 +1,9 @@
 // Light/dark mode. Loaded in <head> (not a module) so the theme is set before the page paints.
-// No saved choice = follow the system setting; the header button saves "light" or "dark".
+// Light by default; the header button saves "light" or "dark".
 (() => {
   const root = document.documentElement;
-  const media = matchMedia("(prefers-color-scheme: dark)");
   const saved = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
-  const isDark = () => (saved() || (media.matches ? "dark" : "light")) === "dark";
+  const isDark = () => saved() === "dark";
   const apply = () => {
     const dark = isDark();
     root.dataset.theme = dark ? "dark" : "light";
@@ -18,16 +17,59 @@
     }
   };
   apply();
-  media.addEventListener("change", apply);
   addEventListener("storage", e => { if (e.key === "theme") apply(); });
   document.addEventListener("DOMContentLoaded", () => {
     const btn = document.createElement("button");
     btn.id = "theme-toggle";
     btn.type = "button";
-    btn.className = "inline-flex items-center rounded-full p-2 hover:text-ink";
+    btn.className = "theme-toggle inline-flex items-center rounded-full p-2 hover:text-ink";
     btn.addEventListener("click", () => {
-      try { localStorage.setItem("theme", isDark() ? "light" : "dark"); } catch {}
-      apply();
+      const change = () => {
+        try { localStorage.setItem("theme", isDark() ? "light" : "dark"); } catch {}
+        apply();
+      };
+      if (root.classList.contains("theme-switching")) return; // let a running switch finish
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+      // Live circle (no snapshot, the page keeps running): the new background grows out of the button
+      // behind the content, and every element's colours change as the circle reaches it.
+      const MS = 700;
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const ease = t => 1 - (1 - t) ** 2; // matches the circle's ease-out below
+      const arrive = d => { // when (ms) the circle reaches distance d
+        const t = Math.min(d / radius, 1); let lo = 0, hi = 1;
+        for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; ease(m) < t ? lo = m : hi = m; }
+        return lo * MS;
+      };
+      // Each visible element switches to its new colours when the circle reaches it. Old and new colours are
+      // set inline on every element, so nothing waits for (or inherits mid-way from) its parent.
+      const PROPS = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"];
+      const read = el => { const cs = getComputedStyle(el); return PROPS.map(p => cs.getPropertyValue(p)); };
+      const items = [];
+      for (const el of document.querySelectorAll("body *")) {
+        const b = el.getBoundingClientRect();
+        if (!b.width || b.bottom < 0 || b.top > innerHeight || PROPS.some(p => el.style.getPropertyValue(p))) continue;
+        items.push({ el, at: Math.round(arrive(Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y)) * 0.7), from: read(el) });
+      }
+      const body = document.body;
+      body.style.backgroundColor = getComputedStyle(body).backgroundColor; // keep the old page colour under the circle
+      change();
+      for (const it of items) it.to = read(it.el);
+      const set = (el, values) => PROPS.forEach((p, i) => el.style.setProperty(p, values[i]));
+      for (const it of items) set(it.el, it.from);
+      body.offsetWidth; // apply the old colours before transitions switch on
+      root.classList.add("theme-switching");
+      for (const it of items) setTimeout(() => set(it.el, it.to), it.at);
+      const circle = Object.assign(document.createElement("div"), { className: "theme-circle" });
+      circle.style.cssText = `left:${x - radius}px;top:${y - radius}px;width:${radius * 2}px;height:${radius * 2}px`;
+      body.append(circle);
+      circle.animate({ transform: ["scale(0)", "scale(1)"] }, { duration: MS, easing: "cubic-bezier(.33,1,.68,1)" }).finished.then(() => {
+        body.style.backgroundColor = "";
+        circle.remove();
+        root.classList.remove("theme-switching");
+        for (const it of items) for (const p of PROPS) it.el.style.removeProperty(p);
+      });
     });
     const nav = document.querySelector("header nav");
     if (nav) nav.append(btn);

@@ -39,6 +39,15 @@
 :root[data-theme="dark"] #toast { color: var(--color-paper); }
 :root[data-theme="dark"] dialog::backdrop { background-color: rgb(0 0 0 / 0.6); }
 
+/* Theme switch animation (js/theme.js): the new theme spreads out from the button as a circle, live. */
+.theme-switching body * {
+  transition: color 0.15s ease, background-color 0.3s ease, border-color 0.3s ease !important;
+}
+.theme-switching body { transition: none !important; }
+.theme-circle { position: fixed; z-index: -1; border-radius: 50%; background: var(--color-paper); pointer-events: none; transition: none !important; }
+.theme-switching .theme-toggle svg { animation: theme-spin 0.6s cubic-bezier(.65,0,.35,1); }
+@keyframes theme-spin { from { transform: rotate(-90deg) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
 html { scroll-behavior: smooth; }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
