@@ -139,12 +139,47 @@ function lock() {
 
 async function unlock(password) {
   const k = await deriveKey(password, vaultDoc);
-  const v = await decryptJson(k, vaultDoc); // throws on a wrong password
+  open(k, await decryptJson(k, vaultDoc)); // throws on a wrong password
+}
+function open(k, v) {
   key = k; vault = { accounts: v.accounts || [], groups: v.groups || [], tombstones: v.tombstones || {} };
   render();
   lastActive = Date.now();
   only("#vault");
   tick();
+}
+
+// No vault yet: create one, exactly like the app does for a new account (src/js/features/sync.js unlockVault):
+// a random salt, a key from the password with PBKDF2 (600,000 rounds), and an empty encrypted vault.
+// If the app created one meanwhile, that one is kept and unlocked instead.
+async function createVault(password) {
+  const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+  const doc = { salt, iterations: 600_000 };
+  const k = await deriveKey(password, doc);
+  const empty = { accounts: [], groups: [], tombstones: {} };
+  let existing = null;
+  await fb.runTransaction(fb.db, async tx => {
+    const snap = await tx.get(vaultRef());
+    if (snap.exists()) { existing = snap.data(); return; }
+    const { iv, data } = await encryptJson(k, empty);
+    Object.assign(doc, { v: 1, kdf: "PBKDF2-SHA256", iv, data });
+    tx.set(vaultRef(), { ...doc, updatedAt: fb.serverTimestamp() });
+  });
+  if (existing) { vaultDoc = existing; return unlock(password); }
+  vaultDoc = doc;
+  open(k, empty);
+}
+const googleOnly = () => !!user && !user.providerData?.some(p => p.providerId === "password");
+function showCreate() {
+  const google = googleOnly();
+  $("#create-form").reset(); show("#create-error", false);
+  $("#create-label").textContent = google ? "New sync password" : "Account password";
+  $("#create-form").password.autocomplete = google ? "new-password" : "current-password";
+  show("#create-repeat", google);
+  $("#create-hint").textContent = google
+    ? "Choose a password of at least 8 characters to encrypt your codes. You'll need it in the app too, and it can't be recovered."
+    : "Your codes are encrypted with your account password before they leave this browser.";
+  only("#empty");
 }
 
 // A change from another device arrived: merge it in (the newest change of each item wins).
@@ -455,6 +490,23 @@ else {
       catch { fail("#unlock-error", "That password doesn't unlock your codes. Use the password you sync with in the app."); }
     });
   });
+  $("#create-form").addEventListener("submit", e => {
+    e.preventDefault(); show("#create-error", false);
+    const f = e.currentTarget, password = f.password.value, google = googleOnly();
+    if (password.length < 8) return fail("#create-error", google ? "Use at least 8 characters." : "Type your account password.");
+    if (google && f.repeat.value !== password) return fail("#create-error", "The passwords don't match.");
+    busy($("#create"), async () => {
+      try {
+        // Email accounts: the app encrypts with the account password, so check it is the right one.
+        if (!google) await fb.reauthenticateWithCredential(fb.auth.currentUser, fb.EmailAuthProvider.credential(user.email, password));
+        await createVault(password);
+      } catch (error) {
+        console.error(error);
+        if (String(error?.message).includes("operation-specific") || error?.name === "OperationError") fail("#create-error", "That password doesn't unlock the codes this account already has.");
+        else fail("#create-error", message(error));
+      }
+    });
+  });
   $("#sign-out").addEventListener("click", async () => { await saving; vaultDoc = null; lock(); await fb.signOut(fb.auth); });
 
   fb.onAuthStateChanged(fb.auth, async u => {
@@ -466,13 +518,18 @@ else {
     only("#loading");
     try {
       const snap = await fb.getDoc(vaultRef());
-      if (!snap.exists()) return only("#empty");
-      vaultDoc = snap.data();
+      vaultDoc = snap.exists() ? snap.data() : null;
     } catch (error) { console.error(error); return only("#unavailable"); }
     // Changes made in the app show up here while the page is open.
     stopWatching = fb.onSnapshot(vaultRef(), snap => {
-      if (snap.exists() && !snap.metadata.hasPendingWrites && snap.data().iv !== vaultDoc?.iv) remoteChanged(snap.data());
+      if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+      if (!vaultDoc) { vaultDoc = snap.data(); if (!$("#empty").classList.contains("hidden")) only("#locked"); return; } // created in the app meanwhile
+      if (snap.data().iv !== vaultDoc.iv) remoteChanged(snap.data());
     }, error => console.error(error));
+    if (!vaultDoc) {
+      if (password) { try { return await createVault(password); } catch (error) { console.error(error); } } // just signed in with email: set up straight away
+      return showCreate();
+    }
     if (password) { try { return await unlock(password); } catch { /* password changed since the last sync: ask for it */ } }
     only("#locked");
   });

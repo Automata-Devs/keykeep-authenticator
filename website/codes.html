@@ -84,8 +84,21 @@
 
     <!-- Signed in, no synced vault -->
     <section id="empty" class="mx-auto hidden max-w-md">
-      <h1 class="text-3xl font-extrabold tracking-tight">Nothing synced yet</h1>
-      <p class="mt-3 text-muted">This account has no synced codes. Open Keykeep on your phone, tap <b>Account</b> in the menu and sign in with this account to start syncing. Then come back here.</p>
+      <h1 class="text-3xl font-extrabold tracking-tight">Set up your codes</h1>
+      <p class="mt-3 text-muted">This account has no codes yet. Create your encrypted vault here to add codes on this website. They sync to the Keykeep app when you sign in there with this account.</p>
+      <form id="create-form" class="mt-8 space-y-4 rounded-3xl bg-card p-6 shadow-sm" novalidate>
+        <label class="block">
+          <span id="create-label" class="text-sm font-semibold">Account password</span>
+          <input name="password" type="password" autocomplete="current-password" required minlength="8" class="mt-1.5 w-full rounded-2xl border border-line bg-paper px-4 py-3 outline-none focus:border-accent" />
+        </label>
+        <label id="create-repeat" class="block hidden">
+          <span class="text-sm font-semibold">Repeat sync password</span>
+          <input name="repeat" type="password" autocomplete="new-password" minlength="8" class="mt-1.5 w-full rounded-2xl border border-line bg-paper px-4 py-3 outline-none focus:border-accent" />
+        </label>
+        <p id="create-hint" class="text-xs text-muted">Your codes are encrypted with your account password before they leave this browser.</p>
+        <p id="create-error" class="hidden rounded-2xl bg-red-50 p-3 text-sm text-red-700" role="alert"></p>
+        <button id="create" type="submit" class="w-full rounded-2xl bg-accent px-6 py-3.5 font-bold text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 disabled:opacity-60">Create and start adding codes</button>
+      </form>
     </section>
 
     <!-- Unlocked -->
