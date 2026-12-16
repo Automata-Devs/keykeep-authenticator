@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /codes.html
 Disallow: /dashboard.html
 
 Sitemap: https://keykeepapp.com/sitemap.xml
