@@ -44,7 +44,7 @@
   transition: color 0.15s ease, background-color 0.3s ease, border-color 0.3s ease !important;
 }
 .theme-switching body { transition: none !important; }
-.theme-circle { position: fixed; z-index: -1; border-radius: 50%; background: var(--color-paper); pointer-events: none; transition: none !important; }
+.theme-circle { position: fixed; inset: 0; z-index: -1; background: var(--color-paper); pointer-events: none; transition: none !important; }
 .theme-switching .theme-toggle svg { animation: theme-spin 0.6s cubic-bezier(.65,0,.35,1); }
 @keyframes theme-spin { from { transform: rotate(-90deg) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 

@@ -49,8 +49,11 @@
       const items = [];
       for (const el of document.querySelectorAll("body *")) {
         const b = el.getBoundingClientRect();
-        if (!b.width || b.bottom < 0 || b.top > innerHeight || PROPS.some(p => el.style.getPropertyValue(p))) continue;
-        items.push({ el, at: Math.round(arrive(Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y)) * 0.7), from: read(el) });
+        if (PROPS.some(p => el.style.getPropertyValue(p))) continue;
+        // Elements off screen switch as the circle finishes, so nothing changes early if the page moves.
+        const onScreen = b.width && b.bottom >= 0 && b.top <= innerHeight;
+        const d = onScreen ? Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y) : radius;
+        items.push({ el, at: Math.round(arrive(d) * 0.7), from: read(el) });
       }
       const body = document.body;
       body.style.backgroundColor = getComputedStyle(body).backgroundColor; // keep the old page colour under the circle
@@ -62,9 +65,8 @@
       root.classList.add("theme-switching");
       for (const it of items) setTimeout(() => set(it.el, it.to), it.at);
       const circle = Object.assign(document.createElement("div"), { className: "theme-circle" });
-      circle.style.cssText = `left:${x - radius}px;top:${y - radius}px;width:${radius * 2}px;height:${radius * 2}px`;
-      body.append(circle);
-      circle.animate({ transform: ["scale(0)", "scale(1)"] }, { duration: MS, easing: "cubic-bezier(.33,1,.68,1)" }).finished.then(() => {
+      body.append(circle); // a screen-sized layer, clipped to a growing circle (never larger than the screen, so phones don't zoom out)
+      circle.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, { duration: MS, easing: "cubic-bezier(.33,1,.68,1)" }).finished.then(() => {
         body.style.backgroundColor = "";
         circle.remove();
         root.classList.remove("theme-switching");
