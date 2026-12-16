@@ -18,6 +18,12 @@
     s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
     document.head.append(s);
   }
+  // Google's consent message (AdSense "Privacy & messaging", shown to visitors where it applies, like the EU and UK)
+  // loads with the ad script. Its queue lets "Manage cookies" reopen Google's own "Manage your data" screen.
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+  const googleConsent = () => typeof window.googlefc.showRevocationMessage === "function"
+    && window.__tcfapi !== undefined; // only where Google's message is active for this visitor
   const hasAds = () => !!document.querySelector('script[src*="adsbygoogle"]');
 
   const ICON = '<svg class="h-4 w-8 shrink-0" viewBox="0 0 30 14" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="12.5" rx="6.25" fill="#fff" stroke="#0066ff" stroke-width="1.5"/><path d="M7 0.75h8.5l-3 12.5H7A6.25 6.25 0 0 1 7 .75z" fill="#0066ff"/><path d="m4.6 7.1 1.9 1.9 3.6-4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m19.5 4.5 5 5m0-5-5 5" stroke="#0066ff" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -56,7 +62,8 @@
       return changed && hasAds(); // ads already loaded with the old choice
     });
 
-  const manageCookies = () => dialog("Manage cookies",
+  const manageCookies = () => googleConsent() ? window.googlefc.showRevocationMessage() : ownCookies();
+  const ownCookies = () => dialog("Manage cookies",
     `<p class="mt-3 text-sm text-muted">Choose which cookies and similar storage this website may use. Your choice is saved in this browser.</p>
     <div class="mt-2">
       ${toggle("", "Necessary", "Keeps you signed in on the account and codes pages, and remembers your theme and these choices. Nothing is shared.", true, true)}
