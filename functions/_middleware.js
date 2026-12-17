@@ -2,6 +2,7 @@
 // which paths run it, so normal pages stay static).
 //   admin.keykeepapp.com/        → website/admin.html (the address bar stays on the subdomain)
 //   keykeepapp.com/admin(.html)  → 301 to admin.keykeepapp.com
+//   keykeepapp.com/legal?doc=privacy → same page, with its own canonical URL so Google indexes it apart from the terms
 const ADMIN_HOST = "admin.keykeepapp.com";
 const MAIN_HOSTS = ["keykeepapp.com", "www.keykeepapp.com"];
 
@@ -24,6 +25,14 @@ export async function onRequest({ request, next, env }) {
 
   if (MAIN_HOSTS.includes(url.hostname) && (path === "/admin" || path === "/admin.html")) {
     return Response.redirect(`https://${ADMIN_HOST}/${url.search}${url.hash}`, 301);
+  }
+
+  if (path === "/legal" && url.searchParams.get("doc") === "privacy") {
+    const own = "https://keykeepapp.com/legal?doc=privacy";
+    return new HTMLRewriter()
+      .on('link[rel="canonical"]', { element: el => el.setAttribute("href", own) })
+      .on('meta[property="og:url"]', { element: el => el.setAttribute("content", own) })
+      .transform(await next());
   }
 
   return next();

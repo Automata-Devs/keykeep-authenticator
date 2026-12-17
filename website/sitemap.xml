@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://keykeepapp.com/</loc></url>
-  <url><loc>https://keykeepapp.com/account.html</loc></url>
-  <url><loc>https://keykeepapp.com/contact.html</loc></url>
-  <url><loc>https://keykeepapp.com/legal.html?doc=terms</loc></url>
-  <url><loc>https://keykeepapp.com/legal.html?doc=privacy</loc></url>
+  <url><loc>https://keykeepapp.com/account</loc></url>
+  <url><loc>https://keykeepapp.com/contact</loc></url>
+  <url><loc>https://keykeepapp.com/legal</loc></url>
+  <url><loc>https://keykeepapp.com/legal?doc=privacy</loc></url>
 </urlset>

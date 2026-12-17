@@ -22,7 +22,7 @@ for (const file of readdirSync(new URL(".", import.meta.url)).filter(f => f.ends
   assert.ok(meta(html, "og:description").length <= 200, `${file}: og:description too long for previews`);
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
   assert.equal(canonical, meta(html, "og:url"), `${file}: canonical and og:url differ`);
-  const path = canonical.slice(SITE.length) || "index.html";
+  const path = (canonical.slice(SITE.length) || "index") + ".html";
   assert.ok(readdirSync(new URL(".", import.meta.url)).includes(path), `${file}: og:url points to missing ${path}`);
 }
 assert.ok(pages >= 5, `only ${pages} pages have link previews`);
